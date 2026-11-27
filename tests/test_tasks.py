@@ -1,6 +1,22 @@
+import importlib
+import sys
+
 import pytest
 from unittest.mock import patch, mock_open
+from app.config import settings
 from app.tasks import speech_tasks
+
+
+def test_whisper_model_name_comes_from_settings(monkeypatch):
+    fake_whisper = sys.modules["whisper"]  # conftest swaps in a fake package
+    monkeypatch.setattr(settings, "WHISPER_MODEL", "tiny")
+    fake_whisper.load_model.reset_mock()
+    try:
+        importlib.reload(speech_tasks)
+        fake_whisper.load_model.assert_called_once_with("tiny")
+    finally:
+        monkeypatch.undo()
+        importlib.reload(speech_tasks)
 
 def test_process_audio_task_success():
     # 測試輸入條件

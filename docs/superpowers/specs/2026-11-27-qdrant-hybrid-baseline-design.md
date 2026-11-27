@@ -28,14 +28,14 @@
 6. **docker-compose**：新增 `qdrant` 服務（`qdrant/qdrant`，port 6333，named volume `qdrant_data`）；web/worker 加 `QDRANT_URL=http://qdrant:6333`、`depends_on: qdrant`；移除 `chroma_langchain_db` mount。
 7. **依賴**：移除 `chromadb`、`langchain-chroma`；新增 `langchain-qdrant`、`qdrant-client`、`fastembed`（實際安裝後 pin 版本）。`sentence-transformers` 保留（HuggingFaceEmbeddings 需要）。`rank-bm25`、`langchain-classic` 若無其他使用者則移除。
 8. **測試**：`conftest.py` mock 改為 `app.db.vector_store`（含 `has_source_audio`），刪 reranker fake/fixture；`test_services_rag.py` 刪 rerank 測試、移除 `rerank_documents` patch，新增「retriever 以 k=5 建立」測試；`test_services_speech.py` 改 patch `has_source_audio`；`test_tasks.py` 視需要調整。
-9. **清理與文件**：刪 `chroma_langchain_db/`，`.gitignore`/`.dockerignore` 移除 chroma 條目；README、HANDOFF、`docs/environment-setup.md` 改寫為 Qdrant + hybrid、無 rerank。
+9. **清理與文件**：刪 `chroma_langchain_db/`，`.gitignore`/`.dockerignore` 移除 chroma 條目；README、HANDOFF、`docs/environment-reference.md` 改寫為 Qdrant + hybrid、無 rerank。
 
 ## 我的判斷（可推翻）
 - 送進 LLM 的筆數 = 5（同原 rerank 後數量）。
 - Embedding 選 `bge-small-en-v1.5`：同家族、同維度、和原本一樣輕量，baseline 的變因最少。
 - 英文化範圍只包含後端（prompt、回應字串、錯誤訊息）；Streamlit 前端的中文 UI 不動。
 - Qdrant 用 server 模式（web 與 worker 兩個 process 同時存取，embedded 模式會鎖檔）。
-- 本地非 Docker 開發需自行 `docker run qdrant/qdrant -p 6333:6333`，寫入 environment-setup。
+- 本地非 Docker 開發需自行 `docker run qdrant/qdrant -p 6333:6333`，寫入 environment-reference。
 
 ## 留給實作者
 - FastEmbed 模型快取位置（建議指到已掛載的 `hf_cache` volume，避免每次重下載）。

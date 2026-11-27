@@ -1,9 +1,14 @@
-# Environment Setup (Windows 11 with Smart App Control)
+# Environment Reference (Windows 11 with Smart App Control)
+
+The single reference for this machine's environment: setup, Smart App Control blocks, Docker and GPU
+use, and dataset quirks. Look here first for any environment problem; handoff notes only point here.
+(Renamed from `environment-setup.md` on 2026-11-28.)
 
 All commands are PowerShell, run from the repo root.
 
-Last verified on this machine: 2026-11-27 (interpreters, `.venv`, Docker stack). If something here turns
-out to be wrong, fix this file in the same change, so it stays the trusted reference.
+Last verified on this machine: 2026-11-28 (unit tests in Docker); 2026-11-27 (interpreters, `.venv`,
+Docker stack, GPU in Docker). If something here turns out to be wrong, or you learn a new environment
+fact, fix this file in the same change, so it stays the trusted reference.
 
 ## 1. Local Python environment (unit tests)
 
@@ -20,7 +25,18 @@ $base = uv python find --system 3.11
 ```
 
 Run the unit tests (no Qdrant server, Ollama, models or GPU needed: the vector store module is tested
-against Qdrant's in-memory mode and everything heavy is mocked in `tests/conftest.py`):
+against Qdrant's in-memory mode and everything heavy is mocked in `tests/conftest.py`).
+
+**Since 2026-11-28 SAC blocks the local run** (section 2), so run the tests in Docker with the worker
+image and the repo mounted (verified 2026-11-28, 35 passed). The image has no pytest, so install it
+first; `-p no:cacheprovider` keeps `.pytest_cache` out of the mounted repo:
+
+```powershell
+docker run --rm -v "${PWD}:/src" -w /src --entrypoint bash rag-demo-worker `
+  -c "pip install -q pytest; python -m pytest tests/ -p no:cacheprovider"
+```
+
+The local command, for when SAC lets it through again:
 
 ```powershell
 .venv\Scripts\python.exe -m pytest tests/
@@ -40,6 +56,11 @@ caused by uv, and running Python from `.venv` is not blocked.
 - Earlier runs (Chroma + reranker era) triggered one block per test run:
   `pandas\_libs\ops.cp311-win_amd64.pyd`, an optional import of scikit-learn. Tests still passed.
 - Since the Qdrant switch, a full test run recorded **no** SAC blocks (checked 2026-11-27).
+- **SAC now also blocks stdlib extension modules** of the uv-managed CPython, even ones that loaded
+  before: `unicodedata.pyd` (2026-11-27, when `.venv` imported jiwer) and `_sqlite3.pyd` (2026-11-28,
+  `ImportError: DLL load failed while importing _sqlite3: 應用程式控制原則已封鎖此檔案。`, which breaks
+  `tests/conftest.py`). So unit tests, benchmark and scoring scripts all run **in Docker** (section 1
+  and section 3, "GPU in Docker").
 
 - **GPU on native Windows is blocked by SAC** (checked 2026-11-27). The CUDA build of torch
   (`torch==2.12.0+cu130` in `.venv`) fails on `torch\lib\c10.dll`, and ctranslate2 (needed by
@@ -72,14 +93,19 @@ Invoke-RestMethod http://localhost:8002/status          # wait for ready = True
 
 Smoke test (upload → Whisper → Qdrant → ask → dedup):
 
+The smoke clip `eval/datasets/smoke/qualcomm_60s.mp3` is 60 s cut from `acqpod/audio/Qualcomm.mp3`
+(from 10:00). It is not committed; recreate it with
+`docker run --rm -v "${PWD}\eval\datasets:/d" --entrypoint ffmpeg rag-demo-worker -v error -y -ss 600 -t 60 -i /d/acqpod/audio/Qualcomm.mp3 -c:a libmp3lame -q:a 4 /d/smoke/qualcomm_60s.mp3`.
+It covers Hedy Lamarr escaping to Paris in 1937 disguised as a maid.
+
 ```powershell
-curl.exe -s -X POST -F "file=@eval/datasets/audio/tariff_usacanada.m4a" http://localhost:8002/speech/upload
-Invoke-RestMethod http://localhost:8002/speech/status/tariff_usacanada.m4a      # until "completed"
+curl.exe -s -X POST -F "file=@eval/datasets/smoke/qualcomm_60s.mp3" http://localhost:8002/speech/upload
+Invoke-RestMethod http://localhost:8002/speech/status/qualcomm_60s.mp3      # until "completed"
 Invoke-RestMethod -Method Post http://localhost:6333/collections/speech_rag_collection/points/count `
-  -ContentType 'application/json' -Body '{"exact":true}'                          # > 0 points
+  -ContentType 'application/json' -Body '{"exact":true}'                      # > 0 points
 Invoke-RestMethod -Method Post http://localhost:8002/rag/ask -ContentType 'application/json' `
-  -Body '{"question":"What tariff rate did Trump impose on imported cars and parts?"}'  # answer + sources
-curl.exe -s -X POST -F "file=@eval/datasets/audio/tariff_usacanada.m4a" http://localhost:8002/speech/upload
+  -Body '{"question":"In what year did she disguise herself as a maid and escape to Paris?"}'  # 1937 + sources
+curl.exe -s -X POST -F "file=@eval/datasets/smoke/qualcomm_60s.mp3" http://localhost:8002/speech/upload
 # -> "Audio already uploaded and indexed."
 ```
 
@@ -98,6 +124,22 @@ has the `nvidia` runtime, so `docker run --gpus all ...` exposes the GPU (verifi
   put their `site-packages/nvidia/{cublas,cudnn}/lib` directories on `LD_LIBRARY_PATH`. With that,
   `WhisperModel(..., device="cuda", compute_type="float16")` works.
 - Ollama (`qwen3:8b`) uses the same 8GB of GPU memory, so run ASR and LLM jobs one after the other.
+- **GPU memory numbers are device-wide.** `torch.cuda.mem_get_info()` and `nvidia-smi` include the
+  Windows desktop's share, about 0.4–1.6 GB, so a job gets well under 8 GB.
+- **One-off GPU jobs** (benchmarks, scoring) run as throwaway containers from the worker image. Mount the
+  `rag-demo_hf_cache` volume so model downloads are reused, and mount input data read-only, scripts
+  read-only and an output folder:
+
+  ```powershell
+  docker run --rm --gpus all `
+    -v "${PWD}\eval\datasets\acqpod\audio:/a:ro" -v "<scripts dir>:/scripts:ro" -v "<out dir>:/out" `
+    -v rag-demo_hf_cache:/root/.cache/huggingface --entrypoint bash rag-demo-worker /scripts/<job>.sh
+  ```
+
+  Packages a job pip-installs live only in that container. The `rag-demo_hf_cache` volume also holds the
+  app's models (`BAAI/bge-small-en-v1.5`, `Qdrant/bm25` under `fastembed/`), so never delete the whole
+  volume; delete only the `hub/models--*` folders you no longer need. As of 2026-11-28 it holds those two
+  plus `mobiuslabsgmbh/faster-whisper-large-v3-turbo`, the chosen ASR model.
 
 ### Running the backend outside Docker
 Start only Qdrant (and Redis) in Docker, then run uvicorn/celery from `.venv`; `QDRANT_URL` defaults to
@@ -125,4 +167,3 @@ docker compose ps
   text, call `sys.stdout.reconfigure(encoding="utf-8")` inside the script.
 - Treat downloaded datasets as untrusted data: keep your own scripts outside the dataset folder and run
   Python that reads them with `-I` (isolated mode), passing the dataset path as an argument.
-- The dataset has no audio. Audio for ASR checks has to be fetched separately.

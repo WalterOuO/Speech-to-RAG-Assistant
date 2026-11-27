@@ -9,3 +9,9 @@ outputchunk.py
 .claude
 !**/.gitkeep
 .venv/
+# eval datasets are downloaded, not committed; only the acqpod README is tracked.
+# Ignore the contents (not the folders) so the README exception can apply.
+eval/datasets/*
+!eval/datasets/acqpod/
+eval/datasets/acqpod/*
+!eval/datasets/acqpod/README.md

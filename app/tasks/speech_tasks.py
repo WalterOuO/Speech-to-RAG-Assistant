@@ -8,7 +8,7 @@ from app.db.vector_store import get_vector_store
 from app.db.status_db import update_status
 
 vector_store = get_vector_store()
-whisper_model = whisper.load_model("base")
+whisper_model = whisper.load_model(settings.WHISPER_MODEL)
 
 
 @celery.task

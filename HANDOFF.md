@@ -26,7 +26,7 @@
 │   │   ├─ issue‑tracker.md         # local markdown issue‑tracker spec
 │   │   └─ triage‑labels.md         # canonical triage vocabulary
 │   ├─ adr/                         # Architecture Decision Records (empty or minimal)
-│   └─ environment-setup.md         # dev‑environment instructions
+│   └─ environment-reference.md     # environment reference: setup, SAC, Docker/GPU, dataset quirks
 │
 ├─ .scratch/               # **Local markdown issue tracker** – one sub‑folder per feature/issue
 │
