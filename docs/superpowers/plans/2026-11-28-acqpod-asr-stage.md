@@ -1,5 +1,7 @@
 # acqpod 第 0–1 步（ASR 選型收尾、ASR 驗證與優化）Implementation Plan
 
+> **已被取代**：這份計畫依據舊版 spec（4 集 ASR + text RAG），只完成 Task 1–3。現行設計見 `docs/superpowers/specs/2026-11-28-acqpod-speech-rag-eval-design.md`，新計畫另寫。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 用 turbo 轉錄 4 集 acqpod 音檔，算出 WER、專有名詞錯誤率、答案關鍵詞召回率，跑 3 個 ASR 優化實驗並依事先固定的規則決定採用，最後把產品 ASR 換成 faster-whisper turbo。

@@ -1,6 +1,6 @@
 # 第 0 步：ASR 模型選型
 
-來源：`docs/superpowers/specs/2026-11-28-acqpod-rag-eval-design.md` 第 6 節「第 0 步」。
+來源：acqpod 評估設計文件的「第 0 步」（現行版本：`docs/superpowers/specs/2026-11-28-acqpod-speech-rag-eval-design.md`）。
 
 ## 測試條件
 - **音檔**：Qualcomm 那集的前 20 分鐘（1200 秒）。
