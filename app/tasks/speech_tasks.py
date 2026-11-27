@@ -3,6 +3,7 @@ import whisper
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from app.celery_app import celery
+from app.config import settings
 from app.db.vector_store import get_vector_store
 from app.db.status_db import update_status
 
@@ -24,8 +25,8 @@ def process_audio_task(audio_path: str, filename: str, transcript_path: str):
         docs = [Document(page_content=transcript, metadata={"source_audio": filename})]
 
         splitter = RecursiveCharacterTextSplitter(
-            chunk_size=1000,
-            chunk_overlap=20
+            chunk_size=settings.CHUNK_SIZE,
+            chunk_overlap=settings.CHUNK_OVERLAP
             )
 
         chunks = splitter.split_documents(docs)

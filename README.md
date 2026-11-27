@@ -118,7 +118,7 @@ The RAG pipeline is intentionally kept as a clean naive-RAG baseline (no reranki
 | **Backend** | FastAPI, Pydantic | High-performance REST API & data validation |
 | **Async** | Celery, Redis | Distributed task queue for AI workloads |
 | **AI/ML** | Whisper, BGE Embedding, FastEmbed BM25 | STT, Dense and Sparse Vectorization |
-| **LLM** | Ollama (Llama 3) | Local LLM inference |
+| **LLM** | Ollama (Qwen3 8B, thinking disabled) | Local LLM inference |
 | **Vector DB** | Qdrant | Persistent vector storage and native hybrid (dense + sparse) search |
 | **Database** | SQLite | Task status tracking |
 | **Frontend** | Streamlit | Interactive User Interface |
@@ -180,6 +180,16 @@ OLLAMA_HOST=http://host.docker.internal:11434
 HF_TOKEN=your_huggingface_token
 STREAMLIT_BACKEND_URL=http://web:8002
 QDRANT_URL=http://qdrant:6333
+```
+
+Optional retrieval / LLM knobs (defaults in `app/config.py`), useful for evaluation sweeps:
+```env
+OLLAMA_MODEL=qwen3:8b
+OLLAMA_NUM_CTX=8192      # raise together with RAG_TOP_K; Ollama silently truncates longer prompts
+OLLAMA_REASONING=false   # qwen3 thinking mode: same answers, much slower
+RAG_TOP_K=5              # chunks passed to the LLM
+CHUNK_SIZE=1000          # characters per chunk (re-index after changing)
+CHUNK_OVERLAP=20
 ```
 
 ### Run with Docker

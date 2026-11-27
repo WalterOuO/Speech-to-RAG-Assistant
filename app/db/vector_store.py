@@ -76,6 +76,8 @@ def get_llm():
     return OllamaLLM(
         model=settings.OLLAMA_MODEL,
         base_url=settings.OLLAMA_HOST,
+        num_ctx=settings.OLLAMA_NUM_CTX,
+        reasoning=settings.OLLAMA_REASONING,
     )
 
 

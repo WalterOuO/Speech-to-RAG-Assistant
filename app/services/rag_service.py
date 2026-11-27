@@ -1,9 +1,8 @@
 from fastapi import HTTPException
 
 from .prompt import build_prompt
+from app.config import settings
 from app.db.vector_store import get_vector_store, get_llm
-
-TOP_K = 5
 
 vector_store = get_vector_store()
 llm = get_llm()
@@ -11,7 +10,7 @@ llm = get_llm()
 
 def build_hybrid_retriever():
     """Qdrant hybrid retriever: dense + BM25 sparse search fused server-side (RRF)."""
-    return vector_store.as_retriever(search_kwargs={"k": TOP_K})
+    return vector_store.as_retriever(search_kwargs={"k": settings.RAG_TOP_K})
 
 
 def ask_question(question):
