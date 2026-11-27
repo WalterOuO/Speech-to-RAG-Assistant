@@ -6,11 +6,13 @@ Source plan: `docs/superpowers/plans/2026-11-28-acqpod-asr-stage.md`（Task 2，
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] 彎撇號（U+2018/U+2019）與直撇號正規化結果相同
-- [ ] 句中的講者標籤被移除，下一個字視為句首
-- [ ] 凍結的排除區段可套用到不同的轉錄稿
-- [ ] 專有名詞計數略過句首、I 系列字、排除區段
-- [ ] 用真實 QA 檔驗證題數為 qualcomm 6、spacex 5、enron 5、bitcoin 4
-- [ ] 計畫中的所有測試在 Docker 中通過，並 commit
+- [x] 彎撇號（U+2018/U+2019）與直撇號正規化結果相同
+- [x] 句中的講者標籤被移除，下一個字視為句首
+- [x] 凍結的排除區段可套用到不同的轉錄稿
+- [x] 專有名詞計數略過句首、I 系列字、排除區段
+- [x] 用真實 QA 檔驗證題數為 qualcomm 6、spacex 5、enron 5、bitcoin 4
+- [x] 計畫中的所有測試在 Docker 中通過，並 commit
+
+Note: 沒有建立 `tests/eval/__init__.py`（計畫原列）：有它的話 pytest 會把 `tests/eval` 匯入成名為 `eval` 的套件，遮蔽真正的 `eval` 套件。
