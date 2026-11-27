@@ -45,6 +45,12 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
     restart: unless-stopped
+    # image 內沒有 curl，用 bash 的 /dev/tcp 打 /readyz
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     deploy:
       resources:
         limits:
@@ -80,7 +86,7 @@ services:
       redis:
         condition: service_started
       qdrant:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
     deploy:
       resources:
@@ -115,7 +121,7 @@ services:
       redis:
         condition: service_started
       qdrant:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
     deploy:
       resources:

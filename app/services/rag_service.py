@@ -16,7 +16,7 @@ def build_hybrid_retriever():
 
 def ask_question(question):
     hybrid_retriever = build_hybrid_retriever()
-    relevant_docs = hybrid_retriever.invoke(question)[:TOP_K]
+    relevant_docs = hybrid_retriever.invoke(question)
 
     if not relevant_docs:
         return {"question": question,

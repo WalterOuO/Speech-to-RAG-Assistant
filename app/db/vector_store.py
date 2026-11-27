@@ -3,7 +3,6 @@
 Heavy objects (Qdrant connection, embedding models, LLM) are created lazily on the
 first getter call, so importing this module stays cheap.
 """
-import os
 from functools import lru_cache
 
 from qdrant_client import QdrantClient, models
@@ -76,7 +75,7 @@ def get_llm():
 
     return OllamaLLM(
         model=settings.OLLAMA_MODEL,
-        base_url=os.getenv("OLLAMA_HOST", "http://localhost:11434"),
+        base_url=settings.OLLAMA_HOST,
     )
 
 

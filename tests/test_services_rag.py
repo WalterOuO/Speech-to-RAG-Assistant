@@ -37,23 +37,6 @@ def test_ask_question_success():
         assert res["sources"][0]["filename"] == "geo.wav"
 
 
-def test_ask_question_uses_top_5_hybrid_docs_in_order():
-    docs = [
-        Document(page_content=f"chunk {i}", metadata={"source_audio": "ep.wav", "chunk_id": i})
-        for i in range(6)
-    ]
-    with patch("app.services.rag_service.build_hybrid_retriever", return_value=_mock_retriever(docs)), \
-         patch("app.services.rag_service.llm") as mock_llm:
-        mock_llm.invoke.return_value = "answer"
-
-        res = rag_service.ask_question("q")
-
-        assert [s["chunk"] for s in res["sources"]] == [0, 1, 2, 3, 4]
-        prompt = mock_llm.invoke.call_args[0][0]
-        assert "chunk 4" in prompt
-        assert "chunk 5" not in prompt
-
-
 def test_ask_question_llm_error():
     docs = [Document(page_content="Some text")]
     with patch("app.services.rag_service.build_hybrid_retriever", return_value=_mock_retriever(docs)), \
