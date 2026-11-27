@@ -12,7 +12,7 @@ Source spec: `docs/superpowers/specs/2026-11-27-qdrant-hybrid-baseline-design.md
 
 **Blocked by:** 01、02
 
-**Status:** done (pending manual docker compose end-to-end check)
+**Status:** done
 
 - [x] 新向量庫模組以 Qdrant 實作上述三個函式，舊 Chroma 模組刪除
 - [x] RAG service、speech service、speech task 改接新模組；speech task 寫入方式（`add_documents`）不變
@@ -25,4 +25,4 @@ Source spec: `docs/superpowers/specs/2026-11-27-qdrant-hybrid-baseline-design.md
 - [x] 全部測試通過
 
 
-Note: end-to-end `docker compose up` → upload → query check not yet run (Docker Desktop was not running).
+End-to-end check (2026-11-27, docker compose): web/worker wait for healthy Qdrant; upload → Whisper → Qdrant point with dense(384) + sparse vectors and metadata.source_audio; /rag/ask returned answer with sources; re-upload returned 'Audio already uploaded and indexed.' Found and fixed a startup race (web and worker both creating the collection → 409).

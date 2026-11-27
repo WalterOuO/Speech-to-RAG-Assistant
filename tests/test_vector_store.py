@@ -64,5 +64,14 @@ def test_has_source_audio_after_indexing(client, store):
     assert vs_module.has_source_audio("other.wav", client=client, collection_name="test_collection") is False
 
 
+def test_ensure_collection_tolerates_concurrent_creation(client, monkeypatch):
+    # web and worker start together: both see "no collection", the other one creates it first
+    vs_module.ensure_collection(client, "race_collection", DIM)
+    answers = iter([False, True])
+    monkeypatch.setattr(client, "collection_exists", lambda name: next(answers))
+
+    vs_module.ensure_collection(client, "race_collection", DIM)  # must not raise
+
+
 def test_has_source_audio_without_collection(client):
     assert vs_module.has_source_audio("ep1.wav", client=client, collection_name="missing") is False

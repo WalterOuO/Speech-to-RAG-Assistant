@@ -22,15 +22,21 @@ def ensure_collection(client: QdrantClient, collection_name: str, dense_dim: int
     """
     if client.collection_exists(collection_name):
         return
-    client.create_collection(
-        collection_name=collection_name,
-        vectors_config={
-            DENSE_VECTOR_NAME: models.VectorParams(size=dense_dim, distance=models.Distance.COSINE),
-        },
-        sparse_vectors_config={
-            SPARSE_VECTOR_NAME: models.SparseVectorParams(modifier=models.Modifier.IDF),
-        },
-    )
+    try:
+        client.create_collection(
+            collection_name=collection_name,
+            vectors_config={
+                DENSE_VECTOR_NAME: models.VectorParams(size=dense_dim, distance=models.Distance.COSINE),
+            },
+            sparse_vectors_config={
+                SPARSE_VECTOR_NAME: models.SparseVectorParams(modifier=models.Modifier.IDF),
+            },
+        )
+    except Exception:
+        # web and worker start concurrently; if the other process won the race
+        # (Qdrant answers 409 Conflict), the collection now exists and that's fine.
+        if not client.collection_exists(collection_name):
+            raise
 
 
 def build_vector_store(client, collection_name, embeddings, sparse_embeddings):
