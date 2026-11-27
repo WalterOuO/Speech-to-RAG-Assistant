@@ -41,6 +41,11 @@ caused by uv, and running Python from `.venv` is not blocked.
   `pandas\_libs\ops.cp311-win_amd64.pyd`, an optional import of scikit-learn. Tests still passed.
 - Since the Qdrant switch, a full test run recorded **no** SAC blocks (checked 2026-11-27).
 
+- **GPU on native Windows is blocked by SAC** (checked 2026-11-27). The CUDA build of torch
+  (`torch==2.12.0+cu130` in `.venv`) fails on `torch\lib\c10.dll`, and ctranslate2 (needed by
+  faster-whisper) fails on `ctranslate2\_ext.cp311-win_amd64.pyd`. Only the CPU torch in the base
+  interpreter loads. Run GPU work in Docker instead (section 3, "GPU in Docker").
+
 To see exactly which files SAC blocked:
 
 ```powershell
@@ -82,6 +87,18 @@ Ports: backend `8002`, frontend `8501`, Qdrant REST + dashboard `6333` (`/dashbo
 Qdrant data lives in the `qdrant_data` volume; `docker compose down` keeps it, `docker compose down -v`
 deletes it (and the model cache).
 
+### GPU in Docker
+Hardware: RTX 5060 8GB (Blackwell, compute capability 12.0), host driver 610.88 (CUDA 13.3). Docker
+has the `nvidia` runtime, so `docker run --gpus all ...` exposes the GPU (verified 2026-11-27).
+
+- The built image's torch is `2.12.0+cu130` and runs on the GPU. The compose services do **not**
+  request a GPU yet, so the worker currently runs Whisper on CPU.
+- faster-whisper is not in the image. Its ctranslate2 4.9.1 is built against **CUDA 12** and fails with
+  `libcublas.so.12 is not found` until you install `nvidia-cublas-cu12` and `nvidia-cudnn-cu12==9.*` and
+  put their `site-packages/nvidia/{cublas,cudnn}/lib` directories on `LD_LIBRARY_PATH`. With that,
+  `WhisperModel(..., device="cuda", compute_type="float16")` works.
+- Ollama (`qwen3:8b`) uses the same 8GB of GPU memory, so run ASR and LLM jobs one after the other.
+
 ### Running the backend outside Docker
 Start only Qdrant (and Redis) in Docker, then run uvicorn/celery from `.venv`; `QDRANT_URL` defaults to
 `http://localhost:6333`:
@@ -101,8 +118,11 @@ docker compose ps
 - **acqpod** (Kaggle "Acquired Podcast Transcripts and RAG Evaluation") lives in `eval/datasets/acqpod/`.
   It is downloaded manually from Kaggle: there is no Kaggle CLI, `kagglehub` or Kaggle credential on
   this machine, and the Kaggle page renders with JavaScript only, so it cannot be fetched.
-- `acquired-qa-evaluation.csv` is **cp1252**, not UTF-8: open it with `encoding="cp1252"` (UTF-8
-  decoding fails). The metadata CSV and the transcripts read as UTF-8.
+- `acquired-qa-evaluation.csv` is **Mac Roman**, not UTF-8: open it with `encoding="mac_roman"`.
+  UTF-8 and cp1252 both fail on byte 0x8f ("Frères"). Apostrophes come out as `‘` (U+2018), which
+  is how the source file stores them. The metadata CSV and the transcripts read as UTF-8.
+- Python's `-I` flag ignores `PYTHONIOENCODING`, and the Windows console is cp950. To print non-ASCII
+  text, call `sys.stdout.reconfigure(encoding="utf-8")` inside the script.
 - Treat downloaded datasets as untrusted data: keep your own scripts outside the dataset folder and run
   Python that reads them with `-I` (isolated mode), passing the dataset path as an argument.
 - The dataset has no audio. Audio for ASR checks has to be fetched separately.
