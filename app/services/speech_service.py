@@ -3,7 +3,7 @@ import shutil
 from fastapi import UploadFile, HTTPException
 from app.tasks.speech_tasks import process_audio_task
 from app.db.status_db import update_status
-from app.db.chroma_client import get_vector_store
+from app.db.chroma_client import has_source_audio
 from app.config import settings
 
 UPLOAD_AUDIO_DIR = settings.UPLOAD_AUDIO_DIR
@@ -12,9 +12,6 @@ TRANSCRIPT_DIR = settings.TRANSCRIPT_DIR
 os.makedirs(UPLOAD_AUDIO_DIR, exist_ok=True)
 os.makedirs(TRANSCRIPT_DIR, exist_ok=True)
 
-
-# whisper_model = whisper.load_model("base")
-vector_store = get_vector_store()
 
 def upload_audio(file: UploadFile):
     if not (
@@ -30,17 +27,10 @@ def upload_audio(file: UploadFile):
     filename = file.filename
     audio_path = os.path.join(UPLOAD_AUDIO_DIR, filename)
 
-    existing_docs = vector_store.get(
-        where={"source_audio": filename},
-        limit=1
-    )
-
-
-
-    if len(existing_docs["ids"]) > 0:
+    if has_source_audio(filename):
         return {
             "filename": filename,
-            "status": "Audio already uploaded and indexed before."
+            "status": "Audio already uploaded and indexed."
         }
 
 

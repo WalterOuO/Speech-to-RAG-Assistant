@@ -19,19 +19,19 @@ def test_upload_audio_bad_extension():
 
 def test_upload_audio_dedup():
     file = FakeUploadFile("test.wav", b"content")
-    with patch("app.services.speech_service.vector_store") as mock_vs:
-        # Mock existing document
-        mock_vs.get.return_value = {"ids": ["some_id"]}
+    with patch("app.services.speech_service.has_source_audio", return_value=True) as mock_has, \
+         patch("app.services.speech_service.process_audio_task") as mock_task:
         res = speech_service.upload_audio(file)
         assert res["status"] == "Audio already uploaded and indexed."
+        mock_has.assert_called_once_with("test.wav")
+        mock_task.delay.assert_not_called()
 
 def test_upload_audio_success():
     file = FakeUploadFile("new.wav", b"audio-data")
-    with patch("app.services.speech_service.vector_store") as mock_vs, \
+    with patch("app.services.speech_service.has_source_audio", return_value=False), \
          patch("app.services.speech_service.process_audio_task") as mock_task, \
          patch("app.services.speech_service.update_status") as mock_status:
 
-        mock_vs.get.return_value = {"ids": []}
         mock_task.delay.return_value = MagicMock(id="task_abc")
 
         res = speech_service.upload_audio(file)

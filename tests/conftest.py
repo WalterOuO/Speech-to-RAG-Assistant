@@ -25,6 +25,7 @@ mock_chroma_client = MagicMock()
 mock_chroma_client.get_vector_store.return_value = fake_vector_store
 mock_chroma_client.get_llm.return_value = fake_llm
 mock_chroma_client.get_reranker.return_value = fake_reranker
+mock_chroma_client.has_source_audio.return_value = False
 
 sys.modules["app.db.chroma_client"] = mock_chroma_client
 

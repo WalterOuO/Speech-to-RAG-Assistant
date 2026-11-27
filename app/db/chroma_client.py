@@ -33,6 +33,10 @@ reranker = CrossEncoder(
 def get_vector_store():
     return vector_store
 
+def has_source_audio(filename: str) -> bool:
+    existing = vector_store.get(where={"source_audio": filename}, limit=1)
+    return len(existing["ids"]) > 0
+
 def get_llm():
     return llm
 
