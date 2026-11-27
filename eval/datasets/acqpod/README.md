@@ -12,7 +12,7 @@ files on this machine (encodings, untrusted-data handling) is in `docs/environme
 | `acquired-individual-transcripts/acquired-individual-transcripts/` | 200 episode transcripts, one `.txt` each, about 19.6M characters in total. |
 | `acquired_transcripts_all.txt` | All transcripts in one file. |
 | `acquired_metadata.csv` | Per-episode metadata. |
-| `audio/` | Not part of the Kaggle download. Fetched separately for ASR checks: `Qualcomm`, `SpaceX`, `Enron`, `Bitcoin` `.mp3`, about 12 hours, covering 20 of the 80 questions. |
+| `audio/` | Not part of the Kaggle download. One `<file_name>.mp3` (lowercase, the QA `file_name`) for each of the 27 QA episodes, fetched from the Acquired RSS feed by `python -m eval.acqpod.download_audio` (run in Docker). The first 4 (`qualcomm`, `spacex`, `enron`, `bitcoin`, about 12 hours) were fetched by hand and renamed to match. |
 
 ## QA file
 

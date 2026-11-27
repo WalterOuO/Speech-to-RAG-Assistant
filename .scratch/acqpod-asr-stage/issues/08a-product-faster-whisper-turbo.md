@@ -6,7 +6,7 @@ Source plan: `docs/superpowers/plans/2026-11-28-acqpod-asr-stage.md`（Task 8，
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** superseded（spec 2026-11-28 改版為 27 集 speech RAG，由新計畫的 ticket 取代）
 
 - [ ] 測試改用假的 faster_whisper 模組；模型依設定建立、轉錄段落 strip 後以空白串接、靜音音檔不崩潰
 - [ ] 全部測試在 Docker 中通過

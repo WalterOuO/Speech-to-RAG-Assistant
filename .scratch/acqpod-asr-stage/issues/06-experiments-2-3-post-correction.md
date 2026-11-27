@@ -6,7 +6,7 @@ Source plan: `docs/superpowers/plans/2026-11-28-acqpod-asr-stage.md`（Task 6，
 
 **Blocked by:** 04（與 05 無程式相依，但 GPU 共用，依序執行）
 
-**Status:** ready-for-agent
+**Status:** superseded（spec 2026-11-28 改版為 27 集 speech RAG，由新計畫的 ticket 取代）
 
 - [ ] 字典校正與 LLM 校正的測試通過（含長度變化退回原文）
 - [ ] glossary_fix、llm_fix 各有 4 集文字與 scores；llm_fix 另有 fallbacks 記錄

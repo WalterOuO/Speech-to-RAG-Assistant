@@ -16,7 +16,7 @@ Source plan: `docs/superpowers/plans/2026-11-28-acqpod-asr-stage.md`（Task 3）
 Notes（與計畫的差異）:
 - glossary 依「其他集數逐字稿中的出現次數」由多到少排序（計畫寫「排序」）。prompt 只取前 60 個詞，照字母排序的話只會留下 A 開頭的詞，沒有意義。
 - 句中大寫次數沒有超過小寫次數的字（例如 It、Its）不算專有名詞；標題裡的虛詞（The、of…）也排除。
-- 有 4 集的 `blog_title` 其實是爬蟲留下的 "Related Episodes"（bitcoin、spacex 也是），這種情況 prompt 改用 `post_title`。
-- 音檔檔名是大寫開頭（Qualcomm.mp3），所以找檔案時不分大小寫。
+- 部分集數的 `blog_title` 其實是爬蟲留下的 "Related Episodes"（bitcoin、spacex 也是），這種情況 prompt 改用 `post_title`。
+- 音檔原本是大寫開頭（Qualcomm.mp3），找檔案時不分大小寫；之後 4 個檔都改成小寫（`<file_name>.mp3`），改成直接用檔名。
 - 新增 `.gitattributes`，讓 `*.sh` 固定用 LF。
 - Smoke 結果：baseline 的 rtfx 是 42.0，文字含 1937 和 Paris；prompt / hotwords 兩個變體也都跑得起來。

@@ -6,7 +6,7 @@ Source plan: `docs/superpowers/plans/2026-11-28-acqpod-asr-stage.md`（Task 7）
 
 **Blocked by:** 05, 06
 
-**Status:** ready-for-agent（含人工關卡）
+**Status:** superseded（spec 2026-11-28 改版為 27 集 speech RAG，由新計畫的 ticket 取代）
 
 - [ ] 報告 README 產生，內容涵蓋計畫列出的各項
 - [ ] 使用者確認採用結果，結論段記錄其決定（人工關卡）

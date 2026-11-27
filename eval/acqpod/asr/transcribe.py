@@ -42,11 +42,11 @@ class PeakVram:
 
 
 def find_audio(audio_dir: Path, name: str) -> Path:
-    """<audio-dir>/<name>.mp3, matching the file name case-insensitively (the download is Qualcomm.mp3)."""
-    for p in audio_dir.glob("*.mp3"):
-        if p.stem.lower() == name.lower():
-            return p
-    raise FileNotFoundError(f"no {name}.mp3 in {audio_dir}")
+    """<audio-dir>/<name>.mp3; audio files are named by the lowercase QA file_name."""
+    p = audio_dir / f"{name}.mp3"
+    if not p.is_file():
+        raise FileNotFoundError(f"no {name}.mp3 in {audio_dir}")
+    return p
 
 
 def main() -> None:

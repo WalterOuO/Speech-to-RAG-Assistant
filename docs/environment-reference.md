@@ -93,9 +93,9 @@ Invoke-RestMethod http://localhost:8002/status          # wait for ready = True
 
 Smoke test (upload → Whisper → Qdrant → ask → dedup):
 
-The smoke clip `eval/datasets/smoke/qualcomm_60s.mp3` is 60 s cut from `acqpod/audio/Qualcomm.mp3`
+The smoke clip `eval/datasets/smoke/qualcomm_60s.mp3` is 60 s cut from `acqpod/audio/qualcomm.mp3`
 (from 10:00). It is not committed; recreate it with
-`docker run --rm -v "${PWD}\eval\datasets:/d" --entrypoint ffmpeg rag-demo-worker -v error -y -ss 600 -t 60 -i /d/acqpod/audio/Qualcomm.mp3 -c:a libmp3lame -q:a 4 /d/smoke/qualcomm_60s.mp3`.
+`docker run --rm -v "${PWD}\eval\datasets:/d" --entrypoint ffmpeg rag-demo-worker -v error -y -ss 600 -t 60 -i /d/acqpod/audio/qualcomm.mp3 -c:a libmp3lame -q:a 4 /d/smoke/qualcomm_60s.mp3`.
 It covers Hedy Lamarr escaping to Paris in 1937 disguised as a maid.
 
 ```powershell

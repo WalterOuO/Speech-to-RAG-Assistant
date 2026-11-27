@@ -6,7 +6,7 @@ Source plan: `docs/superpowers/plans/2026-11-28-acqpod-asr-stage.md`（Task 8 �
 
 **Blocked by:** 07, 08a
 
-**Status:** ready-for-agent
+**Status:** superseded（spec 2026-11-28 改版為 27 集 speech RAG，由新計畫的 ticket 取代）
 
 - [ ] 被採用的處理在產品轉錄流程中生效，有對應測試
 - [ ] 全部測試在 Docker 中通過，smoke 全流程仍回答含 `1937`

@@ -38,7 +38,7 @@
   - `acquired-qa-evaluation.csv`：80 題，對應 27 集，**編碼是 Mac Roman**。欄位有 `question`、`human_answer`，GPT-4 無逐字稿和有逐字稿的答案各一組，兩組各有 `CORRECT`/`INCORRECT` 標籤，有逐字稿那組另有 1–5 分的 `quality_rating_for_answer_with_transcript`，還有 `post_url`、`file_name`。
   - `acquired-individual-transcripts/…/`：200 集的原生逐字稿，每集一個 txt。
   - `acquired_metadata.csv`：集數的 metadata。部分集數的 `blog_title` 是爬蟲留下的 "Related Episodes"，要改用 `post_title`。
-  - `audio/<file_name>.mp3`：27 集。已有 Qualcomm、SpaceX、Enron、Bitcoin（12 小時）；其餘 23 集由使用者下載，檔名用 QA 的 `file_name`（比對不分大小寫）。
+  - `audio/<file_name>.mp3`：27 集。檔名一律是小寫的 QA `file_name`；Qualcomm、SpaceX、Enron、Bitcoin（12 小時）是手動下載後改名，其餘 23 集由 `eval/acqpod/download_audio.py` 從 Acquired 的 RSS feed 下載。
 - **資料集來源**：Harry Wang 的課程資料（[A Dataset for Teaching and Evaluating RAG](https://www.harrywang.me/blog/acquired)）。題目和 `human_answer` 由學生撰寫，GPT-4 產生兩組 AI 答案。CORRECT/INCORRECT 和 1–5 分由誰評定，原文沒有說明。
 - **硬體**：RTX 5060 8 GB、32 GB RAM、Windows 11。SAC 會擋本機 GPU 和部分 .pyd，所以 **benchmark 和計分腳本一律在 Docker 裡跑**，詳見 `docs/environment-reference.md`。環境問題一律以`docs/environment-reference.md`這份文件為準。
 - **ASR 速度**：turbo 在 4 集 12 小時上實測 RTFx 88.4（轉錄 488.6 秒，不含模型載入）。27 集若平均每集 2–3 小時，轉錄一次約 40–55 分鐘。
@@ -251,7 +251,7 @@ turbo 的執行方式：faster-whisper 的 `BatchedInferencePipeline`，模型�
 - ASR 優化的採用規則改成混合規則（ASR 指標決定、RAG 指標護欄）。
 - 評分模型從本地 `gpt-oss-20b` 改成 Claude Code（Opus 5.5），在使用者另開的新 session 裡盲評；不呼叫 Anthropic API。（使用者決定）
 - 已完成的工作仍然有效：第 0 步 commit、ASR 計分模組、GPU 轉錄 CLI、4 集 turbo 轉錄（可當 27 集轉錄的一部分，但 1b 要改用產品的轉錄函式重跑，確保來源一致）。
-- 舊計畫中還沒 commit 的部分（我的決定）：採用判斷函式和測試、排除區段草稿腳本都可以沿用，先 commit。20 題答案關鍵詞只是草稿，使用者還沒確認，第 3 步擴充成 80 題後再一起交使用者確認。舊的 ticket 04–08b 由新計畫的 ticket 取代，標成 superseded。
+- 舊計畫中還沒 commit 的部分（我的決定）：採用判斷函式和測試、排除區段草稿腳本都可以沿用，先 commit。20 題答案關鍵詞草稿已刪除，第 3 步直接起草 80 題、交使用者確認。舊的 ticket 04–08b 由新計畫的 ticket 取代，標成 superseded。
 
 ## 9. 參考
 - 環境問題：`docs/environment-reference.md`（唯一的環境參考文件）。

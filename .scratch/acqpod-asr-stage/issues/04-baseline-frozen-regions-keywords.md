@@ -6,7 +6,7 @@ Source plan: `docs/superpowers/plans/2026-11-28-acqpod-asr-stage.md`（Task 4）
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent（含兩個人工關卡）
+**Status:** superseded（spec 2026-11-28 改版為 27 集 speech RAG，由新計畫的 ticket 取代）
 
 - [ ] baseline 4 集轉錄與 timing 產生，合計 RTFx 約 90（± 30%）
 - [ ] 排除區段審查表交使用者確認，確認後凍結（人工關卡）
