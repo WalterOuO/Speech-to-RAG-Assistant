@@ -84,12 +84,12 @@ The system is orchestrated via Docker Compose, utilizing a decoupled, event-driv
 The RAG pipeline is intentionally kept as a clean naive-RAG baseline (no reranking) so it can serve as the reference point for retrieval evaluation:
 
 1.  **Hybrid Search (Ensemble Retrieval):**
-    *   **Dense Vector Search:** Captures semantic meaning using `BAAI/bge-small-zh-v1.5`.
+    *   **Dense Vector Search:** Captures semantic meaning using `BAAI/bge-small-en-v1.5`.
     *   **BM25 Keyword Search:** Ensures exact term matching for technical jargon or specific names.
     *   **Fusion:** Combines both using an `EnsembleRetriever` with a 50/50 weight distribution; the top 5 fused documents are passed to the LLM.
 2.  **Grounded Generation:**
     *   A strict system prompt forces the LLM to answer **only** based on the provided context.
-    *   **Fallback:** If context is insufficient, the system returns a standardized "No answer found in document" message instead of hallucinating.
+    *   **Fallback:** If context is insufficient, the system returns a standardized "The answer cannot be found in the documents." message instead of hallucinating.
 
 ---
 

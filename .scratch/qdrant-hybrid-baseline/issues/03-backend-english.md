@@ -1,4 +1,4 @@
-# 03: 後端英文化（embedding 與 prompt）
+﻿# 03: 後端英文化（embedding 與 prompt）
 
 **What to build:** 配合英文的 acqpod 資料集，後端改為英文：
 - Embedding 預設模型改為 `BAAI/bge-small-en-v1.5`（同為 384 維）。
@@ -12,11 +12,11 @@ Source spec: `docs/superpowers/specs/2026-11-27-qdrant-hybrid-baseline-design.md
 
 **Blocked by:** 02（同樣修改問答流程與其測試，排在後面避免衝突）
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Embedding 預設為 `BAAI/bge-small-en-v1.5`
-- [ ] Prompt 為英文且涵蓋上述所有規則與固定回覆句
-- [ ] 找不到資料與 LLM 失敗的訊息為上述英文字串
-- [ ] prompt 與 RAG service 測試的字串斷言更新為英文
-- [ ] 前端未被修改
-- [ ] 全部測試通過
+- [x] Embedding 預設為 `BAAI/bge-small-en-v1.5`
+- [x] Prompt 為英文且涵蓋上述所有規則與固定回覆句
+- [x] 找不到資料與 LLM 失敗的訊息為上述英文字串
+- [x] prompt 與 RAG service 測試的字串斷言更新為英文
+- [x] 前端未被修改
+- [x] 全部測試通過

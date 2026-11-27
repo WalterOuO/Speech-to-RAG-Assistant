@@ -1,5 +1,5 @@
-from app.services import prompt
-from app.services.prompt import build_prompt
+from app.services.prompt import build_prompt, NO_ANSWER
+
 
 def test_build_prompt_content():
     context = "The sky is blue."
@@ -7,10 +7,21 @@ def test_build_prompt_content():
     prompt = build_prompt(context, question)
     assert context in prompt
     assert question in prompt
-    assert "你是一個文件問答系統" in prompt
+    assert "Document QA System" in prompt
+
+
+def test_build_prompt_keeps_grounding_rules():
+    prompt = build_prompt("ctx", "q")
+    assert "only" in prompt.lower() and "context" in prompt.lower()
+    assert "external knowledge" in prompt
+    assert "multiple" in prompt
+    assert "reasoning" in prompt
+    assert NO_ANSWER in prompt
+    assert NO_ANSWER == "The answer cannot be found in the documents."
+
 
 def test_build_prompt_empty():
     prompt = build_prompt("", "")
-    assert "參考資料：" in prompt
-    assert "問題：" in prompt
-    assert "答案：" in prompt
+    assert "Context:" in prompt
+    assert "Question:" in prompt
+    assert "Answer:" in prompt

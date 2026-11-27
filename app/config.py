@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     UPLOAD_AUDIO_DIR: str = "./uploaded_audio"
     TRANSCRIPT_DIR: str = "./transcripts"
     DB_PATH: str = "./file_status_db/transcripts_status.db"
-    EMBEDDING_MODEL: str = "BAAI/bge-small-zh-v1.5"
+    EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
     OLLAMA_MODEL: str = "llama3:latest"
     WHISPER_MODEL: str = "base"
     STREAMLIT_BACKEND_URL: str = "http://localhost:8002"  

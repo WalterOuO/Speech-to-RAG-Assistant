@@ -14,7 +14,7 @@ def _mock_retriever(docs):
 def test_ask_question_no_docs():
     with patch("app.services.rag_service.build_hybrid_retriever", return_value=_mock_retriever([])):
         res = rag_service.ask_question("Any question?")
-        assert res["answer"] == "在該文件中找不到相關參考資料。"
+        assert res["answer"] == "No relevant reference material was found in the documents."
         assert res["sources"] == []
 
 
@@ -55,4 +55,4 @@ def test_ask_question_llm_error():
         with pytest.raises(HTTPException) as exc:
             rag_service.ask_question("q")
         assert exc.value.status_code == 500
-        assert "Ollama 呼叫失敗" in exc.value.detail
+        assert exc.value.detail == "Ollama call failed: Ollama Down"

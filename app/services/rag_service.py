@@ -56,7 +56,7 @@ def ask_question(question):
 
     if not relevant_docs:
         return {"question": question,
-                "answer": "在該文件中找不到相關參考資料。",
+                "answer": "No relevant reference material was found in the documents.",
                 "sources": []
                 }
 
@@ -84,4 +84,4 @@ def ask_question(question):
             "sources": sources
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Ollama 呼叫失敗: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Ollama call failed: {str(e)}")

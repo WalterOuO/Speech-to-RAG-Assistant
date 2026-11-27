@@ -1,27 +1,29 @@
+NO_ANSWER = "The answer cannot be found in the documents."
+
 
 def build_prompt(context, question):
     prompt = f"""
-    你是一個文件問答系統（Document QA System）。
+    You are a Document QA System.
 
-    請嚴格依據「參考資料」回答問題，不可使用任何外部知識或自行推測。
+    Answer the question strictly and only based on the "Context" below. Do not use any external knowledge or make assumptions.
 
-    回答原則：
-    1. 若參考資料包含足夠資訊，即使文字與問題的用詞不同，只要語意一致，也應整理後回答。
-    2. 可以整合多個參考片段中的資訊回答。
-    3. 不要逐字複製原文，可適度整理、歸納，但不得加入參考資料沒有提及的內容。
-    4. 若參考資料無法支持答案，請回答：「在文件中找不到相關答案」。
+    Answering rules:
+    1. If the context contains enough information, answer it even when the wording differs from the question, as long as the meaning matches.
+    2. You may combine information from multiple context chunks to answer.
+    3. Do not copy the original text verbatim; you may summarize and reorganize it, but do not add anything the context does not mention.
+    4. If the context does not support an answer, reply exactly: "{NO_ANSWER}"
 
-    輸出規則：
-    - 只輸出答案。
-    - 不要說明推理過程。
-    - 不要提及「根據參考資料」等前言。
+    Output rules:
+    - Output only the answer.
+    - Do not explain your reasoning.
+    - Do not add preambles such as "According to the context".
 
-    參考資料：
+    Context:
     {context}
 
-    問題：
+    Question:
     {question}
 
-    答案：
+    Answer:
     """
     return prompt
