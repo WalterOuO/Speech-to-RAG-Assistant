@@ -1,26 +1,37 @@
-# Python Environment Setup (Windows 11 with Smart App Control)
+# Environment Setup (Windows 11 with Smart App Control)
 
-## Local Python environment
+All commands are PowerShell, run from the repo root.
 
-- Base interpreter: uv-managed CPython 3.11 at
-  `C:\Users\User\AppData\Roaming\uv\python\cpython-3.11.18-windows-x86_64-none\python.exe`.
-  It is marked externally managed (PEP 668), so packages should not be pip-installed into it directly.
-- Project venv: `.venv` created with `--system-site-packages`, so it reuses the packages already
-  installed in the base interpreter and only adds new ones (e.g. `langchain-qdrant`, `qdrant-client`, `fastembed`):
+## 1. Local Python environment (unit tests)
+
+- **Base interpreter:** a uv-managed CPython 3.11. It is marked externally managed (PEP 668), so do not
+  pip-install into it directly. Locate it with `uv python find --system 3.11`.
+- **Project venv:** `.venv`, created with `--system-site-packages` so it reuses the packages already
+  installed in the base interpreter and only adds what is missing (e.g. `langchain-qdrant`,
+  `qdrant-client`, `fastembed`). `.venv` is git- and docker-ignored.
 
 ```powershell
-& "C:\Users\User\AppData\Roaming\uv\python\cpython-3.11.18-windows-x86_64-none\python.exe" -m venv --system-site-packages .venv
+$base = uv python find --system 3.11
+& $base -m venv --system-site-packages .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Verified on 2026-11-27: `.venv\Scripts\python.exe` runs under Smart App Control.
+Run the unit tests (no Qdrant server, Ollama, models or GPU needed: the vector store module is tested
+against Qdrant's in-memory mode and everything heavy is mocked in `tests/conftest.py`):
 
-## Smart App Control warnings
+```powershell
+.venv\Scripts\python.exe -m pytest tests/
+```
 
-Smart App Control (SAC) blocks unsigned native extension files (`.pyd`) from PyPI wheels, regardless of
-whether pip, uv, or conda installed them. Running the test suite shows a Windows security popup because
-`pandas\_libs\ops.cp311-win_amd64.pyd` is blocked; pandas is only an optional import of scikit-learn
-(pulled in via sentence-transformers), so the tests still pass.
+## 2. Smart App Control (SAC)
+
+SAC can block unsigned native extension files (`.pyd`) from PyPI wheels, regardless of whether pip, uv
+or conda installed them; this shows up as a Windows security popup ("...無法確認...發佈者..."). It is not
+caused by uv, and running Python from `.venv` is not blocked.
+
+- Earlier runs (Chroma + reranker era) triggered one block per test run:
+  `pandas\_libs\ops.cp311-win_amd64.pyd`, an optional import of scikit-learn. Tests still passed.
+- Since the Qdrant switch, a full test run recorded **no** SAC blocks (checked 2026-11-27).
 
 To see exactly which files SAC blocked:
 
@@ -29,20 +40,44 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-CodeIntegrity/Operati
   Select-Object TimeCreated, Message
 ```
 
-## Commands
+## 3. Full stack with Docker (end-to-end)
 
-### Unit tests (no Qdrant server, models or GPU needed)
+Requirements: Docker Desktop running, and Ollama on the host (`http://localhost:11434`) with the model
+in `OLLAMA_MODEL` pulled (default `qwen3:8b`; `ollama pull qwen3:8b`). Containers reach it through
+`host.docker.internal`.
+
 ```powershell
-.venv\Scripts\python.exe -m pytest tests/
+docker compose up -d --build redis qdrant web worker   # add `frontend` for the Streamlit UI
 ```
 
-### Running the backend locally (outside Docker)
-The app needs a Qdrant server (`QDRANT_URL`, default `http://localhost:6333`):
+Startup order: `web` and `worker` wait until the `qdrant` healthcheck (`/readyz`) is healthy. The first
+start downloads the embedding and BM25 models into the `hf_cache` volume; poll until ready:
+
 ```powershell
-docker run -d --name qdrant -p 6333:6333 -v qdrant_data:/qdrant/storage qdrant/qdrant:v1.15.1
+Invoke-RestMethod http://localhost:8002/status          # wait for ready = True
 ```
 
-### Full stack
+Smoke test (upload → Whisper → Qdrant → ask → dedup):
+
 ```powershell
-docker compose up -d --build
+curl.exe -s -X POST -F "file=@eval/datasets/audio/tariff_usacanada.m4a" http://localhost:8002/speech/upload
+Invoke-RestMethod http://localhost:8002/speech/status/tariff_usacanada.m4a      # until "completed"
+Invoke-RestMethod -Method Post http://localhost:6333/collections/speech_rag_collection/points/count `
+  -ContentType 'application/json' -Body '{"exact":true}'                          # > 0 points
+Invoke-RestMethod -Method Post http://localhost:8002/rag/ask -ContentType 'application/json' `
+  -Body '{"question":"What tariff rate did Trump impose on imported cars and parts?"}'  # answer + sources
+curl.exe -s -X POST -F "file=@eval/datasets/audio/tariff_usacanada.m4a" http://localhost:8002/speech/upload
+# -> "Audio already uploaded and indexed."
+```
+
+Ports: backend `8002`, frontend `8501`, Qdrant REST + dashboard `6333` (`/dashboard`).
+Qdrant data lives in the `qdrant_data` volume; `docker compose down` keeps it, `docker compose down -v`
+deletes it (and the model cache).
+
+### Running the backend outside Docker
+Start only Qdrant (and Redis) in Docker, then run uvicorn/celery from `.venv`; `QDRANT_URL` defaults to
+`http://localhost:6333`:
+
+```powershell
+docker compose up -d redis qdrant
 ```
