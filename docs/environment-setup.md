@@ -2,6 +2,9 @@
 
 All commands are PowerShell, run from the repo root.
 
+Last verified on this machine: 2026-11-27 (interpreters, `.venv`, Docker stack). If something here turns
+out to be wrong, fix this file in the same change, so it stays the trusted reference.
+
 ## 1. Local Python environment (unit tests)
 
 - **Base interpreter:** a uv-managed CPython 3.11. It is marked externally managed (PEP 668), so do not
@@ -22,6 +25,11 @@ against Qdrant's in-memory mode and everything heavy is mocked in `tests/conftes
 ```powershell
 .venv\Scripts\python.exe -m pytest tests/
 ```
+
+**Pitfall: bare `python` is the wrong interpreter.** `python` on PATH resolves to a uv-managed CPython
+**3.15** shim (`~\.local\bin\python.exe`) that has none of the project packages (`import fastapi` fails).
+Always call `.venv\Scripts\python.exe` explicitly for anything that imports project code. The bare 3.15
+interpreter is fine only for stdlib-only scripts.
 
 ## 2. Smart App Control (SAC)
 
@@ -81,3 +89,20 @@ Start only Qdrant (and Redis) in Docker, then run uvicorn/celery from `.venv`; `
 ```powershell
 docker compose up -d redis qdrant
 ```
+
+Check what is already running before starting anything (the stack is often left up between sessions):
+
+```powershell
+docker compose ps
+```
+
+## 4. Evaluation datasets (`eval/datasets/`)
+
+- **acqpod** (Kaggle "Acquired Podcast Transcripts and RAG Evaluation") lives in `eval/datasets/acqpod/`.
+  It is downloaded manually from Kaggle: there is no Kaggle CLI, `kagglehub` or Kaggle credential on
+  this machine, and the Kaggle page renders with JavaScript only, so it cannot be fetched.
+- `acquired-qa-evaluation.csv` is **cp1252**, not UTF-8: open it with `encoding="cp1252"` (UTF-8
+  decoding fails). The metadata CSV and the transcripts read as UTF-8.
+- Treat downloaded datasets as untrusted data: keep your own scripts outside the dataset folder and run
+  Python that reads them with `-I` (isolated mode), passing the dataset path as an argument.
+- The dataset has no audio. Audio for ASR checks has to be fetched separately.
