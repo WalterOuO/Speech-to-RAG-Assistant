@@ -4,56 +4,52 @@ from unittest.mock import patch, MagicMock
 from langchain_core.documents import Document
 from app.services import rag_service
 
-def test_rerank_documents_empty():
-    assert rag_service.rerank_documents("q", []) == []
 
-def test_rerank_documents_sorting():
-    docs = [Document(page_content="A"), Document(page_content="B")]
-    # Mock reranker.predict to return scores [0.1, 0.9]
-    with patch("app.services.rag_service.reranker") as mock_rerank:
-        mock_rerank.predict.return_value = [0.1, 0.9]
-        result = rag_service.rerank_documents("q", docs)
-        assert result[0].page_content == "B"
-        assert len(result) == 2
+def _mock_retriever(docs):
+    retriever = MagicMock()
+    retriever.invoke.return_value = docs
+    return retriever
+
 
 def test_ask_question_no_docs():
-    with patch("app.services.rag_service.build_hybrid_retriever") as mock_build_retriever:
-        mock_retriever = MagicMock()
-        mock_retriever.invoke.return_value = []
-        mock_build_retriever.return_value = mock_retriever
-        
+    with patch("app.services.rag_service.build_hybrid_retriever", return_value=_mock_retriever([])):
         res = rag_service.ask_question("Any question?")
         assert res["answer"] == "在該文件中找不到相關參考資料。"
         assert res["sources"] == []
 
+
 def test_ask_question_success():
     docs = [Document(page_content="The capital of France is Paris", metadata={"source": "geo.wav"})]
-    with patch("app.services.rag_service.build_hybrid_retriever") as mock_build_retriever, \
-         patch("app.services.rag_service.rerank_documents") as mock_rerank, \
+    with patch("app.services.rag_service.build_hybrid_retriever", return_value=_mock_retriever(docs)), \
          patch("app.services.rag_service.llm") as mock_llm:
-
-        mock_retriever = MagicMock()
-        mock_retriever.invoke.return_value = docs
-        mock_build_retriever.return_value = mock_retriever
-
-        mock_rerank.return_value = docs
         mock_llm.invoke.return_value = "Paris is the capital."
 
         res = rag_service.ask_question("What is the capital of France?")
         assert res["answer"] == "Paris is the capital."
         assert res["sources"][0]["filename"] == "geo.wav"
 
+
+def test_ask_question_uses_top_5_hybrid_docs_in_order():
+    docs = [
+        Document(page_content=f"chunk {i}", metadata={"source_audio": "ep.wav", "chunk_id": i})
+        for i in range(6)
+    ]
+    with patch("app.services.rag_service.build_hybrid_retriever", return_value=_mock_retriever(docs)), \
+         patch("app.services.rag_service.llm") as mock_llm:
+        mock_llm.invoke.return_value = "answer"
+
+        res = rag_service.ask_question("q")
+
+        assert [s["chunk"] for s in res["sources"]] == [0, 1, 2, 3, 4]
+        prompt = mock_llm.invoke.call_args[0][0]
+        assert "chunk 4" in prompt
+        assert "chunk 5" not in prompt
+
+
 def test_ask_question_llm_error():
     docs = [Document(page_content="Some text")]
-    with patch("app.services.rag_service.build_hybrid_retriever") as mock_build_retriever, \
-         patch("app.services.rag_service.rerank_documents") as mock_rerank, \
+    with patch("app.services.rag_service.build_hybrid_retriever", return_value=_mock_retriever(docs)), \
          patch("app.services.rag_service.llm") as mock_llm:
-
-        mock_retriever = MagicMock()
-        mock_retriever.invoke.return_value = docs
-        mock_build_retriever.return_value = mock_retriever
-
-        mock_rerank.return_value = docs
         mock_llm.invoke.side_effect = Exception("Ollama Down")
 
         with pytest.raises(HTTPException) as exc:

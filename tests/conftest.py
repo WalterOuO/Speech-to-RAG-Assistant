@@ -16,15 +16,13 @@ os.environ["DB_PATH"] = os.path.join(tmp_dir, "status.db")
 # 2. Inject Fakes into sys.modules to prevent heavy model loading at import time
 # ---------------------------------------------------------------------------
 
-# Fake Chroma/LLM/Reranker client
+# Fake Chroma/LLM client
 fake_vector_store = MagicMock()
 fake_llm = MagicMock()
-fake_reranker = MagicMock()
 
 mock_chroma_client = MagicMock()
 mock_chroma_client.get_vector_store.return_value = fake_vector_store
 mock_chroma_client.get_llm.return_value = fake_llm
-mock_chroma_client.get_reranker.return_value = fake_reranker
 mock_chroma_client.has_source_audio.return_value = False
 
 sys.modules["app.db.chroma_client"] = mock_chroma_client
@@ -64,7 +62,3 @@ def fake_vs():
 @pytest.fixture
 def fake_llm_obj():
     return fake_llm
-
-@pytest.fixture
-def fake_rerank_obj():
-    return fake_reranker

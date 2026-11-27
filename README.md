@@ -14,7 +14,7 @@ The **Speech-to-RAG Assistant** is a high-production grade backend system design
        ↓
 [Recursive Text Chunking] → [BGE Embedding] → [Chroma Vector DB]
        ↓
-[User Query] → [Hybrid Search] → [CrossEncoder Reranking] → [Ollama LLM]
+[User Query] → [Hybrid Search (top 5)] → [Ollama LLM]
        ↓
 [Grounded Answer with Source Traceability]
 ```
@@ -64,13 +64,13 @@ The system is orchestrated via Docker Compose, utilizing a decoupled, event-driv
                       │                   └────────┬────────┘
                       ▼                            ▼
                ┌─────────────┐            ┌─────────────────┐
-               │ CeleryWorker│            │    Reranker     │
-               │   Whisper   │            └────────┬────────┘
-               │  Embedding  │                     │
-               └──────┬──────┘                     ▼
-                      │                   ┌─────────────────┐
-                      ▼                   │   Ollama LLM    │
-               ┌─────────────┐            └─────────────────┘
+               │ CeleryWorker│            │   Ollama LLM    │
+               │   Whisper   │            └─────────────────┘
+               │  Embedding  │
+               └──────┬──────┘
+                      │
+                      ▼
+               ┌─────────────┐
                │  Vector DB  │
                │   Chroma    │
                └─────────────┘
@@ -81,17 +81,13 @@ The system is orchestrated via Docker Compose, utilizing a decoupled, event-driv
 ```
 
 ### The RAG Pipeline: Engineering Depth
-To solve the "lost in the middle" problem and ensure high precision, the system implements a multi-stage retrieval strategy:
+The RAG pipeline is intentionally kept as a clean naive-RAG baseline (no reranking) so it can serve as the reference point for retrieval evaluation:
 
 1.  **Hybrid Search (Ensemble Retrieval):**
     *   **Dense Vector Search:** Captures semantic meaning using `BAAI/bge-small-zh-v1.5`.
     *   **BM25 Keyword Search:** Ensures exact term matching for technical jargon or specific names.
-    *   **Fusion:** Combines both using an `EnsembleRetriever` with a 50/50 weight distribution, retrieving the top 20 candidates.
-2.  **Cross-Encoder Reranking:**
-    *   The top 20 candidates are passed through a `CrossEncoder` (`BAAI/bge-reranker-base`).
-    *   Unlike bi-encoders (vector search), the Cross-Encoder performs full-attention interaction between the query and each document, providing far more accurate relevance scores.
-    *   **Final Selection:** Only the top 5 reranked documents are passed to the LLM.
-3.  **Grounded Generation:**
+    *   **Fusion:** Combines both using an `EnsembleRetriever` with a 50/50 weight distribution; the top 5 fused documents are passed to the LLM.
+2.  **Grounded Generation:**
     *   A strict system prompt forces the LLM to answer **only** based on the provided context.
     *   **Fallback:** If context is insufficient, the system returns a standardized "No answer found in document" message instead of hallucinating.
 
@@ -106,7 +102,7 @@ To solve the "lost in the middle" problem and ensure high precision, the system 
 
 ### 🔍 Advanced RAG Interface
 *   **Source Traceability:** Every answer is linked to specific chunks and original filenames, allowing users to verify LLM claims.
-*   **Optimized Context Window:** Reranking ensures the LLM receives only the most relevant information, reducing noise and cost.
+*   **Compact Context Window:** Only the top 5 hybrid-search chunks are sent to the LLM, keeping prompts small.
 
 ### 💻 Interactive Frontend
 *   **Streamlit Dashboard:** A clean UI for file uploads, status monitoring, and an interactive chat interface.
@@ -121,7 +117,7 @@ To solve the "lost in the middle" problem and ensure high precision, the system 
 | :--- | :--- | :--- |
 | **Backend** | FastAPI, Pydantic | High-performance REST API & data validation |
 | **Async** | Celery, Redis | Distributed task queue for AI workloads |
-| **AI/ML** | Whisper, BGE Embedding, CrossEncoder | STT, Vectorization, and Reranking |
+| **AI/ML** | Whisper, BGE Embedding | STT and Vectorization |
 | **LLM** | Ollama (Llama 3) | Local LLM inference |
 | **Vector DB** | ChromaDB | Persistent vector storage and similarity search |
 | **Database** | SQLite | Task status tracking |
@@ -135,7 +131,7 @@ To solve the "lost in the middle" problem and ensure high precision, the system 
 The project follows rigorous software engineering practices to ensure stability.
 
 ### Test Suite
-*   **Comprehensive Coverage:** 31+ tests across 12 modules covering API endpoints, RAG logic, Celery tasks, and Config.
+*   **Comprehensive Coverage:** 30+ tests across 12 modules covering API endpoints, RAG logic, Celery tasks, and Config.
 *   **Advanced Mocking Strategy:** In `tests/conftest.py`, heavy AI models (Whisper, Chroma, LLM) are replaced with `MagicMock` during testing to ensure the suite runs in seconds without requiring a GPU.
 *   **Eager Execution:** Celery is configured in `task_always_eager` mode for tests, allowing asynchronous tasks to be tested synchronously.
 *   **Run Tests:** `pytest tests/ --cov=app`
@@ -203,4 +199,4 @@ docker-compose up -d --build
 *   **Concurrency Handling:** Solved SQLite write-locks in a multi-process environment using a custom `timeout=20` connection strategy.
 *   **Boot-up UX:** Integrated FastAPI `lifespan` to handle lazy-loading of heavy ML models, providing a `/status` endpoint for the frontend to poll until the system is "Ready".
 *   **Extensibility:** Built a dynamic Celery task registration mechanism that automatically scans the `tasks/` directory, allowing new AI pipelines to be added without modifying core config.
-*   **Production-Ready RAG:** Moved beyond simple similarity search by implementing a **Hybrid $\rightarrow$ Rerank** pipeline, significantly increasing the Precision@K for complex queries.
+*   **Evaluation-Ready RAG Baseline:** A clean hybrid-search (dense + BM25) pipeline without reranking, serving as the baseline for RAG evaluation.

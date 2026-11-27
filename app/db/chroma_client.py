@@ -2,7 +2,6 @@ import os
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 from langchain_ollama import OllamaLLM
-from sentence_transformers import CrossEncoder
 from app.config import settings
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
@@ -25,10 +24,6 @@ llm = OllamaLLM(
     base_url=ollama_url
     )
 
-reranker = CrossEncoder(
-    model_name_or_path=settings.RERANKER_MODEL
-)
-
 
 def get_vector_store():
     return vector_store
@@ -39,6 +34,3 @@ def has_source_audio(filename: str) -> bool:
 
 def get_llm():
     return llm
-
-def get_reranker():
-    return reranker
