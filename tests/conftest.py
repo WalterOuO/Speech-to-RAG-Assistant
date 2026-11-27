@@ -16,16 +16,16 @@ os.environ["DB_PATH"] = os.path.join(tmp_dir, "status.db")
 # 2. Inject Fakes into sys.modules to prevent heavy model loading at import time
 # ---------------------------------------------------------------------------
 
-# Fake Chroma/LLM client
+# Fake Qdrant vector store / LLM module (test_vector_store.py loads the real file directly)
 fake_vector_store = MagicMock()
 fake_llm = MagicMock()
 
-mock_chroma_client = MagicMock()
-mock_chroma_client.get_vector_store.return_value = fake_vector_store
-mock_chroma_client.get_llm.return_value = fake_llm
-mock_chroma_client.has_source_audio.return_value = False
+mock_vector_store_module = MagicMock()
+mock_vector_store_module.get_vector_store.return_value = fake_vector_store
+mock_vector_store_module.get_llm.return_value = fake_llm
+mock_vector_store_module.has_source_audio.return_value = False
 
-sys.modules["app.db.chroma_client"] = mock_chroma_client
+sys.modules["app.db.vector_store"] = mock_vector_store_module
 
 # Fake Whisper
 mock_whisper = MagicMock()

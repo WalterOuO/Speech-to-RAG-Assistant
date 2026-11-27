@@ -3,7 +3,7 @@ import whisper
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from app.celery_app import celery
-from app.db.chroma_client import get_vector_store
+from app.db.vector_store import get_vector_store
 from app.db.status_db import update_status
 
 vector_store = get_vector_store()

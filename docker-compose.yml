@@ -34,7 +34,23 @@ services:
         limits:
           memory: 512M
 
-  # 3. FastAPI 後端服務
+  # 3. Qdrant 向量資料庫 (dense + BM25 sparse hybrid search)
+  #    web 與 worker 兩個 process 同時存取，必須使用 server 模式
+  #    image 版本與 requirements.txt 的 qdrant-client 版本對齊
+  qdrant:
+    image: qdrant/qdrant:v1.15.1
+    container_name: speech_rag_qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  # 4. FastAPI 後端服務
   web:
     build: .
     container_name: speech_rag_web
@@ -48,11 +64,13 @@ services:
       - HF_TOKEN=${HF_TOKEN}
       # 若 Docker中別的專案已開啟 Ollama 服務，使用 host.docker.internal 來訪問主機上的 Ollama
       - OLLAMA_HOST=http://host.docker.internal:11434
+      - QDRANT_URL=http://qdrant:6333
+      # FastEmbed BM25 模型快取放進已掛載的 hf_cache，避免每次重啟重新下載
+      - FASTEMBED_CACHE_PATH=/root/.cache/huggingface/fastembed
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./uploaded_audio:/app/uploaded_audio
-      - ./chroma_langchain_db:/app/chroma_langchain_db
       - ./file_status_db:/app/file_status_db
       - ./transcripts:/app/transcripts
       - hf_cache:/root/.cache/huggingface
@@ -61,13 +79,15 @@ services:
       #   condition: service_healthy
       redis:
         condition: service_started
+      qdrant:
+        condition: service_started
     restart: unless-stopped
     deploy:
       resources:
         limits:
           memory: 1.5G
 
-  # 4. Celery 背景 Worker 服務
+  # 5. Celery 背景 Worker 服務
   worker:
     build: .
     container_name: speech_rag_worker
@@ -80,11 +100,12 @@ services:
       - CELERY_BACKEND_URL=redis://redis:6379/0
       - HF_TOKEN=${HF_TOKEN}
       - OLLAMA_HOST=http://host.docker.internal:11434
+      - QDRANT_URL=http://qdrant:6333
+      - FASTEMBED_CACHE_PATH=/root/.cache/huggingface/fastembed
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./uploaded_audio:/app/uploaded_audio
-      - ./chroma_langchain_db:/app/chroma_langchain_db
       - ./file_status_db:/app/file_status_db
       - ./transcripts:/app/transcripts
       - hf_cache:/root/.cache/huggingface
@@ -93,13 +114,15 @@ services:
       #   condition: service_healthy
       redis:
         condition: service_started
+      qdrant:
+        condition: service_started
     restart: unless-stopped
     deploy:
       resources:
         limits:
           memory: 2.5G
 
-  # 5. Streamlit 前端服務
+  # 6. Streamlit 前端服務
   frontend:
     build: .
     container_name: speech_rag_frontend
@@ -119,3 +142,4 @@ services:
 volumes:
   ollama_data:
   hf_cache:
+  qdrant_data:

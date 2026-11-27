@@ -3,7 +3,7 @@ import shutil
 from fastapi import UploadFile, HTTPException
 from app.tasks.speech_tasks import process_audio_task
 from app.db.status_db import update_status
-from app.db.chroma_client import has_source_audio
+from app.db.vector_store import has_source_audio
 from app.config import settings
 
 UPLOAD_AUDIO_DIR = settings.UPLOAD_AUDIO_DIR

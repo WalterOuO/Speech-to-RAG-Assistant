@@ -12,9 +12,9 @@ The **Speech-to-RAG Assistant** is a high-production grade backend system design
        ↓
 [Celery Background Task] → [OpenAI Whisper] → [Text Transcription]
        ↓
-[Recursive Text Chunking] → [BGE Embedding] → [Chroma Vector DB]
+[Recursive Text Chunking] → [BGE Dense + BM25 Sparse Embedding] → [Qdrant Vector DB]
        ↓
-[User Query] → [Hybrid Search (top 5)] → [Ollama LLM]
+[User Query] → [Qdrant Hybrid Search (RRF, top 5)] → [Ollama LLM]
        ↓
 [Grounded Answer with Source Traceability]
 ```
@@ -72,7 +72,7 @@ The system is orchestrated via Docker Compose, utilizing a decoupled, event-driv
                       ▼
                ┌─────────────┐
                │  Vector DB  │
-               │   Chroma    │
+               │   Qdrant    │
                └─────────────┘
 
 
@@ -83,10 +83,10 @@ The system is orchestrated via Docker Compose, utilizing a decoupled, event-driv
 ### The RAG Pipeline: Engineering Depth
 The RAG pipeline is intentionally kept as a clean naive-RAG baseline (no reranking) so it can serve as the reference point for retrieval evaluation:
 
-1.  **Hybrid Search (Ensemble Retrieval):**
+1.  **Hybrid Search (Qdrant native):**
     *   **Dense Vector Search:** Captures semantic meaning using `BAAI/bge-small-en-v1.5`.
-    *   **BM25 Keyword Search:** Ensures exact term matching for technical jargon or specific names.
-    *   **Fusion:** Combines both using an `EnsembleRetriever` with a 50/50 weight distribution; the top 5 fused documents are passed to the LLM.
+    *   **BM25 Sparse Search:** FastEmbed `Qdrant/bm25` sparse vectors (with Qdrant's IDF modifier) ensure exact term matching for technical jargon or specific names.
+    *   **Fusion:** Both searches run inside Qdrant and are fused with Reciprocal Rank Fusion (via `langchain-qdrant`'s `RetrievalMode.HYBRID`); the top 5 fused chunks are passed to the LLM.
 2.  **Grounded Generation:**
     *   A strict system prompt forces the LLM to answer **only** based on the provided context.
     *   **Fallback:** If context is insufficient, the system returns a standardized "The answer cannot be found in the documents." message instead of hallucinating.
@@ -117,9 +117,9 @@ The RAG pipeline is intentionally kept as a clean naive-RAG baseline (no reranki
 | :--- | :--- | :--- |
 | **Backend** | FastAPI, Pydantic | High-performance REST API & data validation |
 | **Async** | Celery, Redis | Distributed task queue for AI workloads |
-| **AI/ML** | Whisper, BGE Embedding | STT and Vectorization |
+| **AI/ML** | Whisper, BGE Embedding, FastEmbed BM25 | STT, Dense and Sparse Vectorization |
 | **LLM** | Ollama (Llama 3) | Local LLM inference |
-| **Vector DB** | ChromaDB | Persistent vector storage and similarity search |
+| **Vector DB** | Qdrant | Persistent vector storage and native hybrid (dense + sparse) search |
 | **Database** | SQLite | Task status tracking |
 | **Frontend** | Streamlit | Interactive User Interface |
 | **DevOps** | Docker, GitHub Actions | Containerization & CI/CD Pipeline |
@@ -131,8 +131,8 @@ The RAG pipeline is intentionally kept as a clean naive-RAG baseline (no reranki
 The project follows rigorous software engineering practices to ensure stability.
 
 ### Test Suite
-*   **Comprehensive Coverage:** 30+ tests across 12 modules covering API endpoints, RAG logic, Celery tasks, and Config.
-*   **Advanced Mocking Strategy:** In `tests/conftest.py`, heavy AI models (Whisper, Chroma, LLM) are replaced with `MagicMock` during testing to ensure the suite runs in seconds without requiring a GPU.
+*   **Comprehensive Coverage:** 34 tests across 12 modules covering API endpoints, RAG logic, Celery tasks, and Config.
+*   **Advanced Mocking Strategy:** In `tests/conftest.py`, heavy AI models (Whisper, the Qdrant vector store, LLM) are replaced with `MagicMock` during testing to ensure the suite runs in seconds without requiring a GPU. The Qdrant vector store module itself is tested against Qdrant's in-memory mode (`tests/test_vector_store.py`), so no Qdrant server is needed.
 *   **Eager Execution:** Celery is configured in `task_always_eager` mode for tests, allowing asynchronous tasks to be tested synchronously.
 *   **Run Tests:** `pytest tests/ --cov=app`
 
@@ -151,7 +151,7 @@ speech-rag/
 ├── .github/workflows/    # CI/CD Pipeline definitions
 ├── app/
 │   ├── api/              # API Layer (RAG & Speech endpoints)
-│   ├── db/               # Database Clients (Chroma & SQLite)
+│   ├── db/               # Database Clients (Qdrant & SQLite)
 │   ├── models/           # Pydantic Schemas
 │   ├── services/         # Core Business Logic (RAG, Speech, Prompts)
 │   ├── tasks/            # Celery Background Tasks
@@ -160,12 +160,11 @@ speech-rag/
 │   └── main.py           # FastAPI Entry point (with Lifespan management)
 ├── tests/                # Comprehensive Test Suite
 ├── uploaded_audio/       # Audio repository 
-├── langchain_chroma_db/  # Local vector database cache
 ├── transcripts/          # Transcripts generated from Whisper STT service
 ├── file_status_db/       # Audio processing status for asynchronous celery task
 ├── frontend.py           # Streamlit Interactive UI
 ├── Dockerfile            # Multi-purpose AI environment image
-└── docker-compose.yml    # 5-Service Orchestration (Web, Worker, Redis, Frontend, Ollama)
+└── docker-compose.yml    # Service Orchestration (Web, Worker, Redis, Qdrant, Frontend, optional Ollama)
 ```
 
 ---
@@ -180,6 +179,7 @@ CELERY_BACKEND_URL=redis://redis:6379/0
 OLLAMA_HOST=http://host.docker.internal:11434
 HF_TOKEN=your_huggingface_token
 STREAMLIT_BACKEND_URL=http://web:8002
+QDRANT_URL=http://qdrant:6333
 ```
 
 ### Run with Docker
@@ -190,6 +190,7 @@ docker-compose up -d --build
 **Service Ports:**
 *   **Frontend:** `http://localhost:8501`
 *   **Backend API:** `http://localhost:8002`
+*   **Qdrant (REST + dashboard):** `http://localhost:6333` (`/dashboard`)
 
 ---
 
@@ -199,4 +200,4 @@ docker-compose up -d --build
 *   **Concurrency Handling:** Solved SQLite write-locks in a multi-process environment using a custom `timeout=20` connection strategy.
 *   **Boot-up UX:** Integrated FastAPI `lifespan` to handle lazy-loading of heavy ML models, providing a `/status` endpoint for the frontend to poll until the system is "Ready".
 *   **Extensibility:** Built a dynamic Celery task registration mechanism that automatically scans the `tasks/` directory, allowing new AI pipelines to be added without modifying core config.
-*   **Evaluation-Ready RAG Baseline:** A clean hybrid-search (dense + BM25) pipeline without reranking, serving as the baseline for RAG evaluation.
+*   **Evaluation-Ready RAG Baseline:** A clean Qdrant-native hybrid-search (dense + BM25 sparse, RRF) pipeline without reranking, serving as the baseline for RAG evaluation.

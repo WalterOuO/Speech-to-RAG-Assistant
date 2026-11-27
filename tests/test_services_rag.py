@@ -11,6 +11,14 @@ def _mock_retriever(docs):
     return retriever
 
 
+def test_build_hybrid_retriever_asks_vector_store_for_top_5():
+    with patch("app.services.rag_service.vector_store") as mock_vs:
+        retriever = rag_service.build_hybrid_retriever()
+
+    mock_vs.as_retriever.assert_called_once_with(search_kwargs={"k": 5})
+    assert retriever is mock_vs.as_retriever.return_value
+
+
 def test_ask_question_no_docs():
     with patch("app.services.rag_service.build_hybrid_retriever", return_value=_mock_retriever([])):
         res = rag_service.ask_question("Any question?")
