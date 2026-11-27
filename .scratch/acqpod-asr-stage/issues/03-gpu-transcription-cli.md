@@ -6,9 +6,17 @@ Source plan: `docs/superpowers/plans/2026-11-28-acqpod-asr-stage.md`（Task 3）
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] glossary 與 prompt 的測試通過，評估集數作為來源時丟 ValueError
-- [ ] smoke 片段轉錄結果含 `1937` 與 `Paris`，RTFx > 20
-- [ ] 模型載入時間不計入 ASR 秒數
-- [ ] commit
+- [x] glossary 與 prompt 的測試通過，評估集數作為來源時丟 ValueError
+- [x] smoke 片段轉錄結果含 `1937` 與 `Paris`，RTFx > 20
+- [x] 模型載入時間不計入 ASR 秒數
+- [x] commit
+
+Notes（與計畫的差異）:
+- glossary 依「其他集數逐字稿中的出現次數」由多到少排序（計畫寫「排序」）。prompt 只取前 60 個詞，照字母排序的話只會留下 A 開頭的詞，沒有意義。
+- 句中大寫次數沒有超過小寫次數的字（例如 It、Its）不算專有名詞；標題裡的虛詞（The、of…）也排除。
+- 有 4 集的 `blog_title` 其實是爬蟲留下的 "Related Episodes"（bitcoin、spacex 也是），這種情況 prompt 改用 `post_title`。
+- 音檔檔名是大寫開頭（Qualcomm.mp3），所以找檔案時不分大小寫。
+- 新增 `.gitattributes`，讓 `*.sh` 固定用 LF。
+- Smoke 結果：baseline 的 rtfx 是 42.0，文字含 1937 和 Paris；prompt / hotwords 兩個變體也都跑得起來。
