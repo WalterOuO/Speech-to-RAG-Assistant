@@ -1,4 +1,4 @@
-"""The step 1 adoption rule, fixed before the experiments (4-episode totals).
+"""The ASR adoption rule (rule 1), fixed before the experiments (27-episode totals).
 
 Adopt when WER drops >= 0.3 points OR >= 2 more unique proper nouns are found, AND nothing gets worse
 beyond the tolerances: WER rises < 0.2 points, <= 1 fewer proper noun, 0 fewer answer keywords.
