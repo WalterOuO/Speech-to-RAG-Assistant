@@ -11,7 +11,7 @@ Source plan: `docs/superpowers/plans/2026-11-28-acqpod-step1-setup.md` Task 1
 測試 seam（使用者 2026-11-28 選定）：只測 `EPISODES`。`load_questions`、`transcript_path`、`load_reference`、真實資料集一致性依 interface 實作，但沒有測試。
 
 - [x] `EPISODES` 是 27 個排序好的名稱，含 qualcomm、visa、nvidia_part_i_the_gpu_company_19932006（有測試）
-- [x] `load_questions` 用 Mac Roman 讀 CSV，qid 依列序編號，GPT-4 with/without 的答案和標籤欄位對應（已實作，未測）
+- [x] `load_questions` 用 Mac Roman 讀 CSV，qid 依列序編號，GPT-4 with/without 的答案和標籤欄位對應（2026-11-28 補上測試）
 - [x] `transcript_path`、`load_reference`、`load_qa` 行為不變（已實作，未測；舊的 transcript_path 測試隨舊檔刪除）
 - [ ] 真實資料集一致性測試：使用者未選此 seam，未寫
 - [x] 舊的 ASR 資料集模組和其測試已刪除，四個 asr 模組改 import，glossary 文件字串改成 evaluated episodes
