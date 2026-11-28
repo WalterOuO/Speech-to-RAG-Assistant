@@ -1,17 +1,17 @@
 # acqpod Speech RAG 評估與優化：設計文件
 
 日期：2026-11-28
-狀態：已核准（2026-11-28），取代舊版 `2026-11-28-acqpod-rag-eval-design.md`（已刪除，見 git 歷史）
+狀態：**已核准（2026-11-28，RAGAS 修訂版）**。評估指標改成 RAGAS（第 4b 節），影響 5.2–5.4、1c、1d、第 3 步和第 7 步。前一版是 2026-11-28 核准的 span 版，見 git 歷史（commit `69ebea7`）；更早的 `2026-11-28-acqpod-rag-eval-design.md` 已刪除。
 
-統計方法與門檻的白話說明見 [docs/evaluation-statistics.md](../../evaluation-statistics.md)。環境問題一律以 `docs/environment-reference.md` 為準。
+統計方法的白話說明見 [docs/evaluation-statistics.md](../../evaluation-statistics.md)，這份要依本次修訂同步更新，見第 9 節。環境問題一律以 `docs/environment-reference.md` 為準。
 
 ## 1. 目的
 
 這個 repo 是一個 speech RAG 系統：音檔經 ASR 轉成逐字稿，切段後建成 Qdrant 混合索引，再由 LLM 回答問題。
 
-這個專案用 Acquired Podcast 資料集，以**可信的指標**呈現一系列優化的成效。80 題 QA 對應的 27 集音檔全部經過產品的 ASR 才進索引，從 baseline 開始，依序做 ASR 優化、retrieval 優化，最後做 generation 優化。
+這個專案用 Acquired Podcast 資料集，以**可信的指標**呈現一系列優化的成效。80 題 QA 對應的 27 集音檔全部經過產品的 ASR 才進索引。從 baseline 開始，依序做 ASR 優化、retrieval 優化，最後做 generation 優化。
 
-80 題的誤差大約是 ±10 個百分點，所以每一步都逐題成對比較並做統計檢定，**避免把運氣當成改善**。
+題目只有 80 題，誤差不小，所以每一步都逐題成對比較並做統計檢定，**避免把運氣當成改善**。
 
 ## 2. 目標、非目標、反目標
 
@@ -20,19 +20,25 @@
 - 量化 ASR 帶來的誤差（WER、專有名詞、答案關鍵詞），並用 3 個前處理與後處理實驗改善。
 
 **非目標**
-- 不做文字匯入端口。產品只能上傳音檔；評估也只用 ASR 產生的逐字稿建索引。
-- 不用 200 集原生逐字稿建索引。原生逐字稿只當 ground truth：算 WER、標證據片段。
+- 不做文字匯入端口。產品只能上傳音檔，評估也只用 ASR 產生的逐字稿建索引。
+- 不用 200 集原生逐字稿建索引。原生逐字稿只當 ASR 的 ground truth（算 WER 等）。
 - 不追求排行榜分數，也不和 GPT-4 參考成績做嚴格比較（它的評分方式不明）。
+- 不做人工證據標註（span），也不驗證 judge，理由見第 4b 節和 5.4。
 
 **反目標**（技術上可行，但會讓這個專案失敗）
-- 看完結果才剔除題目、調整門檻或改主指標。
-- 用評分的標準答案（27 集的參考逐字稿、`human_answer`）去建構優化本身，例如從參考稿抽專有名詞字典。這等於偷看答案。
+- 看完結果才剔除題目、調整門檻、改主指標或改 RAGAS 權重。
+- 用評分的標準答案（27 集的參考逐字稿、`human_answer`）去建構優化本身，例如從參考稿抽專有名詞字典。這等於偷看答案。`human_answer` 只能進評分，不能進 RAG 的任何一個環節。
 - 結果不顯著卻宣稱有改善。
 
 ## 3. 事實與限制
 
-**資料**（位於 `eval/datasets/`，依 Kaggle 授權不公開，git 只追蹤 `eval/datasets/acqpod/README.md`，資料說明寫在其中）
-- `acquired-qa-evaluation.csv`：80 題、27 集，**編碼是 Mac Roman**。欄位：`question`、`human_answer`、GPT-4 無逐字稿與有逐字稿的答案各一組（各有 `CORRECT`/`INCORRECT` 標籤）、`quality_rating_for_answer_with_transcript`（1–5）、`post_url`、`file_name`。題目和 `human_answer` 由學生撰寫，標籤由誰評定不明（[資料集說明](https://www.harrywang.me/blog/acquired)）。
+**資料**（位於 `eval/datasets/`，依 Kaggle 授權不公開；git 只追蹤 `eval/datasets/acqpod/README.md`，資料說明寫在其中）
+- `acquired-qa-evaluation.csv`：80 題、27 集，**編碼是 Mac Roman**。欄位有：
+  - `question`、`human_answer`
+  - GPT-4 無逐字稿與有逐字稿的答案各一組，各自帶 `CORRECT`/`INCORRECT` 標籤
+  - `quality_rating_for_answer_with_transcript`（1–5）、`post_url`、`file_name`
+
+  題目和 `human_answer` 由學生撰寫，標籤由誰評定不明（[資料集說明](https://www.harrywang.me/blog/acquired)）。
 - `acquired-individual-transcripts/…/`：200 集原生逐字稿，每集一個 txt，UTF-8。
 - `acquired_metadata.csv`：集數 metadata。部分集數的 `blog_title` 是爬蟲留下的 "Related Episodes"，這種情況改用 `post_title`。
 - `audio/<file_name>.mp3`：27 集都已下載，檔名是小寫的 QA `file_name`，共 75.5 小時、4.1 GB。由 `eval/acqpod/download_audio.py` 從 Acquired RSS feed 取得。
@@ -41,27 +47,46 @@
 **硬體與環境**
 - RTX 5060 8 GB、32 GB RAM、Windows 11。SAC 會擋本機 Python 的 GPU 和部分 .pyd，所以**測試、benchmark 和計分腳本一律在 Docker 裡跑**（worker image）。
 - qwen3:8b（Ollama，在 host）和 ASR 共用同一張 8 GB 顯卡，評估時要輪流用，不能同時跑。
-- turbo ASR 實測 RTFx 約 88，轉錄 27 集一次約 51 分鐘（不含模型載入）。
+- turbo ASR 實測：27 集 75.5 小時，轉錄 49.5 分鐘（`eval/results/01-setup/`）。
+
+**Judge（外部 API）**
+- Groq 上的 `openai/gpt-oss-120b`，API key 放在 `.env` 的 `GROQ_API_KEY`，不 commit。
+- 題目、`human_answer`、ASR 稿 chunk 和生成的答案都會送到 Groq。這個做法是使用者決定的，Kaggle 授權由使用者自行確認。
+- Groq 免費額度（官方表，[rate limits](https://console.groq.com/docs/rate-limits)）：每分鐘 30 次請求、8K tokens；每天 1K 次請求、200K tokens。實際額度以帳號 console 為準。粗估 RAGAS 每題要 8–10 次呼叫，所以免費額度跑一輪 80 題要好幾天。runner 必須單執行緒、限流、分批、續跑（見 5.4）。使用者可以換 key 繼續跑；要不要升級付費版由使用者決定。
+- **不呼叫 Anthropic API。**
 
 **現有 RAG**（`app/`）
 - 檢索：Qdrant 混合檢索（`bge-small-en-v1.5` dense 加 BM25 sparse，RRF 融合），`RAG_TOP_K=5`。
 - 切段：`RecursiveCharacterTextSplitter`，`CHUNK_SIZE=1000`、`CHUNK_OVERLAP=20`，可從 `.env` 調整。
 - 生成：Ollama 上的 `qwen3:8b`，`num_ctx=8192`，`reasoning=False`。
-- 匯入：上傳音檔後由 Celery task（`app/tasks/speech_tasks.py`）一次做完轉錄、切段、寫入設定中唯一的 collection。ASR 目前仍是 CPU 上的 openai-whisper `base`。
+- 匯入：上傳音檔後由 Celery task（`app/tasks/speech_tasks.py`）做轉錄，再呼叫寫入函式切段並寫入 collection。ASR 已換成 GPU 上的 faster-whisper turbo（1a 已完成）。
 
-**已有的評估程式**（`eval/acqpod/`，第 0 步留下，後面沿用）
-- `asr/metrics.py`：正規化、WER（扣固定排除區段）、專有名詞召回、關鍵詞召回。`asr/dataset.py`：讀 QA。`asr/glossary.py`：建專有名詞清單與提示詞（含防偷看檢查）。`asr/decide.py`：第 3 步的 ASR 採用判斷。以上都有測試。
-- `asr/transcribe.py` 加 `asr/run_gpu.sh`：GPU 轉錄 CLI（baseline / prompt / hotwords）。`asr/freeze_regions.py`、`asr/score.py`：排除區段草稿與 ASR 計分，目前寫死 4 集，要擴充成 27 集與 80 題關鍵詞。
+**已有的評估程式**（`eval/acqpod/`）
+- 保留：
+  - `dataset.py`：27 集、q01–q80、讀參考稿
+  - `build_index.py`、`asr/transcribe.py`：轉錄與建索引
+  - `asr/metrics.py`、`asr/glossary.py`、`asr/decide.py`、`asr/freeze_regions.py`、`asr/score.py`：第 3 步用，後兩個要擴充成 27 集
+- **刪除**：`evidence/`（candidates、review）、`rag/hit.py`，以及對應的測試 `test_evidence.py`、`test_evidence_review.py`、`test_hit.py`。見第 9 節。
 
 ## 4. 做法：評估怎麼接上產品
 
 | 做法 | 說明 | 取捨 |
 |---|---|---|
-| **A. 直接呼叫 app 程式碼（採用）** | 把 `speech_tasks` 拆成「轉錄」和「逐字稿 → 切段 → 寫入指定 collection」兩個函式，Celery task 依序呼叫兩者。評估腳本 import 同樣的函式：每個 ASR 變體轉錄一次、逐字稿存檔，再建成該變體專屬的 collection；retrieval 實驗重複使用存好的逐字稿 | 測的就是產品，優化成功直接就是產品的改進；ASR 不用為每個 retrieval 設定重跑。測不到 API 和 Celery 外層的延遲 |
-| B. 黑箱上傳 mp3 給運行中的 API | 用 HTTP 上傳音檔 | 最接近使用者操作，但每換一個設定都要重跑 27 集 ASR（約 51 分鐘），第 4 步大量比較會太慢 |
+| **A. 直接呼叫 app 程式碼（採用）** | 把 `speech_tasks` 拆成「轉錄」和「逐字稿 → 切段 → 寫入指定 collection」兩個函式，Celery task 依序呼叫兩者。評估腳本 import 同樣的函式：每個 ASR 變體轉錄一次、逐字稿存檔，再建成該變體專屬的 collection。retrieval 實驗重複使用存好的逐字稿 | 測的就是產品，優化成功直接就是產品的改進；ASR 不用為每個 retrieval 設定重跑。測不到 API 和 Celery 外層的延遲 |
+| B. 黑箱上傳 mp3 給運行中的 API | 用 HTTP 上傳音檔 | 最接近使用者操作，但每換一個設定都要重跑 27 集 ASR（約 50 分鐘），第 4 步大量比較會太慢 |
 | C. 另寫獨立的 pipeline | 不依賴 app 的程式碼 | 實驗自由，但測的不是產品，結果還要移植回 app |
 
 **使用者選 A。** 拆出來的「寫入」函式只是程式內部的介面，不對外開放成文字上傳端口。第 7 步以後量延遲和 cache 時，再加上 B 的黑箱測試。
+
+## 4b. 做法：評估指標
+
+| 做法 | 說明 | 取捨 |
+|---|---|---|
+| **甲. RAGAS + 外部 judge（採用）** | 用 RAGAS 評四個指標：Context Precision、Context Recall、Faithfulness、Answer Correctness，judge 是 Groq 上的 `gpt-oss-120b`。參考答案用 `human_answer` | 不需要人工標證據，也不會因為漏標而低估分數；四個指標涵蓋檢索和生成。代價是每輪都要付 API 用量，分數是連續值，judge 本身有雜訊而且沒有經過驗證 |
+| 乙. 原生逐字稿上的證據 span 加 token 覆蓋率（前一版，廢除） | LLM 起草 span，使用者確認後凍結，用 hit@k、MRR 加 McNemar | 確定、免費，但使用者沒讀過逐字稿，沒辦法確認「有沒有漏掉的替代位置」。漏標會讓命中被低估，而且完全沒有 Precision |
+| 丙. span 加 pooling | 前 5 名裡沒涵蓋任何 span 的 chunk 交給 judge 判斷，有答案的補成新 span | 判斷量比甲少，但標註會一直變，和「先凍結再比較」衝突 |
+
+**使用者選甲**，span、candidates 和相關的指標一律廢除。
 
 ## 5. 跨步驟的規則
 
@@ -72,80 +97,110 @@
 - **每一步做完都 commit**，包含程式、結果和結論。工作在 git worktree 裡進行，commit 到該 worktree 的分支（目前是 `speech-rag-start-plan`）。
 
 ### 5.2 統計方法與採用規則
-- **成對比較**：每一步都對同一組題目逐題比較前後兩版，列出翻盤的題目（舊錯新對、舊對新錯）。
-- **檢定**：二元指標（hit@k、答案是否正確）用雙尾 exact McNemar；連續指標（MRR）用成對 bootstrap，重抽 10,000 次，報 95% 信賴區間。**顯著水準 5%**，實驗前定好。
+- **成對比較**：每一步都用同一組題目逐題比較前後兩版。每個指標逐題算「新版減舊版」，列出差距最大的進步題和退步題。
+- **檢定**：四個 RAGAS 指標都是 0–1 的連續分數，一律用**成對 bootstrap**。對題目重抽 10,000 次（放回抽樣、固定 seed），每次算逐題差的平均，取 2.5 和 97.5 百分位當 95% 信賴區間。**顯著水準 5%**，實驗前定好。
+  - 「顯著進步」是 CI 下限 > 0；「顯著變差」是 CI 上限 < 0。
+  - McNemar 不再使用。
 - **採用規則**（第 1 步的 embedding 選型、第 4 步的 retrieval 優化）：
-  1. hit@5 顯著進步（McNemar p < 0.05）→ 採用。
-  2. hit@5 沒有顯著差異，但 MRR 顯著進步（95% 信賴區間 > 0）→ 也採用。
-  3. 以上兩種都要求答案正確性**沒有顯著變差**（McNemar）。
+  1. **Context Recall** 顯著進步 → 採用。
+  2. Context Recall 沒有顯著差異，但 **Context Precision** 顯著進步 → 也採用。
+  3. 以上兩種都要求 **Answer Correctness 沒有顯著變差**。
   4. 都不成立時，**選比較簡單的版本**（例如打平就保留原版）。
-  - 報告要寫明是依哪一條採用的。第 3 條只在第 1 或 2 條成立時才要檢查，所以只有 hit@5 或 MRR 先過關的候選，才需要產生答案並送評分。
-  - 第 3 步（ASR）另有混合規則，見第 3 步。LLM 選型看答案正確性，見 1d。
-- 每份比較報告都寫出「80 題能偵測的最小差距」，提醒不顯著不代表沒效。
-- **已知限制**：所有選擇都用同一組 80 題，沒有保留測試集，最終數字會稍微樂觀；索引只有 27 集，干擾比 200 集少，hit@k 的絕對數字會偏高。報告要寫明。
+  - 報告要寫明是依哪一條採用的。
+  - 第 3 條只在第 1 或 2 條成立時才要檢查，所以只有過了第 1 或 2 條的候選，才需要產生答案並跑生成端指標。
+  - 第 3 步（ASR）另有混合規則，見第 3 步。LLM 選型看 Answer Correctness，見 1d。
+  - Faithfulness 每次有產生答案都會計算並報告，但不進採用規則。
+- 每份比較報告都寫出各指標差的 CI 寬度，提醒「不顯著不代表沒效」。
+- **評分失敗的題目**：RAGAS 解析失敗時會回傳 NaN。runner 先重試；仍是 NaN 時，該題在這次比較中兩版都不計，並把題號和指標列在報告裡。
+- **已知限制**（報告要寫明）：
+  - 所有選擇都用同一組題目，沒有保留測試集，最終數字會稍微樂觀。
+  - 索引只有 27 集，干擾比 200 集少，Context Recall 的絕對數字可能偏高。
+  - Judge 沒有經過驗證，也沒做穩定性檢查（見 5.4）。
 
-### 5.3 題目品質把關（第 1 步完成，任何選型之前凍結）
-1. LLM 在原生逐字稿裡找出每題的候選證據片段（範圍見 1c），**使用者逐題確認或修改**。
-2. 確認時依固定標準檢查題目：逐字稿裡找得到答案、答案唯一、問題用詞不會誤解。不符合的標記。
-3. **重複執行 3 次**：用現有模型（bge-small 加 qwen3:8b）在 baseline 索引上，把 baseline 原封不動跑 3 次，3 次的答案各在不同的新 session 評分、不用快取（見 5.4）。檢索和生成都已固定，所以這主要量的是 judge 的不穩定。
-   - **不穩定**：答案正確性的判定 3 次不一致的題目。hit@5 理應 3 次相同；若不同，先查原因再繼續。
-   - 不穩定的題目超過 8 題（80 題的 10%）時，之後所有比較的評分都改成每個答案評 3 次（3 個 session）取多數決。
-4. 標記為有問題或不穩定的題目**排除並分開報告**（名單和理由），不改寫題目。**排除名單在 1d 開始前凍結，之後不再動**。
+### 5.3 題目篩選（第 1 步完成，任何選型之前凍結）
+- 起點是前一版證據草稿裡的 **12 題旗標**。這些旗標由 LLM 起草，每題附理由：
+  - `ambiguous_wording`：q11、q32、q57、q63、q72
+  - `answer_not_unique`：q12、q37、q61、q69
+  - `answer_not_in_transcript`：q15、q54、q62
+- 旗標和理由先另存成 `eval/acqpod/frozen/excluded.json`（qid、旗標、理由），再刪除證據草稿。
+- **使用者逐題看理由**，判斷這個旗標合不合理。合理的排除，不合理的移出名單、留下計分。使用者不必讀逐字稿，也不新增其他旗標。
+- 確認後凍結。排除的題目不改寫，在每份報告裡分開列出（名單和理由）。**排除名單在 1d 開始前凍結，之後不再動**。
+- 前一版的「重複 3 次量 judge 穩定性、不穩定的題目也排除」**取消**（見 5.4）。
 
-### 5.4 答案正確性的評分（judge）
-- **Judge 是 Claude Code（Opus 5.5），在使用者另開的全新 session 裡評分**。不呼叫 Anthropic API，也不在做實驗的 session 裡評分。Judge 和產生答案的 qwen3:8b 不同家族，避開自評偏差，也不佔顯卡。
-- **流程**：
-  1. 評估腳本產生答案後停下來，把待評的 pairs 打包成**評分包**：一個 repo 以外的資料夾，只放評分指示（版本化的評分 prompt）和待評檔（JSONL：匿名 id、`question`、`human_answer`、待評答案）。
-  2. 使用者在評分包資料夾裡開新的 Claude Code session（看不到 repo 的程式、CLAUDE.md、結果和實驗 session 的記憶），請它照評分指示評分。評分指示要求 judge 只讀待評檔、只寫輸出檔、不讀其他檔案、不上網。
-  3. Judge 寫出輸出檔（JSONL：id、`CORRECT`/`INCORRECT`、簡短理由）。
-  4. 評估腳本讀回輸出檔，檢查每個 id 都有且只有一個合法判定，缺漏的再打包補評，然後計分。
-- **盲評**：待評檔不帶版本或設定資訊；同一次比較的各版本答案混在同一個包裡、順序打亂。id 與版本的對照表留在 repo，不放進評分包。同一輪要評的多個候選可以放同一個包，減少 session 數。
-- **相同答案不重評**：以（題目、答案文字）的雜湊快取判定，兩版答出一模一樣的文字時直接沿用。5.3 的重複執行例外，刻意不用快取。
-- 一個評分包最多約 200 筆。
-- **紀錄**：每個評分包記錄評分日期、模型、評分 prompt 版本；評分包和輸出檔都存進結果目錄。
-- **Judge 驗證**（第 1 步）：用同樣流程評資料集裡兩組 GPT-4 答案（80 個 `ai_answer_with_the_transcript` 加 80 個 `ai_answer_without_the_transcript`，共 160 個，打亂、不標示組別），和既有標籤比對。兩組合用是因為有逐字稿那組約 63/80 是 CORRECT，一個永遠回答 CORRECT 的 judge 也有約 79% 一致率；加上無逐字稿那組（約 33/80 CORRECT）正反比較平衡。
-  - **門檻**（實驗前固定）：整體一致率 **≥ 80%**、Cohen's kappa **≥ 0.6**、CORRECT 和 INCORRECT 兩類各自一致率都 **≥ 70%**。
-  - 未達門檻就調整評分 prompt（最多 3 版，每版記錄），仍不行就回報使用者。
-  - 這是「和資料集標籤的一致率」，標籤由誰評定不明，不保證等同人工判斷。
+### 5.4 RAGAS 評分
+- **框架**：RAGAS，版本釘死在 requirements 裡，記錄在每份結果中。用 RAGAS 現行建議的 API（舊的 `answer_correctness` 等 legacy metrics 會在 0.4 版棄用，[文件](https://docs.ragas.io/en/latest/concepts/metrics/available_metrics/answer_correctness/)）。
+- **Judge LLM**：Groq 的 `openai/gpt-oss-120b`，**temperature 0**，`reasoning_effort` 固定一個值（由實作者決定、寫明）。
+  - 如果 RAGAS 某些指標會在內部自己改 temperature 或做多次取樣，實作者要查證並鎖定，讓所有呼叫都用 temperature 0。
+- **四個指標的輸入**（contexts 是該題檢索到的前 `RAG_TOP_K` 個 chunk 文字，依名次排序）：
+
+  | 指標 | 誰算 | 輸入 |
+  |---|---|---|
+  | Context Precision（用參考答案的版本） | judge | 題目、contexts、`human_answer` |
+  | Context Recall | judge | 題目、contexts、`human_answer` |
+  | Faithfulness | judge | 題目、contexts、生成的答案 |
+  | Answer Correctness | judge 算事實 F1，embedding 算語意相似度 | 題目、生成的答案、`human_answer` |
+
+- **Answer Correctness**：等於 0.75 × 事實 F1 + 0.25 × 語意相似度（RAGAS 預設權重，實驗前固定）。
+  - **事實 F1**：judge 把答案和 `human_answer` 拆成陳述，分成 TP、FP、FN，F1 = TP / (TP + 0.5 × (FP + FN))。
+  - **語意相似度**：用本機的 `bge-small-en-v1.5` 算。這個模型**固定不變**，就算 1d 或第 4 步換了檢索用的 embedding 也一樣，評分標準才不會跟著被比較的東西變。
+- **只有檢索端的比較**（例如第 1、2 條還沒過的 retrieval 候選）只跑 Context Precision 和 Context Recall，不產生答案。
+- **快取**：存在本地的 `eval_cache.json`，分三種 key：
+
+  | 快取 | 涵蓋的指標 | Hash 的輸入 |
+  |---|---|---|
+  | 檢索層 | Context Recall、Context Precision | 題目 + contexts 列表（依名次） + `human_answer` + judge 模型名稱 |
+  | 生成層 Faithfulness | Faithfulness | 題目 + contexts 列表（依名次） + 生成的答案 + judge 模型名稱 |
+  | 生成層 Answer Correctness | Answer Correctness | 題目 + 生成的答案 + `human_answer` + judge 模型名稱 + embedding 模型名稱 |
+
+  - 以上三種 key 由使用者定義。**實作者的提議**：三種 key 都再加上 RAGAS 版本、temperature、`reasoning_effort`，因為升級 RAGAS 會改變評分 prompt，舊分數不該被沿用。
+  - Hash 命中就直接沿用分數，不再呼叫 Groq。
+- **串接 Groq**：用 `langchain_openai` 的 `ChatOpenAI`，指向 Groq 的 OpenAI 相容端點（`https://api.groq.com/openai/v1`），model 設 `openai/gpt-oss-120b`，key 從 `.env` 的 `GROQ_API_KEY` 讀，再用 RAGAS 的 LangChain wrapper 包起來交給 RAGAS。
+- **速率限制**：依 Groq 免費版設計（RPM 30、RPD 1K、TPM 8K、TPD 200K）。
+  - **一定要設 `RunConfig(max_workers=1)`**。RAGAS 預設會開 16 個執行緒同時送請求，在免費版上會在一秒內撞到 8K TPM 上限，全部失敗。
+  - 請求之間依 RPM 和 TPM 控制間隔。遇到 429 時，依 Groq 回傳的等待時間退避後重試。
+- **分批執行**：80 題分成多批，一次跑一批。目的是**絕不在跑的過程中撞上單日 200K tokens 或 1K 次請求的上限**。
+  - runner 從 Groq 回應的 usage 累計當天已用的 tokens 和請求數，按 key 分開記錄。只存 key 的 hash，不存 key 本身。
+  - 每批開始前，用已量到的每題平均用量加上安全餘裕，估算這批要花多少。剩餘額度不夠就不開始，先停下來告訴使用者已用和剩餘的額度。
+  - 使用者可以換一把 key（改 `.env`）再續跑，也可以等隔天額度重置。
+- **續跑**：每題評完就寫入快取，中斷、換 key 或隔天重跑，都會從快取接著做，不重複花費額度。
+- **紀錄**：每次評分記錄日期、RAGAS 版本、judge 模型與參數、embedding 模型、權重。逐題分數存進結果目錄。
+- **不做 judge 驗證**（使用者決定）：不和資料集的 GPT-4 標籤比對，直接相信 RAGAS 和 `gpt-oss-120b`。
+- **不做穩定性檢查**（使用者決定）：judge 設 temperature 0，不重複評分。
+  - 已知風險：temperature 0 在 Groq 上不保證每次結果完全一樣。
+  - 快取讓相同的輸入不會被重評，所以雜訊只出現在輸入真的改變的題目上。報告要列為已知限制。
 - **答案生成固定化**：評估產生答案時，生成 LLM 設 temperature 0、固定 seed，讓前後版本的差異只來自被改動的部分。產品本身的取樣設定不變。
 
 ## 6. 執行步驟
 
 ### 第 0 步：ASR 模型選型（已完成）
-在 Qualcomm 前 20 分鐘比較三個模型，選定 **openai/whisper-large-v3-turbo**（WER 11.78%、專有名詞 105/111、RTFx 92.3、峰值 VRAM 5335 MiB，三項都最好或足夠）。執行方式：faster-whisper 1.2.1 的 `BatchedInferencePipeline`，模型 `mobiuslabsgmbh/faster-whisper-large-v3-turbo`，batch size 16、fp16、`language="en"`。完整比較與指標定義在 `eval/results/00-asr-selection/README.md`。
+在 Qualcomm 前 20 分鐘比較三個模型，選定 **openai/whisper-large-v3-turbo**（WER 11.78%、專有名詞 105/111、RTFx 92.3、峰值 VRAM 5335 MiB，三項都最好或足夠）。
 
-### 第 1 步：產品 ASR 換 turbo、評估指標設計、剩餘模型選型
+執行方式：faster-whisper 1.2.1 的 `BatchedInferencePipeline`，模型 `mobiuslabsgmbh/faster-whisper-large-v3-turbo`，batch size 16、fp16、`language="en"`。完整比較與指標定義在 `eval/results/00-asr-selection/README.md`。
 
-**1a. 產品 ASR 換成 turbo，並拆出評估要用的函式**（最先做：baseline 必須用產品的 ASR）
-- `speech_tasks.py` 改用第 0 步的 turbo 設定，在 GPU 上跑。compose 的 worker 加 GPU reservation、調高記憶體上限；`.dockerignore` 排除 `eval/datasets/acqpod/audio/`，避免重建 image 時帶入 4 GB 音檔。
-- `speech_tasks.py` 的 Celery task 拆成兩個函式，task 依序呼叫兩者（第 4 節做法 A）：
-  - **轉錄**：音檔 → 逐字稿文字；接受選填的 `initial_prompt` / `hotwords`，讓第 3 步實驗 1 用同一個產品函式，評估和產品只有一套轉錄程式碼。
-  - **寫入**：逐字稿文字 + 來源檔名 + 目標 collection → 切段並寫入。產品寫入設定中的 collection，評估寫入各變體自己的 collection。
-- 沒有任何語音的音檔轉錄為空字串，任務仍標為 completed，不寫入任何 chunk。
-- **已知限制，不處理**：worker 的 turbo（約 5.3 GB）和 host 上 Ollama 的 qwen3:8b 共用 8 GB 顯卡，同時轉錄和回答可能記憶體不足。這是單人使用的 demo，產品不強制輪流；寫進 `docs/environment-reference.md` 的「GPU in Docker」一節。
-- smoke test：用 `eval/datasets/smoke/qualcomm_60s.mp3` 跑完整上傳流程，提問「In what year did she disguise herself as a maid and escape to Paris?」，回答含 `1937`。
+### 第 1 步：產品 ASR 換 turbo、評估指標、剩餘模型選型
 
-**1b. 27 集 baseline 逐字稿與索引**
-- 用 1a 的轉錄函式轉錄 27 集（不加任何提示），逐字稿存進結果目錄。這份是 baseline 的資料，也是第 3 步的 ASR baseline。
-- 用 1a 的寫入函式和現有設定建成 baseline collection。
+**1a. 產品 ASR 換成 turbo，並拆出評估要用的函式**（已完成）
+- `speech_tasks.py` 改用第 0 步的 turbo 設定，在 GPU 上跑。Celery task 拆成兩個函式，依序呼叫（第 4 節做法 A）：
+  - **轉錄**：接受選填的 `initial_prompt` / `hotwords`
+  - **寫入**：寫入指定的 collection
+- 已知限制：worker 的 turbo 和 host 上的 qwen3:8b 共用 8 GB 顯卡，見 `docs/environment-reference.md`。
 
-**1c. Retrieval 評估指標**
-- **證據標註**：每題標出能回答問題的原文片段，存原文文字，不存集數或 chunk id。
-  - 證據標在**原生逐字稿**上，這樣換 ASR 變體或切段後同一份標註都能用。
-  - **搜尋範圍**：先在題目自己那一集找候選片段；再用答案裡的關鍵字（數字、人名、專有名詞）在其他 26 集搜尋，找到的也列為候選，一起交使用者確認。
-  - 存檔欄位至少有：題目 id、集數檔名、片段原文、片段在原生逐字稿中的字元起訖位置、群組編號。
-  - **多片段規則**：同一群組的片段互為替代（找到任一個就算這個群組命中）；答案需要兩個以上分散事實的題目，每個事實一個群組。**每個群組都至少命中一個片段，該題才算命中**。
-- **命中判定**：檢索到的 ASR chunk 涵蓋證據片段足夠比例的 token 就算命中。兩邊先做 ASR 計分用的同一套正規化再比對，不依賴 chunk 邊界。門檻由實作者決定並寫明，建議證據片段 ≥ 50% 的 token 出現在 chunk 中。
-  - ASR 錯字會讓重疊度變低。凍結門檻前，先看證據片段在 baseline ASR 稿中的重疊度分布；若門檻會誤殺明顯找得到的片段，調整並寫明。
-- **指標**：hit@1、hit@3、hit@5、MRR、答案正確性。
-  - **主指標 hit@5，用 McNemar**：LLM 讀前 5 名，證據在裡面就答得出來；二元結果可以用 McNemar，也容易解讀。`RAG_TOP_K` 不是 5 時，主指標改成 hit@`RAG_TOP_K`。
-  - MRR 是輔助指標，看排序的細微改善；答案正確性是護欄，不能顯著變差。
-- 本步也完成 5.3 的題目品質把關和 5.4 的 judge 驗證。
+**1b. 27 集 baseline 逐字稿與索引**（已完成）
+- 27 集的 baseline turbo 逐字稿已存進結果目錄，也已建成 `acqpod_baseline` collection（4445 個 chunk）。
+
+**1c. 評估管線（RAGAS）**
+1. **串接 Groq**：依 5.4 用 `langchain_openai` 寫好 Groq judge 的設定，在 `.env.example` 加上 `GROQ_API_KEY=` 的空白欄位。
+2. 🧑 **人工關卡：使用者在 `.env` 填入 Groq API key**。填好前不往下做。填好後，送一個最小請求確認 key 和 model 可用。
+3. 建立 5.4 其餘的部分：`bge-small-en-v1.5` 語意相似度、三種快取、`RunConfig(max_workers=1)`、限流、分批、按 key 記錄額度、續跑。
+4. **用 1–2 題試跑**，量出每題實際的請求數和 token 數，回報給使用者，並估算一輪 80 題要幾批、幾天（或幾把 key）。
+5. 在 baseline collection 上分批跑完 80 題，產生答案並算四個指標，得到第一份完整的 baseline 數字。
+- 完成 5.2 的成對 bootstrap 工具。
+- 完成 5.3 的題目篩選並凍結。
 
 **1d. 剩餘模型選型（embedding、LLM）**
-- 現在是 `bge-small-en-v1.5` 和 `qwen3:8b`。候選先研究現在的本地開源選項，限制是英文、放得進 8 GB（LLM 要和 ASR 輪流用顯卡）。在 baseline 逐字稿上用 1c 的指標比較 80 題。
-  - embedding：依 5.2 的採用規則。換 embedding 要重建 collection，不用重跑 ASR。
-  - LLM：比較答案正確性（McNemar），每個候選都要評；不顯著時保留 `qwen3:8b`。
+- 現在用的是 `bge-small-en-v1.5` 和 `qwen3:8b`。候選先研究現在的本地開源選項，限制是英文、放得進 8 GB（LLM 要和 ASR 輪流用顯卡）。在 baseline 逐字稿上，用 5.2 和 5.4 的方式比較（排除 5.3 的題目）。
+  - **embedding**：依 5.2 的採用規則。換 embedding 要重建 collection，不用重跑 ASR。使用者的方向是 baseline 的 Context Recall 偏低時才認真考慮升級。評分用的語意相似度 embedding 不受影響（5.4）。
+  - **LLM**：每個候選都產生答案，比較 Answer Correctness（成對 bootstrap）。不顯著時保留 `qwen3:8b`。
 - **候選名單和比較方式在這一步開始時另外和使用者確認**。
 
 ### 第 2 步：speech RAG baseline
@@ -165,36 +220,51 @@
 - **防止偷看答案**：專有名詞清單和提示詞只能來自 `acquired_metadata.csv` 或 27 集以外 173 集的逐字稿，不能來自這 27 集的參考逐字稿或 `human_answer`。
 - **採用規則**（實驗前固定）：
   1. **ASR 指標決定**，以 27 集合計判斷：WER 下降 ≥ 0.3 個百分點，**或**專有名詞 unique 多對 ≥ 2 個；**而且**沒有變差：WER 上升 < 0.2 個百分點、專有名詞 unique 少對 ≤ 1 個、答案關鍵詞少對 0 個。
-  2. **RAG 指標當護欄**：通過第 1 條的變體，用它的逐字稿建 collection 跑 80 題，hit@5 和答案正確性都**不能比 baseline 顯著變差**（McNemar）。沒通過第 1 條的不用跑 RAG。
+  2. **RAG 指標當護欄**：通過第 1 條的變體，用它的逐字稿建 collection 跑 RAG，**Context Recall 和 Answer Correctness 都不能比 baseline 顯著變差**（成對 bootstrap）。沒通過第 1 條的不用跑 RAG。
   3. 多個變體通過時可以組合（例如前處理加後處理），組合也要重新過第 1、2 條。都不通過時 **data_opt = baseline**。
-  - 理由：ASR 的小改善在 80 題上幾乎不可能讓 hit@5 顯著變好，只看 RAG 會把所有實驗判成沒效；只看 ASR 又不保證 RAG 沒變差。
-- **報告**：每個實驗對照 baseline 報三個 ASR 指標（27 集合計、逐集數字、多對與少對的專有名詞清單），通過第 1 條的再加 RAG 護欄的成對比較；註明採用標準是事先固定的。
+  - 理由：ASR 的小改善在 80 題上幾乎不可能讓 RAG 指標顯著變好，只看 RAG 會把所有實驗判成沒效；只看 ASR 又不保證 RAG 沒變差。
+- **報告**：每個實驗對照 baseline 報三個 ASR 指標（27 集合計、逐集數字、多對與少對的專有名詞清單）。通過第 1 條的再加 RAG 護欄的成對比較。註明採用標準是事先固定的。
 - **產品改動**：被採用的處理接進產品的轉錄流程。實驗 1 需要集數標題，但產品上傳的音檔沒有 metadata；若實驗 1 被採用，輸入方式另外和使用者決定。
 
 ### 第 4 步：retrieval 策略優化 → retrieval_opt
 - 從 data_opt 出發，做 chunking、search、reranking 策略優化。每個策略和目前最佳版本成對比較，依 5.2 的規則決定。
-- 要試的策略和參數範圍由實作者在計畫中提出，使用者確認後再執行。
+- 要試的策略和參數範圍由實作者在計畫中提出，使用者確認後再執行。計畫要附上 Groq 用量的估算。
 - 報告寫出一共比較了幾組（多重比較）。
 
 ### 第 5 步：回顧檢討
 - 整理第 3、4 步的結果；ASR 或 retrieval 若還有值得做的優化，和使用者討論是否追加。
 
 ### 第 6 步：凍結 retrieval 輸出
-- 存下最終設定下每題檢索到的 chunk（文字、來源、名次、分數），給 generation 優化當固定輸入；之後的 generation 實驗都讀這份檔案，不重新檢索。
+- 存下最終設定下每題檢索到的 chunk（文字、來源、名次、分數），給 generation 優化當固定輸入。之後的 generation 實驗都讀這份檔案，不重新檢索。
 
 ### 第 7 到 10 步：generation 優化（大綱，開始前另寫 spec）
-- 第 7 步：設計 generation 指標（faithfulness、延遲、token 數、cache 命中率）。80 題都不同，直接算 cache 命中率幾乎是 0，要另外設計有重複或換句話說的查詢；延遲和 cache 用做法 B 的黑箱測試。
+- 第 7 步：設計其餘的 generation 指標（延遲、token 數、cache 命中率）。Faithfulness 和 Answer Correctness 已在 5.4 定好，沿用。80 題都不同，直接算 cache 命中率幾乎是 0，要另外設計有重複或換句話說的查詢。延遲和 cache 用做法 B 的黑箱測試。
 - 第 8 步：用第 6 步凍結的輸出跑 generation，作為 baseline。
 - 第 9 步：prompt engineering 優化 → inference_opt。
 - 第 10 步：更多 generation 優化策略，待討論。
 
 ## 7. 留給實作者決定的事
 - `eval/` 底下的目錄結構、模組切分、結果檔案格式（5.1 的最低要求除外）、各變體的 collection 命名。
-- 命中判定的重疊度門檻與正規化細節（1c），要寫明並在使用前固定。
-- 評分 prompt 的措辭（5.4），要版本化。
+- RAGAS 的確切版本（`==` 釘死，連同 `langchain_openai`）、`reasoning_effort` 的值，要寫明並在使用前固定。
+- 限流間隔、每批題數、安全餘裕的大小、`eval_cache.json` 與額度紀錄的位置與格式。
 - 第 4 步的策略清單（提出後交使用者確認）。
 
 ## 8. 參考
 - 統計說明：`docs/evaluation-statistics.md`。
 - 環境：`docs/environment-reference.md`。
 - 第 0 步結果：`eval/results/00-asr-selection/README.md`。
+- RAGAS 指標：<https://docs.ragas.io/en/latest/concepts/metrics/available_metrics/>。
+
+## 9. 本次修訂要同步的地方（spec 核准後才動）
+- **刪除**：
+  - 程式：`eval/acqpod/evidence/`、`eval/acqpod/rag/hit.py`
+  - 測試：`tests/eval/test_evidence.py`、`test_evidence_review.py`、`test_hit.py`
+  - 結果：`eval/results/01-setup/evidence/`（刪除前先另存 12 題旗標，見 5.3）
+  - 文件：`docs/evidence-and-retrieval-metrics.md`
+- **更新**：
+  - `docs/evaluation-statistics.md`：拿掉 McNemar，改寫成成對 bootstrap
+  - `docs/environment-reference.md`：加入 `GROQ_API_KEY` 和 Groq 限流
+  - 計畫 `docs/superpowers/plans/2026-11-28-acqpod-step1-setup.md`
+- **票**（`.scratch/acqpod-step1-setup/issues/`）：
+  - 10–12 已完成，程式會被刪掉，票標記為「廢除」
+  - 13–27 依新的 1c、5.2–5.4 重寫，例如 13、14、16 號改成 RAGAS 管線、快取、題目篩選，22 號改成 bootstrap，17–21 號（judge 評分包、驗證）廢除
