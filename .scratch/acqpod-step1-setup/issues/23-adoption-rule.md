@@ -6,7 +6,7 @@ Source plan: Task 12 的 decide_retrieval
 
 **Blocked by:** 22
 
-**Status:** ready-for-agent
+**Status:** **待改寫**（spec RAGAS 修訂，2026-11-28）：採用規則改成 Context Recall → Context Precision，Answer Correctness 當護欄
 
 - [ ] `test_decide_rule1_needs_answers_then_adopts`、`test_decide_rule2_mrr_only`、`test_decide_rejects_when_correctness_significantly_worse`、`test_decide_keeps_simpler_on_tie` 通過
 - [ ] `rule` 欄位寫明依哪一條

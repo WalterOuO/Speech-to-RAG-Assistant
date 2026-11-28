@@ -1,5 +1,7 @@
 # acqpod 第 1 步（1a–1c）：產品 ASR 換 turbo、baseline 索引、評估指標與把關 Implementation Plan
 
+> **部分取代（2026-11-28）**：spec 改成 RAGAS 評估（commit `38abf65`）。這份計畫裡 1a、1b 已完成的部分仍是紀錄；證據標註、命中判定、judge 評分包與驗證、McNemar、3 次穩定性檢查都已廢除，不要照做。1c 的新做法另寫新計畫，各票的處置見 `.scratch/acqpod-step1-setup/issues/` 的 Status 行。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 產品 ASR 換成 GPU 上的 faster-whisper turbo 並拆成「轉錄」「寫入」兩個函式；用它轉錄 27 集、建 baseline collection；做好 retrieval 指標（證據標註、命中判定）、judge 評分流程與驗證、統計檢定，並凍結題目排除名單。

@@ -6,7 +6,7 @@ Source plan: Task 13 Step 10–13
 
 **Blocked by:** 26
 
-**Status:** ready-for-agent
+**Status:** **待改寫**（spec RAGAS 修訂，2026-11-28）：摘要改成四個 RAGAS 指標
 
 - [ ] run1/summary.json、summary.md
 - [ ] eval/results/01-setup/README.md

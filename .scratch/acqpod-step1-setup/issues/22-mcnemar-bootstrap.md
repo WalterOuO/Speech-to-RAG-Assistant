@@ -6,7 +6,7 @@ Source plan: Task 12 的 McNemar、min_detectable_net、paired_bootstrap
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** **待改寫**（spec RAGAS 修訂，2026-11-28）：只留成對 bootstrap，McNemar 和最小可偵測淨增廢除
 
 - [ ] 六組 McNemar 參考值、四組 min_detectable_net、bootstrap 常數位移與 seed 決定性測試全部通過
 - [ ] `DTEST tests/` 全部通過；commit

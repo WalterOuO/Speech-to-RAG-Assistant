@@ -6,7 +6,7 @@ Source plan: Task 8
 
 **Blocked by:** 03, 08, 10, 13
 
-**Status:** ready-for-agent
+**Status:** **廢除**（spec RAGAS 修訂，2026-11-28）：不再有 span 和命中門檻
 
 - [ ] `test_span_overlaps_best_and_runner_up_skip_neighbours`、`test_overlap_markdown_lists_spans_below_threshold` 通過
 - [ ] 用 0.5 跑一次 overlap CLI

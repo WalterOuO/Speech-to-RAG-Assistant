@@ -6,7 +6,7 @@ Source plan: Task 9 的 score.py
 
 **Blocked by:** 10, 15
 
-**Status:** ready-for-agent
+**Status:** **廢除**（spec RAGAS 修訂，2026-11-28）：改成 RAGAS 評分，見新計畫
 
 - [ ] `test_score_run_skips_listed_and_unlabelled_questions` 通過
 - [ ] CLI 寫出 retrieval.jsonl、retrieval.json、retrieval.md

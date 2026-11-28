@@ -6,7 +6,7 @@ Source plan: Task 13 Step 3–5
 
 **Blocked by:** 09, 14, 21, 24
 
-**Status:** ready-for-agent
+**Status:** **廢除**（spec RAGAS 修訂，2026-11-28）：不重複跑 3 次；baseline 改成分批跑一次 RAGAS
 
 - [ ] 跑之前確認沒有 ASR 在跑、Ollama 開著
 - [ ] run1–run3 各有 answers、run.json、retrieval 三件

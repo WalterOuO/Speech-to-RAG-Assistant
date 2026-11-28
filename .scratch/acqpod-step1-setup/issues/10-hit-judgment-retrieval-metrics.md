@@ -6,7 +6,7 @@ Source plan: Task 6
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done
+**Status:** done → **廢除**（spec RAGAS 修訂，2026-11-28）：hit 判定不再使用，程式會刪除
 
 - [x] plan 列出的 coverage、first_hit_rank（每個群組、群組內任一替代、同一集、低於門檻、無證據 ValueError）、retrieval_summary 測試全部通過
 - [x] `load_evidence` 依 qid 和 group 分組（加了一個分組測試）；`load_config` 讀 frozen config（未測，檔案在 14 才建立）

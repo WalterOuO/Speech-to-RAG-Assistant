@@ -6,7 +6,7 @@ Source plan: Task 9 的 run.py；Review Focus 1
 
 **Blocked by:** 01, 05
 
-**Status:** ready-for-agent
+**Status:** **保留，待依新計畫調整**（spec RAGAS 修訂，2026-11-28）：RAGAS 需要逐題的 contexts 和答案；可能要加「只檢索、不生成」模式
 
 - [ ] `test_require_collection_rejects_missing_and_empty`（不存在、空、1 點）通過
 - [ ] `test_run_questions_records_ranked_chunks_and_answer` 通過

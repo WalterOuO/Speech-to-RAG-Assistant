@@ -6,7 +6,7 @@ Source plan: Task 11 Step 4–8
 
 **Blocked by:** 14, 20
 
-**Status:** ready-for-agent（需要使用者：每版評分都停下來等使用者）
+**Status:** **廢除**（spec RAGAS 修訂，2026-11-28）：不做 judge 驗證
 
 - [ ] 告訴使用者開新 session 的指令後停下
 - [ ] 讀回；有缺漏就補評包，有 JudgeOutputError 就交給使用者

@@ -6,7 +6,7 @@ Source plan: Task 13 Step 1–2
 
 **Blocked by:** 16, 17
 
-**Status:** ready-for-agent
+**Status:** **廢除**（spec RAGAS 修訂，2026-11-28）：不做穩定性檢查
 
 - [ ] `test_unstable_lists_questions_with_mixed_verdicts`、`test_decide_votes_boundary`、`test_retrieval_differences`、`test_exclusion_proposal_merges_reasons` 通過
 - [ ] `pack` / `collect` / `freeze` 子命令

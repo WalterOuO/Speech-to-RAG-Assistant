@@ -6,7 +6,7 @@ Source plan: Task 7 的 candidates.py、Step 5
 
 **Blocked by:** 01
 
-**Status:** done
+**Status:** done → **廢除**（spec RAGAS 修訂，2026-11-28）：candidates 不再使用，程式和結果會刪除
 
 跨集搜尋只在 27 集內（索引裡只有這 27 集，其他集數的段落不可能被檢索到）。80 題中 43 題沒有跨集命中（答案沒有數字或大寫詞，或其他集數沒有同時含全部關鍵字的段落）。
 

@@ -6,7 +6,7 @@ Source plan: Task 7 的 review.py、Step 6–7；Review Focus 2
 
 **Blocked by:** 10, 11
 
-**Status:** done
+**Status:** done → **廢除**（spec RAGAS 修訂，2026-11-28）：證據草稿不再使用；12 題旗標先另存成 frozen/excluded.json 再刪除
 
 80 題都草擬了，所有 span 都通過「逐字、在該集剛好出現一次」的檢查（只剩 confirmed=false）。12 題加了 flag：q11、q32、q57、q63、q72（ambiguous_wording），q12、q37、q61、q69（answer_not_unique），q15、q54、q62（answer_not_in_transcript）。q62 沒有證據。
 

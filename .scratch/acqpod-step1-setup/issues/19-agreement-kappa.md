@@ -6,7 +6,7 @@ Source plan: Task 10 的 agreement.py
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** **廢除**（spec RAGAS 修訂，2026-11-28）：不做 judge 驗證
 
 - [ ] `test_agreement_and_kappa`、`test_agreement_constant_judge_has_zero_kappa` 通過
 - [ ] `passes` 邊界值有測試

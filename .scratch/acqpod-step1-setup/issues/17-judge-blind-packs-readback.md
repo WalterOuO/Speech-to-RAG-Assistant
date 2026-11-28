@@ -6,7 +6,7 @@ Source plan: Task 10 的 pack.py（不含快取）、prompts/v1.md；Review Focu
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** **廢除**（spec RAGAS 修訂，2026-11-28）：judge 改成 Groq API，不再打評分包
 
 - [ ] `test_pack_is_blind_shuffled_and_split`（450 筆→3 包、欄位只有四個、不洩漏 key、同 seed 同順序、INSTRUCTIONS 等於 v1、mapping 450 筆）通過
 - [ ] `test_readback_accepts_lowercase_and_blank_lines_and_reports_missing` 通過

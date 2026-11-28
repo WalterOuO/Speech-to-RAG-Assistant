@@ -6,7 +6,7 @@ Source plan: Task 13 Step 6–9
 
 **Blocked by:** 25
 
-**Status:** ready-for-agent（需要使用者：評分、確認提案各停一次）
+**Status:** **廢除**（spec RAGAS 修訂，2026-11-28）：排除名單改由 12 題旗標確認後凍結
 
 - [ ] 告知使用者評分方式後停下
 - [ ] `collect` 產出 unstable.json、exclusion_proposal.json，README 寫 votes 建議；有缺漏就補評

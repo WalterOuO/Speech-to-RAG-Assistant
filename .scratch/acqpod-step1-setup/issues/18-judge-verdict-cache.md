@@ -6,7 +6,7 @@ Source plan: Task 10 的 JudgeCache、split_cached
 
 **Blocked by:** 17
 
-**Status:** ready-for-agent
+**Status:** **廢除**（spec RAGAS 修訂，2026-11-28）：改成 spec 5.4 的三種快取 key，見新計畫
 
 - [ ] `test_cache_reuses_identical_answer_only_for_same_prompt_version` 通過
 - [ ] `split_cached` 有測試
