@@ -6,8 +6,8 @@ use, and dataset quirks. Look here first for any environment problem; handoff no
 
 All commands are PowerShell, run from the repo root.
 
-Last verified on this machine: 2026-11-28 (unit tests in Docker); 2026-11-27 (interpreters, `.venv`,
-Docker stack, GPU in Docker). If something here turns out to be wrong, or you learn a new environment
+Last verified on this machine: 2026-11-28 (unit tests in Docker, Docker stack with the GPU worker,
+turbo ASR smoke test); 2026-11-27 (interpreters, `.venv`). If something here turns out to be wrong, or you learn a new environment
 fact, fix this file in the same change, so it stays the trusted reference.
 
 ## 1. Local Python environment (unit tests)
@@ -28,12 +28,13 @@ Run the unit tests (no Qdrant server, Ollama, models or GPU needed: the vector s
 against Qdrant's in-memory mode and everything heavy is mocked in `tests/conftest.py`).
 
 **Since 2026-11-28 SAC blocks the local run** (section 2), so run the tests in Docker with the worker
-image and the repo mounted (verified 2026-11-28, 35 passed). The image has no pytest, so install it
-first; `-p no:cacheprovider` keeps `.pytest_cache` out of the mounted repo:
+image and the repo mounted (verified 2026-11-28, 92 passed). The image has no pytest or the eval-only
+packages (jiwer), so install them first; `-p no:cacheprovider` keeps `.pytest_cache` out of the mounted
+repo:
 
 ```powershell
 docker run --rm -v "${PWD}:/src" -w /src --entrypoint bash rag-demo-worker `
-  -c "pip install -q pytest; python -m pytest tests/ -p no:cacheprovider"
+  -c "pip install -q pytest -r eval/requirements.txt; python -m pytest tests/ -p no:cacheprovider"
 ```
 
 The local command, for when SAC lets it through again:
@@ -81,8 +82,15 @@ in `OLLAMA_MODEL` pulled (default `qwen3:8b`; `ollama pull qwen3:8b`). Container
 `host.docker.internal`.
 
 ```powershell
-docker compose up -d --build redis qdrant web worker   # add `frontend` for the Streamlit UI
+docker compose -p rag-demo up -d --build redis qdrant web worker   # add `frontend` for the Streamlit UI
 ```
+
+**Always pass `-p rag-demo`, especially from a git worktree.** Without it the project name is the folder
+name (e.g. `speech-rag-start-plan`), which creates new empty volumes (`<folder>_qdrant_data`,
+`<folder>_hf_cache`) and collides with the fixed `container_name`s. A rebuilt `rag-demo-worker` image
+carries the dependencies of the branch it was built from: since the faster-whisper switch it has no
+`openai-whisper`, so code that still does `import whisper` (e.g. an unmerged main checkout) cannot run on
+it.
 
 Startup order: `web` and `worker` wait until the `qdrant` healthcheck (`/readyz`) is healthy. The first
 start downloads the embedding and BM25 models into the `hf_cache` volume; poll until ready:
@@ -91,7 +99,8 @@ start downloads the embedding and BM25 models into the `hf_cache` volume; poll u
 Invoke-RestMethod http://localhost:8002/status          # wait for ready = True
 ```
 
-Smoke test (upload → Whisper → Qdrant → ask → dedup):
+Smoke test (upload → faster-whisper turbo on the GPU → Qdrant → ask → dedup; verified 2026-11-28: the
+60 s clip completes in about 15 s including model load, the answer is `1937`):
 
 The smoke clip `eval/datasets/smoke/qualcomm_60s.mp3` is 60 s cut from `acqpod/audio/qualcomm.mp3`
 (from 10:00). It is not committed; recreate it with
@@ -109,6 +118,10 @@ curl.exe -s -X POST -F "file=@eval/datasets/smoke/qualcomm_60s.mp3" http://local
 # -> "Audio already uploaded and indexed."
 ```
 
+Silent audio: `eval/datasets/smoke/silence_10s.wav` (also not committed) is made with
+`docker run --rm -v "${PWD}\eval\datasets:/d" --entrypoint ffmpeg rag-demo-worker -v error -y -f lavfi -i anullsrc=r=16000:cl=mono -t 10 /d/smoke/silence_10s.wav`.
+Uploading it ends `completed` and adds no points (turbo returns an empty transcript).
+
 Ports: backend `8002`, frontend `8501`, Qdrant REST + dashboard `6333` (`/dashboard`).
 Qdrant data lives in the `qdrant_data` volume; `docker compose down` keeps it, `docker compose down -v`
 deletes it (and the model cache).
@@ -117,13 +130,23 @@ deletes it (and the model cache).
 Hardware: RTX 5060 8GB (Blackwell, compute capability 12.0), host driver 610.88 (CUDA 13.3). Docker
 has the `nvidia` runtime, so `docker run --gpus all ...` exposes the GPU (verified 2026-11-27).
 
-- The built image's torch is `2.12.0+cu130` and runs on the GPU. The compose services do **not**
-  request a GPU yet, so the worker currently runs Whisper on CPU.
-- faster-whisper is not in the image. Its ctranslate2 4.9.1 is built against **CUDA 12** and fails with
-  `libcublas.so.12 is not found` until you install `nvidia-cublas-cu12` and `nvidia-cudnn-cu12==9.*` and
-  put their `site-packages/nvidia/{cublas,cudnn}/lib` directories on `LD_LIBRARY_PATH`. With that,
-  `WhisperModel(..., device="cuda", compute_type="float16")` works.
-- Ollama (`qwen3:8b`) uses the same 8GB of GPU memory, so run ASR and LLM jobs one after the other.
+- The built image's torch is `2.12.0+cu130` and runs on the GPU. Its CUDA 13 libraries live under
+  `site-packages/nvidia/cu13/lib`.
+- **The worker requests the GPU** (compose `deploy.resources.reservations.devices`, memory limit 6G) and
+  runs Celery with `--concurrency=1`, so two uploads never transcribe on the GPU at the same time. The
+  product ASR is faster-whisper `large-v3-turbo` (cuda, float16, batched, batch 16, English), settings
+  `ASR_*` in `app/config.py`.
+- faster-whisper's ctranslate2 4.9.1 is built against **CUDA 12**, so the image also installs
+  `nvidia-cublas-cu12` and `nvidia-cudnn-cu12` (9.x) from `requirements.txt`; the Dockerfile puts their
+  `site-packages/nvidia/{cublas,cudnn}/lib` directories on `LD_LIBRARY_PATH`. If you ever see
+  `libcublas.so.12 is not found`, check that path against the real `site-packages` location.
+- **Known limit: turbo and Ollama share the 8GB.** The worker loads turbo (about 5.3 GB) on its first
+  transcription and keeps it loaded until the container restarts. With turbo and `qwen3:8b` both loaded,
+  device memory is about 7.8 of 8.1 GB; asking right after an upload still worked (2026-11-28, 19 s), but
+  transcribing and answering at the same moment can run out of memory. The product does not enforce
+  taking turns. If Ollama fails or crawls, `docker compose -p rag-demo restart worker` frees turbo.
+- For one-off GPU jobs (evaluation ASR), first `ollama stop qwen3:8b` and
+  `docker compose -p rag-demo stop worker`; before generating answers with Ollama, make sure no ASR runs.
 - **GPU memory numbers are device-wide.** `torch.cuda.mem_get_info()` and `nvidia-smi` include the
   Windows desktop's share, about 0.4–1.6 GB, so a job gets well under 8 GB.
 - **One-off GPU jobs** (benchmarks, scoring) run as throwaway containers from the worker image. Mount the
@@ -146,13 +169,13 @@ Start only Qdrant (and Redis) in Docker, then run uvicorn/celery from `.venv`; `
 `http://localhost:6333`:
 
 ```powershell
-docker compose up -d redis qdrant
+docker compose -p rag-demo up -d redis qdrant
 ```
 
 Check what is already running before starting anything (the stack is often left up between sessions):
 
 ```powershell
-docker compose ps
+docker compose -p rag-demo ps
 ```
 
 ## 4. Evaluation datasets (`eval/datasets/`)
