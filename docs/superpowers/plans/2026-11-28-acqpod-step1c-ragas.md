@@ -421,11 +421,12 @@
 
   使用者決定要繼續、換 key 或升級付費之前，不往下做。
 
-### Task 11: 分批跑完 baseline，寫結論
+### Task 11: 第 2 步：分批跑完 baseline，寫結論
 
 - [ ] **Step 1: 分批評分。** 重複執行 `.\eval\docker_eval.ps1 eval.acqpod.judge.score eval/results/01-setup/baseline_run1 --metrics all --batch-size <Task 10 定的值>`。
   - exit code 3（額度不夠）時，把印出的已用和剩餘額度交給使用者，等使用者換 key 或等到隔天，再用同樣的指令續跑。
   - 其他錯誤時，把訊息原文交給使用者。
+- [ ] **Step 1b: 移到第 2 步的目錄。** 評分跑完後，用 `git mv`（或還沒追蹤時直接移動）把 `eval/results/01-setup/baseline_run1` 移到 `eval/results/02-baseline/`（spec 第 2 步）。快取的 key 只看內容，不受路徑影響。以下步驟的路徑都改用新目錄，README 寫在 `eval/results/02-baseline/README.md`，1a–1c 的結論仍寫在 `eval/results/01-setup/README.md`。
 - [ ] **Step 2: 確認完整。** `ragas.json` 涵蓋所有沒被排除的題目；有失敗的話，列出 qid 和指標。
 - [ ] **Step 3: 寫 `eval/results/01-setup/README.md`。**
   - 1a、1b 的結論：turbo 上線、27 集轉錄 49.5 分鐘、4445 個 chunk。

@@ -1,7 +1,7 @@
 # acqpod Speech RAG 評估與優化：設計文件
 
 日期：2026-11-28
-狀態：**已核准（2026-11-28，RAGAS 修訂版）**。評估指標改成 RAGAS（第 4b 節），影響 5.2–5.4、1c、1d、第 3 步和第 7 步。前一版是 2026-11-28 核准的 span 版，見 git 歷史（commit `69ebea7`）；更早的 `2026-11-28-acqpod-rag-eval-design.md` 已刪除。
+狀態：**已核准（2026-11-28，RAGAS 修訂版）**。評估指標改成 RAGAS（第 4b 節），影響 5.2–5.4、1c、第 2 步、第 3 步和第 7 步。1d（模型選型）已由使用者取消。前一版是 2026-11-28 核准的 span 版，見 git 歷史（commit `69ebea7`）；更早的 `2026-11-28-acqpod-rag-eval-design.md` 已刪除。
 
 統計方法的白話說明見 [docs/evaluation-statistics.md](../../evaluation-statistics.md)，這份要依本次修訂同步更新，見第 9 節。環境問題一律以 `docs/environment-reference.md` 為準。
 
@@ -101,14 +101,14 @@
 - **檢定**：四個 RAGAS 指標都是 0–1 的連續分數，一律用**成對 bootstrap**。對題目重抽 10,000 次（放回抽樣、固定 seed），每次算逐題差的平均，取 2.5 和 97.5 百分位當 95% 信賴區間。**顯著水準 5%**，實驗前定好。
   - 「顯著進步」是 CI 下限 > 0；「顯著變差」是 CI 上限 < 0。
   - McNemar 不再使用。
-- **採用規則**（第 1 步的 embedding 選型、第 4 步的 retrieval 優化）：
+- **採用規則**（第 4 步的 retrieval 優化）：
   1. **Context Recall** 顯著進步 → 採用。
   2. Context Recall 沒有顯著差異，但 **Context Precision** 顯著進步 → 也採用。
   3. 以上兩種都要求 **Answer Correctness 沒有顯著變差**。
   4. 都不成立時，**選比較簡單的版本**（例如打平就保留原版）。
   - 報告要寫明是依哪一條採用的。
   - 第 3 條只在第 1 或 2 條成立時才要檢查，所以只有過了第 1 或 2 條的候選，才需要產生答案並跑生成端指標。
-  - 第 3 步（ASR）另有混合規則，見第 3 步。LLM 選型看 Answer Correctness，見 1d。
+  - 第 3 步（ASR）另有混合規則，見第 3 步。
   - Faithfulness 每次有產生答案都會計算並報告，但不進採用規則。
 - 每份比較報告都寫出各指標差的 CI 寬度，提醒「不顯著不代表沒效」。
 - **評分失敗的題目**：RAGAS 解析失敗時會回傳 NaN。runner 先重試；仍是 NaN 時，該題在這次比較中兩版都不計，並把題號和指標列在報告裡。
@@ -117,14 +117,14 @@
   - 索引只有 27 集，干擾比 200 集少，Context Recall 的絕對數字可能偏高。
   - Judge 沒有經過驗證，也沒做穩定性檢查（見 5.4）。
 
-### 5.3 題目篩選（第 1 步完成，任何選型之前凍結）
+### 5.3 題目篩選（第 1 步完成，第 2 步之前凍結）
 - 起點是前一版證據草稿裡的 **12 題旗標**。這些旗標由 LLM 起草，每題附理由：
   - `ambiguous_wording`：q11、q32、q57、q63、q72
   - `answer_not_unique`：q12、q37、q61、q69
   - `answer_not_in_transcript`：q15、q54、q62
 - 旗標和理由先另存成 `eval/acqpod/frozen/excluded.json`（qid、旗標、理由），再刪除證據草稿。
 - **使用者逐題看理由**，判斷這個旗標合不合理。合理的排除，不合理的移出名單、留下計分。使用者不必讀逐字稿，也不新增其他旗標。
-- 確認後凍結。排除的題目不改寫，在每份報告裡分開列出（名單和理由）。**排除名單在 1d 開始前凍結，之後不再動**。
+- 確認後凍結。排除的題目不改寫，在每份報告裡分開列出（名單和理由）。**排除名單在第 2 步開始前凍結，之後不再動**。
 - 前一版的「重複 3 次量 judge 穩定性、不穩定的題目也排除」**取消**（見 5.4）。
 
 ### 5.4 RAGAS 評分
@@ -145,7 +145,7 @@
 
 - **Answer Correctness**：等於 0.75 × 事實 F1 + 0.25 × 語意相似度（RAGAS 預設權重，實驗前固定）。
   - **事實 F1**：judge 把答案和 `human_answer` 拆成陳述，分成 TP、FP、FN，F1 = TP / (TP + 0.5 × (FP + FN))。
-  - **語意相似度**：用本機的 `bge-small-en-v1.5` 算。這個模型**固定不變**，就算 1d 或第 4 步換了檢索用的 embedding 也一樣，評分標準才不會跟著被比較的東西變。
+  - **語意相似度**：用本機的 `bge-small-en-v1.5` 算。這個模型**固定不變**，就算第 4 步換了檢索用的 embedding 也一樣，評分標準才不會跟著被比較的東西變。
 - **只有檢索端的比較**（例如第 1、2 條還沒過的 retrieval 候選）只跑 Context Precision 和 Context Recall，不產生答案。
 - **快取**：存在本地的 `eval_cache.json`，分三種 key：
 
@@ -183,7 +183,7 @@
 
 執行方式：faster-whisper 1.2.1 的 `BatchedInferencePipeline`，模型 `mobiuslabsgmbh/faster-whisper-large-v3-turbo`，batch size 16、fp16、`language="en"`。完整比較與指標定義在 `eval/results/00-asr-selection/README.md`。
 
-### 第 1 步：產品 ASR 換 turbo、評估指標、剩餘模型選型
+### 第 1 步：產品 ASR 換 turbo、評估指標
 
 **1a. 產品 ASR 換成 turbo，並拆出評估要用的函式**（已完成）
 - `speech_tasks.py` 改用第 0 步的 turbo 設定，在 GPU 上跑。Celery task 拆成兩個函式，依序呼叫（第 4 節做法 A）：
@@ -198,20 +198,14 @@
 1. **串接 Groq**：依 5.4 用 `AsyncOpenAI` 加 `llm_factory` 寫好 Groq judge 的設定，在 `.env.example` 加上 `GROQ_API_KEY=` 的空白欄位。
 2. 🧑 **人工關卡：使用者在 `.env` 填入 Groq API key**。填好前不往下做。填好後，送一個最小請求確認 key 和 model 可用。
 3. 建立 5.4 其餘的部分：`bge-small-en-v1.5` 語意相似度、三種快取、一次一個請求、限流、分批、按 key 記錄額度、續跑。
-4. **用 1–2 題試跑**，量出每題實際的請求數和 token 數，回報給使用者，並估算一輪 80 題要幾批、幾天（或幾把 key）。
-5. 在 baseline collection 上分批跑完 80 題，產生答案並算四個指標，得到第一份完整的 baseline 數字。
+4. **用 1–2 題試跑**，量出每題實際的請求數和 token 數，回報給使用者，並估算一輪要幾批、幾天（或幾把 key）。
 - 完成 5.2 的成對 bootstrap 工具。
 - 完成 5.3 的題目篩選並凍結。
 
-**1d. 剩餘模型選型（embedding、LLM）**
-- 現在用的是 `bge-small-en-v1.5` 和 `qwen3:8b`。候選先研究現在的本地開源選項，限制是英文、放得進 8 GB（LLM 要和 ASR 輪流用顯卡）。在 baseline 逐字稿上，用 5.2 和 5.4 的方式比較（排除 5.3 的題目）。
-  - **embedding**：依 5.2 的採用規則。換 embedding 要重建 collection，不用重跑 ASR。使用者的方向是 baseline 的 Context Recall 偏低時才認真考慮升級。評分用的語意相似度 embedding 不受影響（5.4）。
-  - **LLM**：每個候選都產生答案，比較 Answer Correctness（成對 bootstrap）。不顯著時保留 `qwen3:8b`。
-- **候選名單和比較方式在這一步開始時另外和使用者確認**。
-
 ### 第 2 步：speech RAG baseline
-- 用 1b 的逐字稿（**不做任何修飾**）、1d 選定的模型和現有預設參數跑完整個 RAG，得到 **baseline**。
-- 排除名單用 5.3 凍結的版本。
+- 用 1b 的逐字稿（**不做任何修飾**）、現有模型（`bge-small-en-v1.5`、`qwen3:8b`，使用者決定不另做模型選型）和現有預設參數跑完整個 RAG，得到 **baseline**。
+- 用 1c 的 runner 產生 80 題的 contexts 和答案，再用 5.4 的 RAGAS 評分分批算四個指標，排除 5.3 凍結的題目。
+- 結果放 `eval/results/02-baseline/`，是第 3、4 步所有比較的起點。
 
 ### 第 3 步：ASR 驗證與前處理、後處理優化 → data_opt
 - **ASR 指標**（ground truth 是 27 集的原生逐字稿）：

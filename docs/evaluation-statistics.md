@@ -66,7 +66,7 @@
 
 ## 5. 採用規則
 
-第 1 步選 embedding、第 4 步的 retrieval 優化，都依這個順序判斷：
+第 4 步的 retrieval 優化依這個順序判斷：
 1. **Context Recall** 顯著進步 → 採用。
 2. Context Recall 沒有顯著差異，但 **Context Precision** 顯著進步 → 也採用。
 3. 以上兩種情況，都要求 **Answer Correctness 沒有顯著變差**。
@@ -78,7 +78,6 @@
 
 其他步驟的規則：
 - **第 3 步（ASR 優化）**：先看 ASR 指標，通過的變體再檢查 Context Recall 和 Answer Correctness 都沒有顯著變差。
-- **第 1 步選 LLM**：比較 Answer Correctness。
 
 ## 6. 爛題目怎麼處理
 
