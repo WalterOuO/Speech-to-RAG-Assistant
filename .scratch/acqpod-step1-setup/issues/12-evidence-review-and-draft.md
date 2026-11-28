@@ -6,10 +6,12 @@ Source plan: Task 7 的 review.py、Step 6–7；Review Focus 2
 
 **Blocked by:** 10, 11
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] freeze 的五個測試（含 `test_freeze_rejects_text_not_found_or_repeated` 一個錯誤列出兩個 qid）通過
-- [ ] `review render` / `review freeze` CLI
-- [ ] 80 題草稿：span 逐字複製 1–3 句、替代說法同群組、多事實分群組、flags 附理由
-- [ ] 產出 evidence_review.md
-- [ ] `DTEST tests/` 全部通過；commit `feat(eval): evidence candidates and draft labels for review`
+80 題都草擬了，所有 span 都通過「逐字、在該集剛好出現一次」的檢查（只剩 confirmed=false）。12 題加了 flag：q11、q32、q57、q63、q72（ambiguous_wording），q12、q37、q61、q69（answer_not_unique），q15、q54、q62（answer_not_in_transcript）。q62 沒有證據。
+
+- [x] freeze 的五個測試（含 `test_freeze_rejects_text_not_found_or_repeated` 一個錯誤列出兩個 qid）通過
+- [x] `review render` / `review freeze` CLI
+- [x] 80 題草稿：span 逐字複製 1–3 句、替代說法同群組、多事實分群組、flags 附理由
+- [x] 產出 evidence_review.md
+- [x] `DTEST tests/` 全部通過（92 passed）；commit `feat(eval): evidence candidates and draft labels for review`
