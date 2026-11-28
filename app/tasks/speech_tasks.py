@@ -1,4 +1,10 @@
-import whisper
+"""Upload processing: ASR transcription, chunking, and indexing.
+
+The web service imports this module too and has no GPU, so nothing heavy happens at import time:
+the ASR model is built on the first transcription, the vector store on the first write.
+"""
+from functools import lru_cache
+
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from app.celery_app import celery
@@ -6,11 +12,21 @@ from app.config import settings
 from app.db.vector_store import get_vector_store
 from app.db.status_db import update_status
 
-whisper_model = whisper.load_model(settings.WHISPER_MODEL)
+
+@lru_cache(maxsize=1)
+def get_asr_pipeline():
+    from faster_whisper import BatchedInferencePipeline, WhisperModel
+
+    model = WhisperModel(settings.ASR_MODEL, device=settings.ASR_DEVICE, compute_type=settings.ASR_COMPUTE_TYPE)
+    return BatchedInferencePipeline(model=model)
 
 
-def transcribe(audio_path: str) -> str:
-    return whisper_model.transcribe(audio_path)["text"]
+def transcribe(audio_path: str, initial_prompt: str | None = None, hotwords: str | None = None) -> str:
+    """The audio's text; "" when it contains no speech. prompt/hotwords are passed only when given."""
+    opts = {k: v for k, v in (("initial_prompt", initial_prompt), ("hotwords", hotwords)) if v is not None}
+    segments, _info = get_asr_pipeline().transcribe(
+        audio_path, batch_size=settings.ASR_BATCH_SIZE, language=settings.ASR_LANGUAGE, **opts)
+    return " ".join(s.text.strip() for s in segments).strip()
 
 
 def split_transcript(transcript: str, filename: str) -> list[Document]:

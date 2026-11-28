@@ -1,6 +1,6 @@
 FROM python:3.11-slim
 
-# Whisper 需要 ffmpeg 處理音訊，需安裝
+# ffmpeg：smoke test 產生測試音檔、評估用 ffprobe 量音檔長度
 RUN apt-get update && apt-get install -y \
     ffmpeg \
     git \
@@ -11,6 +11,8 @@ WORKDIR /app
 # 複製依賴清單並安裝
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+# CTranslate2 (faster-whisper) loads the CUDA 12 cuBLAS / cuDNN 9 libraries from the pip wheels
+ENV LD_LIBRARY_PATH=/usr/local/lib/python3.11/site-packages/nvidia/cublas/lib:/usr/local/lib/python3.11/site-packages/nvidia/cudnn/lib
 
 # 複製專案內的所有程式碼與檔案
 COPY . .

@@ -1,22 +1,55 @@
 import importlib
 import sys
+from types import SimpleNamespace
 
 import pytest
-from unittest.mock import patch
-from app.config import settings
+from unittest.mock import MagicMock, patch
 from app.tasks import speech_tasks
 
 
-def test_whisper_model_name_comes_from_settings(monkeypatch):
-    fake_whisper = sys.modules["whisper"]  # conftest swaps in a fake package
-    monkeypatch.setattr(settings, "WHISPER_MODEL", "tiny")
-    fake_whisper.load_model.reset_mock()
+def seg(text):
+    return SimpleNamespace(text=text)
+
+
+def test_importing_speech_tasks_loads_no_model():
+    fw = sys.modules["faster_whisper"]  # conftest swaps in a fake package
+    fw.WhisperModel.reset_mock()
+    importlib.reload(speech_tasks)
+    fw.WhisperModel.assert_not_called()
+
+
+def test_get_asr_pipeline_builds_turbo_on_gpu():
+    fw = sys.modules["faster_whisper"]
+    fw.WhisperModel.reset_mock()
+    fw.BatchedInferencePipeline.reset_mock()
+    speech_tasks.get_asr_pipeline.cache_clear()
     try:
-        importlib.reload(speech_tasks)
-        fake_whisper.load_model.assert_called_once_with("tiny")
+        p = speech_tasks.get_asr_pipeline()
+        assert speech_tasks.get_asr_pipeline() is p
+        fw.WhisperModel.assert_called_once_with("large-v3-turbo", device="cuda", compute_type="float16")
+        fw.BatchedInferencePipeline.assert_called_once_with(model=fw.WhisperModel.return_value)
+        assert p is fw.BatchedInferencePipeline.return_value
     finally:
-        monkeypatch.undo()
-        importlib.reload(speech_tasks)
+        speech_tasks.get_asr_pipeline.cache_clear()
+
+
+def test_transcribe_joins_segments_with_turbo_settings():
+    pipe = MagicMock()
+    pipe.transcribe.return_value = (iter([seg(" Hello "), seg("world. ")]), MagicMock())
+    with patch("app.tasks.speech_tasks.get_asr_pipeline", return_value=pipe):
+        assert speech_tasks.transcribe("a.mp3") == "Hello world."
+    pipe.transcribe.assert_called_once_with("a.mp3", batch_size=16, language="en")
+
+
+def test_transcribe_passes_prompt_and_hotwords_only_when_given():
+    pipe = MagicMock()
+    pipe.transcribe.side_effect = lambda *a, **kw: (iter([seg("x")]), MagicMock())
+    with patch("app.tasks.speech_tasks.get_asr_pipeline", return_value=pipe):
+        speech_tasks.transcribe("a.mp3", initial_prompt="P")
+        speech_tasks.transcribe("a.mp3", hotwords="H")
+    first, second = (c.kwargs for c in pipe.transcribe.call_args_list)
+    assert first["initial_prompt"] == "P" and "hotwords" not in first
+    assert second["hotwords"] == "H" and "initial_prompt" not in second
 
 
 def test_split_transcript_numbers_chunks_and_sets_source():

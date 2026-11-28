@@ -69,7 +69,6 @@ numpy==2.4.6
 oauthlib==3.3.1
 ollama==0.6.2
 onnxruntime==1.26.0
-openai-whisper==20250625
 opentelemetry-api==1.42.1
 opentelemetry-exporter-otlp-proto-common==1.42.1
 opentelemetry-exporter-otlp-proto-grpc==1.42.1
@@ -138,3 +137,10 @@ streamlit==1.60.0
 langchain-qdrant==1.2.0
 qdrant-client==1.15.1
 fastembed==0.9.1
+# ASR: faster-whisper on CTranslate2, which needs the CUDA 12 cuBLAS and cuDNN 9 libraries
+# (torch's own CUDA 13 libraries live under nvidia/cu13 and don't satisfy it)
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+av==18.1.1
+nvidia-cublas-cu12==12.9.3.13
+nvidia-cudnn-cu12==9.28.1.4

@@ -27,11 +27,9 @@ mock_vector_store_module.has_source_audio.return_value = False
 
 sys.modules["app.db.vector_store"] = mock_vector_store_module
 
-# Fake Whisper
-mock_whisper = MagicMock()
-mock_whisper_model = MagicMock()
-mock_whisper.load_model.return_value = mock_whisper_model
-sys.modules["whisper"] = mock_whisper
+# Fake faster-whisper (no GPU or model download in tests)
+mock_faster_whisper = MagicMock()
+sys.modules["faster_whisper"] = mock_faster_whisper
 
 # ---------------------------------------------------------------------------
 

@@ -22,7 +22,12 @@ class Settings(BaseSettings):
     CHUNK_OVERLAP: int = 20
     QDRANT_URL: str = "http://localhost:6333"
     QDRANT_COLLECTION: str = "speech_rag_collection"
-    WHISPER_MODEL: str = "base"
+    # faster-whisper ASR (worker needs a CUDA GPU with the defaults)
+    ASR_MODEL: str = "large-v3-turbo"
+    ASR_DEVICE: str = "cuda"
+    ASR_COMPUTE_TYPE: str = "float16"
+    ASR_BATCH_SIZE: int = 16
+    ASR_LANGUAGE: str = "en"
     STREAMLIT_BACKEND_URL: str = "http://localhost:8002"  
     
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
