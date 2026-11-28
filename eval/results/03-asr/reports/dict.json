@@ -1,0 +1,149 @@
+{
+ "name": "dict",
+ "adopt": true,
+ "reasons": [
+  "專有名詞多對 3 個（≥ 2）"
+ ],
+ "baseline": "eval/results/03-asr/scores/baseline.json",
+ "candidate": "eval/results/03-asr/scores/dict.json",
+ "term_changes": {
+  "airbnb": {
+   "gained": [],
+   "lost": []
+  },
+  "amazon_web_services": {
+   "gained": [
+    "kimmey"
+   ],
+   "lost": []
+  },
+  "amazoncom": {
+   "gained": [
+    "alberg"
+   ],
+   "lost": []
+  },
+  "arena_show_part_ii_brooks_running_with_ceo_jim_weber": {
+   "gained": [],
+   "lost": []
+  },
+  "berkshire_hathaway_part_i": {
+   "gained": [],
+   "lost": []
+  },
+  "bitcoin": {
+   "gained": [],
+   "lost": []
+  },
+  "costco": {
+   "gained": [],
+   "lost": [
+    "galanti"
+   ]
+  },
+  "disney_plus": {
+   "gained": [],
+   "lost": []
+  },
+  "doordash": {
+   "gained": [
+    "kokonas"
+   ],
+   "lost": []
+  },
+  "enron": {
+   "gained": [
+    "calacanis"
+   ],
+   "lost": [
+    "grubman"
+   ]
+  },
+  "ethereum_with_packy_mccormick": {
+   "gained": [
+    "federa"
+   ],
+   "lost": []
+  },
+  "ftx_with_sam_bankmanfried_mario_gabriele": {
+   "gained": [],
+   "lost": []
+  },
+  "lvmh": {
+   "gained": [],
+   "lost": []
+  },
+  "nintendos_origins": {
+   "gained": [],
+   "lost": []
+  },
+  "nvidia_part_i_the_gpu_company_19932006": {
+   "gained": [],
+   "lost": []
+  },
+  "nvidia_part_ii_the_machine_learning_company_20062022": {
+   "gained": [],
+   "lost": []
+  },
+  "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": {
+   "gained": [
+    "lochmiller"
+   ],
+   "lost": []
+  },
+  "peloton": {
+   "gained": [],
+   "lost": []
+  },
+  "porsche_with_doug_demuro": {
+   "gained": [],
+   "lost": []
+  },
+  "qualcomm": {
+   "gained": [],
+   "lost": []
+  },
+  "renaissance_technologies": {
+   "gained": [],
+   "lost": [
+    "chern"
+   ]
+  },
+  "spacex": {
+   "gained": [],
+   "lost": []
+  },
+  "the_electronic_arts_ipo_with_trip_hawkins": {
+   "gained": [
+    "markkula"
+   ],
+   "lost": []
+  },
+  "the_nba": {
+   "gained": [
+    "thorndike"
+   ],
+   "lost": [
+    "rens"
+   ]
+  },
+  "visa": {
+   "gained": [
+    "stratechery"
+   ],
+   "lost": [
+    "stanleys"
+   ]
+  },
+  "walmart": {
+   "gained": [],
+   "lost": [
+    "jathan"
+   ]
+  },
+  "whatsapp": {
+   "gained": [],
+   "lost": []
+  }
+ }
+}

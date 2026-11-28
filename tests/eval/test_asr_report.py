@@ -7,8 +7,10 @@ from eval.acqpod.asr.report import asr_report, main, term_changes
 def _scores(wer=0.1, pn_found=10, kw_found=20, missed=None):
     missed = missed if missed is not None else {"ep1": ["Grab"], "ep2": []}
     per = {ep: {"wer": wer, "sub": 1, "del": 1, "ins": 1, "ref_words": 100,
-                "pn_found": 5, "pn_total": 6, "pn_occ": 9} for ep in missed}
-    total = {"wer": wer, "pn_found": pn_found, "pn_total": 12, "pn_occ": 18,
+                "pn_found": 5, "pn_total": 6, "pn_occ": 0.9,
+                "pn_occ_found": 9, "pn_occ_total": 10} for ep in missed}
+    # the format score_dir writes: pn_occ is a ratio, pn_occ_found / pn_occ_total are counts
+    total = {"wer": wer, "pn_found": pn_found, "pn_total": 12, "pn_occ": 0.9, "pn_occ_found": 18, "pn_occ_total": 20,
              "kw_found": kw_found, "kw_total": 25, "kw_found_in_reference": 24,
              "missed_terms": missed}
     return {"per_episode": per, "total": total, "keywords": []}
@@ -49,3 +51,8 @@ def test_cli_writes_markdown_and_json(tmp_path, monkeypatch):
     assert "採用標準事先固定" in out.read_text(encoding="utf-8")
     data = json.loads(out.with_suffix(".json").read_text(encoding="utf-8"))
     assert data["adopt"] is True and data["reasons"]
+
+
+def test_occurrence_row_shows_counts_and_ratio():
+    _, md = asr_report("x", _scores(), _scores())
+    assert "| 專有名詞 occurrence | 18/20 (90.0%) | 18/20 (90.0%) | +0 |" in md

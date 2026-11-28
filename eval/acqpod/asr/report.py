@@ -24,6 +24,10 @@ def _pct(x: float) -> str:
     return f"{x * 100:.2f}%"
 
 
+def _occ(total: dict) -> str:
+    return f"{total['pn_occ_found']}/{total['pn_occ_total']} ({total['pn_occ'] * 100:.1f}%)"
+
+
 def asr_report(name: str, baseline: dict, candidate: dict) -> tuple[Decision, str]:
     decision = decide(baseline["total"], candidate["total"])
     b, c = baseline["total"], candidate["total"]
@@ -34,7 +38,8 @@ def asr_report(name: str, baseline: dict, candidate: dict) -> tuple[Decision, st
              f"| WER | {_pct(b['wer'])} | {_pct(c['wer'])} | {(c['wer'] - b['wer']) * 100:+.2f} 點 |",
              f"| 專有名詞 unique | {b['pn_found']}/{b['pn_total']} | {c['pn_found']}/{c['pn_total']} "
              f"| {c['pn_found'] - b['pn_found']:+d} |",
-             f"| 專有名詞 occurrence | {b['pn_occ']} | {c['pn_occ']} | {c['pn_occ'] - b['pn_occ']:+d} |",
+             # pn_occ is a ratio; pn_occ_found / pn_occ_total are the counts behind it (score_dir)
+             f"| 專有名詞 occurrence | {_occ(b)} | {_occ(c)} | {c['pn_occ_found'] - b['pn_occ_found']:+d} |",
              f"| 答案關鍵詞（ASR 稿） | {b['kw_found']}/{b['kw_total']} | {c['kw_found']}/{c['kw_total']} "
              f"| {c['kw_found'] - b['kw_found']:+d} |",
              f"| 答案關鍵詞（參考稿） | {b['kw_found_in_reference']}/{b['kw_total']} "
