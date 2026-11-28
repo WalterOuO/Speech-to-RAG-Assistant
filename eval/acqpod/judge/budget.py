@@ -17,6 +17,9 @@ USAGE_PATH = Path("eval/results/groq_usage.json")
 WINDOW = timedelta(seconds=60)
 TPM_FRACTION = 0.9  # pace below the per-minute token limit
 RPM_FRACTION = 0.8  # 24 of the 30 requests per minute
+# a reply's usage beyond total_tokens: input, output, and the input served from Groq's prompt cache
+# (usage.prompt_tokens_details.cached_tokens; cached input is billed at half price)
+TOKEN_BREAKDOWN = ("prompt_tokens", "completion_tokens", "cached_tokens")
 
 
 @dataclass(frozen=True)
@@ -34,13 +37,14 @@ class UsageLedger:
         self._days = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
         self._recent: dict[str, list[tuple[datetime, int]]] = defaultdict(list)
 
-    def record(self, fp: str, tokens: int, now: datetime, prompt_tokens: int = 0, cached_tokens: int = 0) -> None:
+    def record(self, fp: str, tokens: int, now: datetime, **breakdown: int) -> None:
+        """`tokens` is the total; `breakdown` holds any of TOKEN_BREAKDOWN, kept as daily sums."""
         day = self._days.setdefault(fp, {}).setdefault(now.date().isoformat(), {"requests": 0, "tokens": 0})
         day["requests"] += 1
         day["tokens"] += tokens
-        if prompt_tokens or cached_tokens:  # Groq prompt caching: input tokens, and how many hit the cache
-            day["prompt_tokens"] = day.get("prompt_tokens", 0) + prompt_tokens
-            day["cached_tokens"] = day.get("cached_tokens", 0) + cached_tokens
+        for name in TOKEN_BREAKDOWN:
+            if breakdown.get(name):
+                day[name] = day.get(name, 0) + breakdown[name]
         self._recent[fp].append((now, tokens))
         self._save()
 
@@ -48,10 +52,10 @@ class UsageLedger:
         day = self._days.get(fp, {}).get(now.date().isoformat(), {"requests": 0, "tokens": 0})
         return day["requests"], day["tokens"]
 
-    def cached_today(self, fp: str, now: datetime) -> tuple[int, int]:
-        """(prompt tokens, of which served from Groq's prompt cache) recorded today."""
+    def token_breakdown_today(self, fp: str, now: datetime) -> dict[str, int]:
+        """Today's input, output and Groq-prompt-cached tokens (the total is in used_today)."""
         day = self._days.get(fp, {}).get(now.date().isoformat(), {})
-        return day.get("prompt_tokens", 0), day.get("cached_tokens", 0)
+        return {name: day.get(name, 0) for name in TOKEN_BREAKDOWN}
 
     def can_start_batch(self, fp: str, est_requests: int, est_tokens: int, now: datetime,
                         margin: float = 0.2) -> bool:
@@ -103,8 +107,7 @@ class GroqMeter:
         self.ledger, self.fp, self.clock, self.sleep = ledger, fp, clock, sleep
         self.tokens = 0
         self.requests = 0
-        self.prompt_tokens = 0
-        self.cached_tokens = 0  # usage.prompt_tokens_details.cached_tokens: input served from Groq's prompt cache
+        self.prompt_tokens = self.completion_tokens = self.cached_tokens = 0  # see TOKEN_BREAKDOWN
         self.last_tokens = 0
         self.replies: list = []  # each judge reply's structured output (verdicts and reasons), in order
 
@@ -117,20 +120,21 @@ class GroqMeter:
             body = response.json()
             usage = body.get("usage") or {}
             tokens = int(usage.get("total_tokens") or 0)
-            prompt = int(usage.get("prompt_tokens") or 0)
-            cached = int((usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0)
-        except (ValueError, AttributeError, TypeError):
-            body, tokens, prompt, cached = None, 0, 0, 0  # a 429 or error body without usage still counts
+            breakdown = {"prompt_tokens": int(usage.get("prompt_tokens") or 0),
+                         "completion_tokens": int(usage.get("completion_tokens") or 0),
+                         "cached_tokens": int((usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0)}
+        except (ValueError, AttributeError, TypeError):  # a 429 or error body without usage still counts
+            body, tokens, breakdown = None, 0, dict.fromkeys(TOKEN_BREAKDOWN, 0)
         reply = _reply_text(body)
         if reply is not None:
             try:
                 self.replies.append(json.loads(reply))
             except ValueError:
                 self.replies.append(reply)
-        self.ledger.record(self.fp, tokens, self.clock(), prompt_tokens=prompt, cached_tokens=cached)
+        self.ledger.record(self.fp, tokens, self.clock(), **breakdown)
         self.tokens += tokens
-        self.prompt_tokens += prompt
-        self.cached_tokens += cached
+        for name, n in breakdown.items():
+            setattr(self, name, getattr(self, name) + n)
         self.requests += 1
         self.last_tokens = tokens
 

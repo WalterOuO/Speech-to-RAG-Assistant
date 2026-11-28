@@ -119,10 +119,11 @@ def test_meter_records_groq_cached_prompt_tokens(tmp_path):
             await client.chat.completions.create(model="m", messages=[{"role": "user", "content": "hi"}])
 
     asyncio.run(two())
-    assert (meter.tokens, meter.prompt_tokens, meter.cached_tokens) == (1990, 1900, 768)
+    assert (meter.tokens, meter.prompt_tokens, meter.completion_tokens, meter.cached_tokens) == (1990, 1900, 90, 768)
     assert led.used_today("aaa", T0) == (2, 1990)  # the daily budget still counts every token
-    assert led.cached_today("aaa", T0) == (1900, 768)
-    assert _ledger(tmp_path).cached_today("aaa", T0) == (1900, 768)
+    assert led.token_breakdown_today("aaa", T0) == {"prompt_tokens": 1900, "completion_tokens": 90,
+                                                    "cached_tokens": 768}
+    assert _ledger(tmp_path).token_breakdown_today("aaa", T0)["cached_tokens"] == 768
 
 
 def test_meter_keeps_each_judge_reply(tmp_path):

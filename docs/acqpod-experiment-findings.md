@@ -132,7 +132,12 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
 
   前三段在同一個指標裡每次都相同，只有最後一段會變。所以同一指標的請求，前面那一大段都能命中。
 - 評分是一個變體一次評完。`prompt` 約 4 分鐘、`llm` 約 5 分鐘，遠短於 2 小時的過期時間，所以固定的開頭會一直留在快取裡。
-- **目前看不到實際命中率。** `GroqMeter` 只記錄 `total_tokens`，沒有記 `usage.prompt_tokens_details.cached_tokens`。所以上面的命中情況是依 prompt 結構推斷的，還沒有實測，限速也是把命中的 token 一起算進去。要量的話，可以在 `GroqMeter` 多記這一欄。
+- **命中率的記錄（`db3b406` 起）：** `GroqMeter` 會記下每個回覆的總 tokens、輸入 `prompt_tokens`、輸出 `completion_tokens`，以及命中快取的輸入 `usage.prompt_tokens_details.cached_tokens`。
+  - 每題每組的 usage 寫在 `ragas.jsonl`。
+  - 評分器結束時會印出這次的命中率。
+  - 每天的總計記在用量 ledger。
+  - 每日額度和限速仍然把所有 token 都算進去。
+- `prompt`、`llm` 是在加入這項記錄之前評的，所以沒有實測的命中率。上面的命中情況是依 prompt 結構推斷的。第一份實測數字會來自組合實驗 `prompt_llm` 的評分。
 
 **2. 本機雜湊快取（`eval/results/eval_cache.json`，spec 5.4）**
 

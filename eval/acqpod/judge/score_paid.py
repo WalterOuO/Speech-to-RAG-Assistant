@@ -28,7 +28,7 @@ from .budget import Limits, UsageLedger
 from .cache import EvalCache, JudgeId
 from .refusal_fix import fix_row
 from .score import (GENERATION, EvaluateFn, GroupUsage, ScoreReport, ScorerLock, _groups, _write_rows,
-                    groq_cache_line, load_answers)
+                    token_summary_line, load_answers)
 
 PAID_USAGE_PATH = Path("eval/results/groq_usage_paid.json")
 
@@ -110,8 +110,7 @@ def score_run_paid(run_dir: Path, *, metrics: str, evaluators: list[EvaluateFn],
                         cache.put(key, got, details={"usage": g.usage(), "judge_replies": g.replies})
                 with lock:
                     report.per_group_tokens[group] = report.per_group_tokens.get(group, 0) + g.tokens
-                    report.prompt_tokens += g.prompt_tokens or 0
-                    report.cached_tokens += g.cached_tokens or 0
+                    g.add_to(report)
             scores.update({n: (None if math.isnan(got.get(n, math.nan)) else got[n]) for n in names})
         with lock:
             report.failures += failed
@@ -186,15 +185,15 @@ def main(argv: list[str]) -> int:
                   f"{report.requests} requests; per group: "
                   + (", ".join(f"{g}={t}" for g, t in report.per_group_tokens.items()) or "none (all cached)")
                   + f"; failures: {report.failures or 'none'}")
-            print(groq_cache_line(report))
+            print(token_summary_line(report))
             summary = summarize(run_dir, excluded)
             print(json.dumps(summary["metrics"], indent=2))
             failed = failed or any(f not in [(q, n) for q in summary["empty_answers"] for n in GENERATION]
                                    for f in report.failures)
         requests, tokens = ledger.used_today(fp, datetime.now(timezone.utc))
-        prompt, cached = ledger.cached_today(fp, datetime.now(timezone.utc))
-        print(f"paid key {fp} today (UTC): {requests} requests, {tokens} tokens; "
-              f"Groq prompt cache {cached} of {prompt} input tokens")
+        b = ledger.token_breakdown_today(fp, datetime.now(timezone.utc))
+        print(f"paid key {fp} today (UTC): {requests} requests, {tokens} tokens (input {b['prompt_tokens']}, "
+              f"output {b['completion_tokens']}, Groq-cached input {b['cached_tokens']})")
     return 4 if failed else 0
 
 

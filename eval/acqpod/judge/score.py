@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from .budget import UsageLedger
+from .budget import TOKEN_BREAKDOWN, UsageLedger
 from .cache import EvalCache, JudgeId, correctness_key, faithfulness_key, retrieval_key
 from .refusal_fix import fix_row
 
@@ -30,8 +30,8 @@ RETRIEVAL = ("context_precision", "context_recall")
 GENERATION = ("faithfulness", "answer_correctness")
 ALL_METRICS = RETRIEVAL + GENERATION
 
-# (sample, metric names) -> (scores, tokens, requests, judge replies per metric[, groq prompt cache])
-# The optional fifth item is {"prompt_tokens": n, "cached_tokens": m} from Groq's usage.prompt_tokens_details.
+# (sample, metric names) -> (scores, total tokens, requests, judge replies per metric[, token breakdown])
+# The optional fifth item maps budget.TOKEN_BREAKDOWN (input, output, Groq-prompt-cached tokens) to counts.
 EvaluateFn = Callable[[dict, tuple[str, ...]], tuple]
 
 
@@ -40,21 +40,23 @@ class GroupUsage:
 
     def __init__(self):
         self.tokens, self.requests, self.replies = 0, 0, {}
-        self.prompt_tokens = self.cached_tokens = None  # None: the evaluator reported no Groq cache figures
+        self.breakdown: dict[str, int] | None = None  # None: the evaluator reported no breakdown
 
     def add(self, result) -> dict[str, float]:
         got, tokens, requests, replies, *extra = result
         self.tokens, self.requests, self.replies = self.tokens + tokens, self.requests + requests, replies
         if extra:
-            self.prompt_tokens = (self.prompt_tokens or 0) + extra[0].get("prompt_tokens", 0)
-            self.cached_tokens = (self.cached_tokens or 0) + extra[0].get("cached_tokens", 0)
+            self.breakdown = self.breakdown or dict.fromkeys(TOKEN_BREAKDOWN, 0)
+            for name in TOKEN_BREAKDOWN:
+                self.breakdown[name] += extra[0].get(name, 0)
         return got
 
     def usage(self) -> dict:
-        out = {"tokens": self.tokens, "requests": self.requests}
-        if self.cached_tokens is not None:
-            out.update(prompt_tokens=self.prompt_tokens, cached_tokens=self.cached_tokens)
-        return out
+        return {"tokens": self.tokens, "requests": self.requests, **(self.breakdown or {})}
+
+    def add_to(self, report: "ScoreReport") -> None:
+        for name, n in (self.breakdown or {}).items():
+            setattr(report, name, getattr(report, name) + n)
 
 
 @dataclass
@@ -64,7 +66,8 @@ class ScoreReport:
     stopped_for_budget: bool = False
     tokens: int = 0
     requests: int = 0
-    prompt_tokens: int = 0  # Groq prompt caching, spent this run: input tokens, and how many hit the cache
+    prompt_tokens: int = 0  # spent this run: input, output, and input served from Groq's prompt cache
+    completion_tokens: int = 0
     cached_tokens: int = 0
     per_question_tokens: dict[str, int] = field(default_factory=dict)
     per_group_tokens: dict[str, int] = field(default_factory=dict)  # spent this run, per cache group
@@ -203,8 +206,7 @@ def score_run(run_dir: Path, *, metrics: str, cache: EvalCache, ledger: UsageLed
                         break
                 q_tokens, q_requests = q_tokens + g.tokens, q_requests + g.requests
                 report.per_group_tokens[group] = report.per_group_tokens.get(group, 0) + g.tokens
-                report.prompt_tokens += g.prompt_tokens or 0
-                report.cached_tokens += g.cached_tokens or 0
+                g.add_to(report)
                 usage[group] = {**g.usage(), "cached": False}
                 replies.update(g.replies)
                 nan = [n for n in names if math.isnan(got.get(n, math.nan))]
@@ -269,10 +271,10 @@ def summarize(run_dir: Path, excluded: frozenset[str]) -> dict:
     return summary
 
 
-def groq_cache_line(report: ScoreReport) -> str:
+def token_summary_line(report: ScoreReport) -> str:
     rate = f"{report.cached_tokens / report.prompt_tokens:.1%}" if report.prompt_tokens else "-"
-    return (f"Groq prompt cache this run: {report.cached_tokens} of {report.prompt_tokens} input tokens "
-            f"served from cache ({rate})")
+    return (f"tokens this run: total {report.tokens} = input {report.prompt_tokens} + output "
+            f"{report.completion_tokens}; Groq prompt cache served {report.cached_tokens} input tokens ({rate})")
 
 
 def _api_error(e: BaseException):
@@ -330,10 +332,11 @@ def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str, embeddings=Non
         return out, replies
 
     def evaluate(sample, names):
-        tokens, requests, prompt, cached = meter.tokens, meter.requests, meter.prompt_tokens, meter.cached_tokens
+        tokens, requests = meter.tokens, meter.requests
+        before = {name: getattr(meter, name) for name in TOKEN_BREAKDOWN}
         out, replies = loop.run_until_complete(one(sample, names))
         return (out, meter.tokens - tokens, meter.requests - requests, replies,
-                {"prompt_tokens": meter.prompt_tokens - prompt, "cached_tokens": meter.cached_tokens - cached})
+                {name: getattr(meter, name) - n for name, n in before.items()})
 
     return evaluate
 
@@ -370,7 +373,7 @@ def main(argv: list[str]) -> int:
           f"{report.requests} requests ({per_q}); failures: {report.failures or 'none'}")
     print("tokens spent this run per group: "
           + (", ".join(f"{g}={t}" for g, t in report.per_group_tokens.items()) or "none (all cached)"))
-    print(groq_cache_line(report))
+    print(token_summary_line(report))
     today = datetime.now(timezone.utc)
     for i, (k_fp, _) in enumerate(evaluators, start=1):
         requests, tokens = ledger.used_today(k_fp, today)

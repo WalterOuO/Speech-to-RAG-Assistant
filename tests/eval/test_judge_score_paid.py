@@ -79,11 +79,11 @@ def test_cache_is_shared_with_the_free_scorer(tmp_path):
 
 
 class _CachedEvaluate(FakeEvaluate):
-    """Also reports Groq prompt-cache usage: 800 prompt tokens per call, 600 of them cached."""
+    """Also reports the token breakdown: 1000 tokens = 800 prompt (600 of them cached) + 200 completion."""
 
     def __call__(self, sample, names):
         out = super().__call__(sample, names)
-        return (*out, {"prompt_tokens": 800, "cached_tokens": 600})
+        return (*out, {"prompt_tokens": 800, "completion_tokens": 200, "cached_tokens": 600})
 
 
 @pytest.mark.parametrize("scorer", ["free", "paid"])
@@ -99,9 +99,11 @@ def test_groq_cached_tokens_are_recorded_per_group_and_run(tmp_path, scorer):
     else:
         report = score_run_paid(run, evaluators=[_CachedEvaluate()], **common)
     rows = _rows(run)
-    assert all(r["usage"][g]["prompt_tokens"] == 800 and r["usage"][g]["cached_tokens"] == 600
+    assert all(r["usage"][g] | {"cached": None} == {"tokens": 1000, "requests": 2, "prompt_tokens": 800,
+                                                    "completion_tokens": 200, "cached_tokens": 600, "cached": None}
                for r in rows for g in ("retrieval", "faithfulness", "answer_correctness"))
-    assert (report.prompt_tokens, report.cached_tokens) == (2 * 3 * 800, 2 * 3 * 600)
+    assert (report.tokens, report.prompt_tokens, report.completion_tokens, report.cached_tokens) == (
+        2 * 3 * 1000, 2 * 3 * 800, 2 * 3 * 200, 2 * 3 * 600)
     # a later cache hit replays the stored usage, including the Groq cache figures
     if scorer == "paid":
         again = score_run_paid(run, evaluators=[_CachedEvaluate()], **common)
