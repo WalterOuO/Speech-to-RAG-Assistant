@@ -1,49 +1,60 @@
 import pytest
 from fastapi import HTTPException
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from langchain_core.documents import Document
 from app.services import rag_service
 
 
-def _mock_retriever(docs):
-    retriever = MagicMock()
-    retriever.invoke.return_value = docs
-    return retriever
+def test_retrieve_uses_top_k_and_named_collection():
+    with patch("app.services.rag_service.get_vector_store") as gvs:
+        docs = rag_service.retrieve("q", collection_name="c")
+        gvs.assert_called_once_with("c")
+        gvs.return_value.similarity_search.assert_called_once_with("q", k=5)
+        assert docs is gvs.return_value.similarity_search.return_value
+
+        rag_service.retrieve("q", k=3)
+        gvs.return_value.similarity_search.assert_called_with("q", k=3)
 
 
-def test_build_hybrid_retriever_asks_vector_store_for_top_5():
-    with patch("app.services.rag_service.vector_store") as mock_vs:
-        retriever = rag_service.build_hybrid_retriever()
+class RecordingLLM:
+    def __init__(self, answer="ok"):
+        self.prompts, self.answer = [], answer
 
-    mock_vs.as_retriever.assert_called_once_with(search_kwargs={"k": 5})
-    assert retriever is mock_vs.as_retriever.return_value
+    def invoke(self, prompt):
+        self.prompts.append(prompt)
+        return self.answer
+
+
+def test_generate_puts_chunk_ids_and_text_in_prompt():
+    llm = RecordingLLM("Paris.")
+    docs = [Document(page_content="Hedy fled to Paris in 1937", metadata={"chunk_id": 3})]
+    assert rag_service.generate("Where did Hedy flee?", docs, llm=llm) == "Paris."
+    (prompt,) = llm.prompts
+    assert "[Chunk 3]" in prompt and "Hedy fled to Paris in 1937" in prompt and "Where did Hedy flee?" in prompt
 
 
 def test_ask_question_no_docs():
-    with patch("app.services.rag_service.build_hybrid_retriever", return_value=_mock_retriever([])):
+    with patch("app.services.rag_service.retrieve", return_value=[]):
         res = rag_service.ask_question("Any question?")
-        assert res["answer"] == "No relevant reference material was found in the documents."
-        assert res["sources"] == []
+    assert res["answer"] == "No relevant reference material was found in the documents."
+    assert res["sources"] == []
 
 
 def test_ask_question_success():
     docs = [Document(page_content="The capital of France is Paris", metadata={"source": "geo.wav"})]
-    with patch("app.services.rag_service.build_hybrid_retriever", return_value=_mock_retriever(docs)), \
-         patch("app.services.rag_service.llm") as mock_llm:
-        mock_llm.invoke.return_value = "Paris is the capital."
-
+    with patch("app.services.rag_service.retrieve", return_value=docs), \
+         patch("app.services.rag_service.get_llm", return_value=RecordingLLM("Paris is the capital.")):
         res = rag_service.ask_question("What is the capital of France?")
-        assert res["answer"] == "Paris is the capital."
-        assert res["sources"][0]["filename"] == "geo.wav"
+    assert res["answer"] == "Paris is the capital."
+    assert res["sources"][0]["filename"] == "geo.wav"
 
 
 def test_ask_question_llm_error():
     docs = [Document(page_content="Some text")]
-    with patch("app.services.rag_service.build_hybrid_retriever", return_value=_mock_retriever(docs)), \
-         patch("app.services.rag_service.llm") as mock_llm:
-        mock_llm.invoke.side_effect = Exception("Ollama Down")
-
+    with patch("app.services.rag_service.retrieve", return_value=docs), \
+         patch("app.services.rag_service.get_llm") as gl:
+        gl.return_value.invoke.side_effect = Exception("Ollama Down")
         with pytest.raises(HTTPException) as exc:
             rag_service.ask_question("q")
-        assert exc.value.status_code == 500
-        assert exc.value.detail == "Ollama call failed: Ollama Down"
+    assert exc.value.status_code == 500
+    assert exc.value.detail == "Ollama call failed: Ollama Down"

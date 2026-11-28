@@ -6,10 +6,10 @@ Source plan: Task 3
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `retrieve` 呼叫 `get_vector_store(collection_name).similarity_search(q, k=k or RAG_TOP_K)`，有測試
-- [ ] `generate` 的 prompt 含 chunk id、文件文字、問題，有測試；例外照原樣拋出
-- [ ] 三個既有 `ask_question` 測試改 patch `retrieve` / `get_llm` 後通過；`build_hybrid_retriever` 已移除
-- [ ] `DTEST tests/` 全部通過
-- [ ] commit `refactor(rag): importable retrieve/generate with collection and llm parameters`
+- [x] `retrieve` 呼叫 `get_vector_store(collection_name).similarity_search(q, k=k or RAG_TOP_K)`，有測試
+- [x] `generate` 的 prompt 含 chunk id、文件文字、問題，有測試；例外照原樣拋出
+- [x] 三個既有 `ask_question` 測試改 patch `retrieve` / `get_llm` 後通過；`build_hybrid_retriever` 已移除
+- [x] `DTEST tests/` 全部通過（70 passed，與 04 的工作區一起跑）
+- [x] commit `refactor(rag): importable retrieve/generate with collection and llm parameters`
