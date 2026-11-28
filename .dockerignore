@@ -9,3 +9,4 @@ file_status_db
 LICENSE
 README.md
 .venv
+eval/datasets/acqpod/audio

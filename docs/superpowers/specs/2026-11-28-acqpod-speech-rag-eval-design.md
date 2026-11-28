@@ -31,7 +31,7 @@
 
 ## 3. 事實與限制
 
-**資料**（`eval/datasets/acqpod/`，git 不追蹤，說明在同目錄的 `README.md`）
+**資料**（位於 `eval/datasets/`，依 Kaggle 授權不公開，git 只追蹤 `eval/datasets/acqpod/README.md`，資料說明寫在其中）
 - `acquired-qa-evaluation.csv`：80 題、27 集，**編碼是 Mac Roman**。欄位：`question`、`human_answer`、GPT-4 無逐字稿與有逐字稿的答案各一組（各有 `CORRECT`/`INCORRECT` 標籤）、`quality_rating_for_answer_with_transcript`（1–5）、`post_url`、`file_name`。題目和 `human_answer` 由學生撰寫，標籤由誰評定不明（[資料集說明](https://www.harrywang.me/blog/acquired)）。
 - `acquired-individual-transcripts/…/`：200 集原生逐字稿，每集一個 txt，UTF-8。
 - `acquired_metadata.csv`：集數 metadata。部分集數的 `blog_title` 是爬蟲留下的 "Related Episodes"，這種情況改用 `post_title`。
@@ -69,7 +69,7 @@
 - 評估程式放 `eval/`，每步的結果（逐題 JSONL、摘要 JSON、摘要 Markdown 表）放 `eval/results/<stage>/`。
 - 資料集說明寫在 `eval/datasets/acqpod/README.md`，環境問題寫在 `docs/environment-reference.md`，不要混寫。
 - ASR 逐字稿（每個變體 27 個 txt）是後續步驟的輸入，commit 進結果目錄，之後不用重跑 ASR。
-- **每一步做完都 commit**，包含程式、結果和結論，直接 commit 到 `main`。
+- **每一步做完都 commit**，包含程式、結果和結論。工作在 git worktree 裡進行，commit 到該 worktree 的分支（目前是 `speech-rag-start-plan`）。
 
 ### 5.2 統計方法與採用規則
 - **成對比較**：每一步都對同一組題目逐題比較前後兩版，列出翻盤的題目（舊錯新對、舊對新錯）。
@@ -117,7 +117,7 @@
 ### 第 1 步：產品 ASR 換 turbo、評估指標設計、剩餘模型選型
 
 **1a. 產品 ASR 換成 turbo，並拆出評估要用的函式**（最先做：baseline 必須用產品的 ASR）
-- `speech_tasks.py` 改用第 0 步的 turbo 設定，在 GPU 上跑。compose 的 worker 加 GPU reservation、調高記憶體上限；`.dockerignore` 排除 `eval/datasets/`，避免重建 image 時帶入 4 GB 音檔。
+- `speech_tasks.py` 改用第 0 步的 turbo 設定，在 GPU 上跑。compose 的 worker 加 GPU reservation、調高記憶體上限；`.dockerignore` 排除 `eval/datasets/acqpod/audio/`，避免重建 image 時帶入 4 GB 音檔。
 - `speech_tasks.py` 的 Celery task 拆成兩個函式，task 依序呼叫兩者（第 4 節做法 A）：
   - **轉錄**：音檔 → 逐字稿文字；接受選填的 `initial_prompt` / `hotwords`，讓第 3 步實驗 1 用同一個產品函式，評估和產品只有一套轉錄程式碼。
   - **寫入**：逐字稿文字 + 來源檔名 + 目標 collection → 切段並寫入。產品寫入設定中的 collection，評估寫入各變體自己的 collection。
