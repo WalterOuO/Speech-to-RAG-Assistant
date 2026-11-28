@@ -196,13 +196,15 @@ docker compose -p rag-demo ps
 Not built yet; these are the rules the implementation must follow. Update this section with verified
 facts (package versions, how the eval container receives the key) once step 1c is done.
 
-- The judge is `openai/gpt-oss-120b` on Groq, called through `langchain_openai.ChatOpenAI` pointed at
-  Groq's OpenAI-compatible endpoint `https://api.groq.com/openai/v1`, temperature 0.
+- The judge is `openai/gpt-oss-120b` on Groq at temperature 0. It uses RAGAS's collections API:
+  an `openai.AsyncOpenAI` client pointed at Groq's OpenAI-compatible endpoint
+  `https://api.groq.com/openai/v1`, wrapped by `ragas.llms.llm_factory`, with metrics from
+  `ragas.metrics.collections` scored one at a time via `ascore()`.
 - The key goes in `.env` as `GROQ_API_KEY`. Never commit it. The user may swap keys between runs.
 - Groq free-tier limits for this model (official table, 2026-11-28; the account's console page is
   authoritative): 30 requests/min, 8K tokens/min, 1K requests/day, 200K tokens/day.
-- RAGAS sends 16 concurrent requests by default, which hits the 8K tokens/min limit within a second.
-  Always pass `RunConfig(max_workers=1)`.
+- Send one request at a time. The legacy `ragas.evaluate()` sends 16 concurrent requests by default,
+  which hits the 8K tokens/min limit within a second, so it is not used.
 - Run in batches, checking the remaining daily budget for the current key before each batch, so a run
   never hits the daily limit halfway through (spec 5.4).
 - No Anthropic API calls anywhere in the evaluation.

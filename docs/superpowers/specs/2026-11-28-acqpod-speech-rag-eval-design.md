@@ -128,7 +128,10 @@
 - 前一版的「重複 3 次量 judge 穩定性、不穩定的題目也排除」**取消**（見 5.4）。
 
 ### 5.4 RAGAS 評分
-- **框架**：RAGAS，版本用 `==` 釘死在 requirements 裡，記錄在每份結果中。用 `ragas.evaluate()` 搭配 `RunConfig` 和 LangChain wrapper 的路徑，因為下面的「串接 Groq」和「速率限制」都要用到它。這套 API 在 0.4 版標為棄用、1.0 版移除（[文件](https://docs.ragas.io/en/latest/concepts/metrics/available_metrics/answer_correctness/)），所以要釘在還保有它的版本。
+- **框架**：RAGAS，版本用 `==` 釘死在 requirements 裡，記錄在每份結果中。
+  - 用 RAGAS **現行建議的 collections API**：metric 從 `ragas.metrics.collections` 匯入，judge 用 `llm_factory` 建立，逐題呼叫 metric 的 `ascore()`。
+  - 不用舊的 `ragas.evaluate()`、`RunConfig` 和 LangChain wrapper，它們在 0.4 版標為棄用（[文件](https://docs.ragas.io/en/latest/concepts/metrics/available_metrics/answer_correctness/)）。
+  - 釘的版本裡，collections API 必須有本節的四個 metric，而且 Answer Correctness 要能設定權重。做不到時停下來回報使用者。
 - **Judge LLM**：Groq 的 `openai/gpt-oss-120b`，**temperature 0**，`reasoning_effort` 固定一個值（由實作者決定、寫明）。
   - 如果 RAGAS 某些指標會在內部自己改 temperature 或做多次取樣，實作者要查證並鎖定，讓所有呼叫都用 temperature 0。
 - **四個指標的輸入**（contexts 是該題檢索到的前 `RAG_TOP_K` 個 chunk 文字，依名次排序）：
@@ -154,9 +157,12 @@
 
   - 以上三種 key 由使用者定義。**實作者的提議**：三種 key 都再加上 RAGAS 版本、temperature、`reasoning_effort`，因為升級 RAGAS 會改變評分 prompt，舊分數不該被沿用。
   - Hash 命中就直接沿用分數，不再呼叫 Groq。
-- **串接 Groq**：用 `langchain_openai` 的 `ChatOpenAI`，指向 Groq 的 OpenAI 相容端點（`https://api.groq.com/openai/v1`），model 設 `openai/gpt-oss-120b`，key 從 `.env` 的 `GROQ_API_KEY` 讀，再用 RAGAS 的 LangChain wrapper 包起來交給 RAGAS。
+- **串接 Groq**：
+  - 用 `openai` 套件的 `AsyncOpenAI` client，指向 Groq 的 OpenAI 相容端點（`https://api.groq.com/openai/v1`），key 從 `.env` 的 `GROQ_API_KEY` 讀。
+  - 再用 RAGAS 的 `llm_factory` 建成 judge，model 設 `openai/gpt-oss-120b`。
+  - temperature 0 和 `reasoning_effort` 要真的出現在送給 Groq 的每個請求裡，實作時要驗證。
 - **速率限制**：依 Groq 免費版設計（RPM 30、RPD 1K、TPM 8K、TPD 200K）。
-  - **一定要設 `RunConfig(max_workers=1)`**。RAGAS 預設會開 16 個執行緒同時送請求，在免費版上會在一秒內撞到 8K TPM 上限，全部失敗。
+  - **一次只送一個請求**：逐題、逐個 metric 依序 await，不並行。RAGAS 舊的 `evaluate()` 預設會開 16 個並行請求，在免費版上會在一秒內撞到 8K TPM 上限，所以不用它。
   - 請求之間依 RPM 和 TPM 控制間隔。遇到 429 時，依 Groq 回傳的等待時間退避後重試。
 - **分批執行**：80 題分成多批，一次跑一批。目的是**絕不在跑的過程中撞上單日 200K tokens 或 1K 次請求的上限**。
   - runner 從 Groq 回應的 usage 累計當天已用的 tokens 和請求數，按 key 分開記錄。只存 key 的 hash，不存 key 本身。
@@ -189,9 +195,9 @@
 - 27 集的 baseline turbo 逐字稿已存進結果目錄，也已建成 `acqpod_baseline` collection（4445 個 chunk）。
 
 **1c. 評估管線（RAGAS）**
-1. **串接 Groq**：依 5.4 用 `langchain_openai` 寫好 Groq judge 的設定，在 `.env.example` 加上 `GROQ_API_KEY=` 的空白欄位。
+1. **串接 Groq**：依 5.4 用 `AsyncOpenAI` 加 `llm_factory` 寫好 Groq judge 的設定，在 `.env.example` 加上 `GROQ_API_KEY=` 的空白欄位。
 2. 🧑 **人工關卡：使用者在 `.env` 填入 Groq API key**。填好前不往下做。填好後，送一個最小請求確認 key 和 model 可用。
-3. 建立 5.4 其餘的部分：`bge-small-en-v1.5` 語意相似度、三種快取、`RunConfig(max_workers=1)`、限流、分批、按 key 記錄額度、續跑。
+3. 建立 5.4 其餘的部分：`bge-small-en-v1.5` 語意相似度、三種快取、一次一個請求、限流、分批、按 key 記錄額度、續跑。
 4. **用 1–2 題試跑**，量出每題實際的請求數和 token 數，回報給使用者，並估算一輪 80 題要幾批、幾天（或幾把 key）。
 5. 在 baseline collection 上分批跑完 80 題，產生答案並算四個指標，得到第一份完整的 baseline 數字。
 - 完成 5.2 的成對 bootstrap 工具。
@@ -245,7 +251,7 @@
 
 ## 7. 留給實作者決定的事
 - `eval/` 底下的目錄結構、模組切分、結果檔案格式（5.1 的最低要求除外）、各變體的 collection 命名。
-- RAGAS 的確切版本（`==` 釘死，連同 `langchain_openai`）、`reasoning_effort` 的值，要寫明並在使用前固定。
+- RAGAS 的確切版本（`==` 釘死，連同 `openai`）、`reasoning_effort` 的值，要寫明並在使用前固定。
 - 限流間隔、每批題數、安全餘裕的大小、`eval_cache.json` 與額度紀錄的位置與格式。
 - 第 4 步的策略清單（提出後交使用者確認）。
 

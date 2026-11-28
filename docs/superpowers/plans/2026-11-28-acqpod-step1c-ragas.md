@@ -6,12 +6,13 @@
 
 **Architecture:**
 - runner 用產品的 `retrieve` / `generate` 產生逐題的 contexts 和答案，寫成 `answers.jsonl`。
-- scorer 讀 `answers.jsonl`，逐題查三種快取；沒命中的部分，用 `ragas.evaluate()` 一次評一題（`RunConfig(max_workers=1)`），送給 Groq judge。
+- scorer 讀 `answers.jsonl`，逐題查三種快取；沒命中的部分，用 RAGAS collections API 的 metric 依序 `await ascore()`，一次只送一個請求給 Groq judge。
+- judge 的 `AsyncOpenAI` client 掛上 httpx 的 event hook：在 HTTP 層控制請求間隔、讀取每次回應的 token 用量。這不依賴 RAGAS 的內部實作。
 - 每批開始前，用額度帳本（按 key 分開）確認當天的剩餘額度。
 - 統計和採用規則是純函式，由 compare CLI 呼叫。
 - 全部在 `rag-demo-worker` image 的一次性容器裡跑（`eval/docker_eval.ps1`）。
 
-**Tech Stack:** Python 3.11、ragas（`==` 釘死，Task 4 決定版本）、langchain-openai（同上）、langchain-huggingface（`BAAI/bge-small-en-v1.5`）、numpy、pytest、Docker。
+**Tech Stack:** Python 3.11、ragas（collections API，`==` 釘死，Task 4 決定版本）、openai（`AsyncOpenAI`，同上）、httpx、`BAAI/bge-small-en-v1.5`（透過 RAGAS 的 embeddings 介面）、numpy、pytest、Docker。
 
 **Spec:** `docs/superpowers/specs/2026-11-28-acqpod-speech-rag-eval-design.md`：5.2、5.3、5.4、6 的 1c、9。白話說明：`docs/evaluation-statistics.md`。環境：`docs/environment-reference.md`。
 
@@ -19,11 +20,12 @@
 
 - **測試和腳本都在 Docker 裡跑**（SAC 擋本機 Python）。以下用 `DTEST <path>` 代表：
   `docker run --rm -v "${PWD}:/src" -w /src --entrypoint bash rag-demo-worker -c "pip install -q pytest -r eval/requirements.txt; python -m pytest <path> -p no:cacheprovider"`
-- **Judge**：`openai/gpt-oss-120b`，Groq 端點 `https://api.groq.com/openai/v1`，用 `langchain_openai.ChatOpenAI`，**temperature 0**；key 從環境變數 `GROQ_API_KEY` 讀，絕不寫進檔案或 log。
-- **`RunConfig(max_workers=1)`**：一定要設。
+- **Judge**：`openai/gpt-oss-120b`，Groq 端點 `https://api.groq.com/openai/v1`。用 `openai.AsyncOpenAI` 加 `ragas.llms.llm_factory` 建立，**temperature 0**。key 從環境變數 `GROQ_API_KEY` 讀，絕不寫進檔案或 log。
+- **RAGAS 用現行的 collections API**（`ragas.metrics.collections`、`ascore()`），不用 `ragas.evaluate()`、`RunConfig` 和 LangChain wrapper。
+- **一次只送一個請求**：逐題、逐個 metric 依序 await，絕不用 `asyncio.gather` 並行。
 - **免費版額度**：RPM 30、TPM 8,000、RPD 1,000、TPD 200,000。
 - **Answer Correctness**：`weights=[0.75, 0.25]`（事實 F1、語意相似度）；語意相似度用 `BAAI/bge-small-en-v1.5`，固定不變。
-- **Context Precision**：用有參考答案的版本（`LLMContextPrecisionWithReference`）。contexts 依名次排序。
+- **Context Precision**：用有參考答案（`reference`）的版本，確切的類別名稱以釘死的版本為準。contexts 依名次排序。
 - **快取 key 的組成**（spec 5.4）：
 
   | 快取 | key 的組成 |
@@ -146,12 +148,12 @@
 - [ ] **Step 4: 確認通過。** `DTEST tests/eval/test_judge_cache.py`
 - [ ] **Step 5: Commit。** `git add eval/acqpod/judge/__init__.py eval/acqpod/judge/cache.py tests/eval/test_judge_cache.py`，訊息 `feat(eval): three-key RAGAS score cache`。
 
-### Task 4: 串接 Groq 與 RAGAS 設定
+### Task 4: 串接 Groq 與 RAGAS 設定（collections API）
 
 **Files:**
 - Create: `eval/acqpod/judge/groq.py`、`tests/eval/test_judge_groq.py`
 - Modify:
-  - `eval/requirements.txt`：加入 `ragas==<X>`、`langchain-openai==<Y>`
+  - `eval/requirements.txt`：加入 `ragas==<X>`、`openai==<Y>`
   - `.env.example`：加一行 `GROQ_API_KEY=`
   - `eval/docker_eval.ps1`：傳 `GROQ_API_KEY`、拿掉 `/judge` 掛載
 
@@ -164,40 +166,44 @@
     - `EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"`
   - `judge_id() -> JudgeId`：`ragas_version` 讀 `ragas.__version__`，temperature 是 0.0。
   - `key_fingerprint(api_key: str) -> str`：`sha256(api_key)` 的前 12 個 hex 字元。
-  - `make_chat(api_key: str) -> ChatOpenAI`：設 `model=JUDGE_MODEL`、`base_url=GROQ_BASE_URL`、`temperature=0`、`reasoning_effort=REASONING_EFFORT`、`max_retries=6`（交給 openai client 依 `retry-after` 退避），再加 `rate_limiter=InMemoryRateLimiter(requests_per_second=0.4)`，也就是每分鐘 24 次，低於 RPM 30。
-  - `class ZeroTempWrapper(LangchainLLMWrapper)`：覆寫 `get_temperature(self, n: int) -> float`，一律回傳 `0.0`。RAGAS 的預設實作會把 temperature 改成 0.01 或 0.3，蓋掉 `ChatOpenAI` 上設的值。
-  - `make_ragas_llm(api_key: str) -> ZeroTempWrapper`
-  - `make_ragas_embeddings() -> LangchainEmbeddingsWrapper`：包 `HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)`。
-  - `run_config() -> RunConfig`：`RunConfig(max_workers=1, timeout=180, max_retries=6)`。
+  - `make_client(api_key: str, event_hooks: dict | None = None, transport: httpx.AsyncBaseTransport | None = None) -> AsyncOpenAI`
+    - 設定是 `base_url=GROQ_BASE_URL`、`max_retries=6`（交給 openai client 依 `retry-after` 退避）、`http_client=httpx.AsyncClient(event_hooks=..., transport=...)`。
+    - `transport` 只給測試用。
+  - `make_judge(client: AsyncOpenAI)`：呼叫 `llm_factory(JUDGE_MODEL, client=client, ...)`，讓每個請求都帶 `temperature=0` 和 `reasoning_effort=REASONING_EFFORT`。參數怎麼傳以釘死的版本為準，由下面的測試驗證。
+  - `make_embeddings()`：用 RAGAS collections API 接受的 embeddings 介面，包本機的 `EMBEDDING_MODEL`。
+  - `make_metrics(judge, embeddings) -> dict[str, metric]`：key 是 `context_precision`、`context_recall`、`faithfulness`、`answer_correctness`。
+    - Context Precision 用有 `reference` 的版本。
+    - Answer Correctness 設 `weights=[0.75, 0.25]` 並傳入 embeddings。
   - CLI：`python -m eval.acqpod.judge.groq ping`。
-    - 送一個最小請求（`"Reply with OK"`），印出 model、token 用量和 key fingerprint。
+    - 透過 `make_client` 送一個最小請求（`"Reply with OK"`），印出 model、token 用量和 key fingerprint。
     - 沒有 `GROQ_API_KEY` 時回傳 exit code 2，訊息請使用者去 `.env` 填入 key。
 
 - [ ] **Step 1: 決定並釘死版本。**
-  - 在 worker image 的一次性容器裡試裝最新的 `ragas` 和 `langchain-openai`。
-  - 選出同時符合這三個條件的最新 `ragas` 版本：
-    1. 還有 `ragas.evaluate`、`ragas.RunConfig`、`ragas.llms.LangchainLLMWrapper`、`ragas.embeddings.LangchainEmbeddingsWrapper`。
-    2. 還有 `LLMContextPrecisionWithReference`、`LLMContextRecall`、`Faithfulness`、`AnswerCorrectness` 這四個 metric。
-    3. `pip check` 沒有衝突。
-  - 產品 image 裡的 `langchain-core==1.8.5` 不能被降級或升級；若無法避免，停下來回報。
-  - 用 `==` 寫進 `eval/requirements.txt`。
-- [ ] **Step 2: 寫失敗的測試**（不連網）。
-  - `test_zero_temp_wrapper_forces_zero`：`ZeroTempWrapper(FakeListChatModel(responses=["x"])).get_temperature(1) == 0.0`，`get_temperature(3)` 也是 `0.0`。
-  - `test_make_chat_settings`：`c = make_chat("k")` 後，`c.model_name == "openai/gpt-oss-120b"`、`c.temperature == 0`、`c.openai_api_base == GROQ_BASE_URL`、`c.reasoning_effort == "low"`。
-  - `test_run_config_single_worker`：`run_config().max_workers == 1`。
+  - 在 worker image 的一次性容器裡試裝最新的 `ragas` 和 `openai`，用 `dir(ragas.metrics.collections)` 和各 metric 的 `ascore` 簽名確認 API。
+  - 選出同時符合這三個條件的最新版本：
+    1. collections API 有 Context Precision（帶 `reference`）、Context Recall、Faithfulness、Answer Correctness，而且 Answer Correctness 可以設權重和 embeddings。
+    2. `llm_factory` 能接 `AsyncOpenAI` client。
+    3. `pip check` 沒有衝突，產品 image 裡的 `langchain-core==1.8.5` 沒有被升級或降級。
+  - 任何一條做不到時，停下來回報使用者，不要改用舊的 `evaluate()` API。
+  - 用 `==` 把版本寫進 `eval/requirements.txt`。在本 task 的 commit 訊息裡記下確切的類別名稱和 `ascore` 參數名稱。
+- [ ] **Step 2: 寫失敗的測試**（不連網，用 `httpx.MockTransport` 攔下請求，回一個合法的 chat completion JSON）。
+  - `test_every_request_carries_temperature_zero_and_reasoning_effort`：
+    - 用 `make_client("k", transport=mock)` 加 `make_judge` 建 judge，呼叫一次 Faithfulness 的 `ascore`（參數照 Step 1 確認的名稱）。
+    - mock 收到的每一個請求，JSON body 都要符合 `model == "openai/gpt-oss-120b"`、`temperature == 0`、`reasoning_effort == "low"`。
+    - mock 的回應內容依該 metric 預期的格式給，能讓它解析成功就好，分數不檢查。
+  - `test_requests_go_to_groq_base_url`：mock 收到的 URL 以 `https://api.groq.com/openai/v1/` 開頭。
+  - `test_make_metrics_names_and_weights`：四個 key 都在，`answer_correctness` 的權重是 `[0.75, 0.25]`（屬性名稱以 Step 1 確認的為準）。
   - `test_fingerprint_hides_key`：`len(key_fingerprint("gsk_abc")) == 12`，而且 `"gsk_abc"` 不在結果裡。
   - `test_judge_id_uses_installed_ragas`：`judge_id().ragas_version == ragas.__version__`。
 - [ ] **Step 3: 確認失敗。** `DTEST tests/eval/test_judge_groq.py`
-- [ ] **Step 4: 實作 `groq.py`。**
-  - 在已安裝的 ragas 版本裡確認：`LangchainLLMWrapper` 送出請求時用的就是 `get_temperature()` 的回傳值，所以覆寫它就能讓所有呼叫都是 temperature 0。
-  - 版本行為不是這樣時，改成覆寫實際決定 temperature 的那個方法，並在測試裡驗證。
+- [ ] **Step 4: 實作 `groq.py`。** 如果 `llm_factory` 在這個版本會自己改 temperature，蓋掉 temperature 0，要找出它實際用來決定 temperature 的參數或方法，讓第一個測試通過。不能只在 client 上設值。
 - [ ] **Step 5: 修改 `eval/docker_eval.ps1`。**
   - 從 repo 根目錄的 `.env` 只讀出 `GROQ_API_KEY=` 那一行，設成 `$env:GROQ_API_KEY`，再用 `-e GROQ_API_KEY` 傳進容器（只傳名稱，值不會出現在命令列）。
   - `.env` 沒有這行時不報錯，交給 `ping` 處理。
   - 拿掉 `$judge` 和 `-v ${judge}:/judge`。
   - 註解改成說明 Groq key 的傳法。
 - [ ] **Step 6: 確認通過。** `DTEST tests/`，預期全部 passed。
-- [ ] **Step 7: Commit。** `git add eval/acqpod/judge/groq.py tests/eval/test_judge_groq.py eval/requirements.txt .env.example eval/docker_eval.ps1`，訊息 `feat(eval): Groq gpt-oss-120b judge wiring for RAGAS (temperature 0, one worker)`。
+- [ ] **Step 7: Commit。** `git add eval/acqpod/judge/groq.py tests/eval/test_judge_groq.py eval/requirements.txt .env.example eval/docker_eval.ps1`，訊息 `feat(eval): Groq gpt-oss-120b judge via RAGAS collections API (temperature 0)`，訊息內附上 Step 1 確認的 API 名稱。
 
 ### Task 5: 🧑 人工關卡：使用者填入 Groq API key
 
@@ -205,7 +211,7 @@
   - 不要 commit `.env`（它已在 `.gitignore`）。
   - `.env` 裡的 `LANGSMITH_TRACING` 不會被帶進評估容器。
 - [ ] **Step 2: Ping。** 使用者回覆後，跑 `.\eval\docker_eval.ps1 eval.acqpod.judge.groq ping`。預期印出 `openai/gpt-oss-120b`、token 用量和 12 字元的 fingerprint。失敗時，把錯誤原文交給使用者。
-- [ ] **Step 3: 更新 `docs/environment-reference.md` 第 5 節。** 拿掉「planned」，寫入實測的事實：ragas 和 langchain-openai 的版本、key 怎麼進容器、ping 的指令與輸出範例。
+- [ ] **Step 3: 更新 `docs/environment-reference.md` 第 5 節。** 拿掉「planned」，寫入實測的事實：ragas 和 openai 的版本、collections API 的確切類別名稱、key 怎麼進容器、ping 的指令與輸出範例。
 - [ ] **Step 4: Commit。** `git add docs/environment-reference.md`，訊息 `docs(env): Groq judge verified`。
 
 ### Task 6: 額度帳本與限流
@@ -214,6 +220,7 @@
 - Create: `eval/acqpod/judge/budget.py`、`tests/eval/test_judge_budget.py`
 
 **Interfaces:**
+- Consumes：Task 4 的 `make_client(api_key, event_hooks=...)`。
 - Produces：
   - `@dataclass(frozen=True) class Limits: rpm: int = 30; tpm: int = 8000; rpd: int = 1000; tpd: int = 200000`
   - `class UsageLedger`：
@@ -221,12 +228,15 @@
     - `record(self, fp: str, tokens: int, now: datetime) -> None`：記一次請求。同時寫入當天合計（依 UTC 日期，存檔）和 60 秒滑動窗（只在記憶體）。
     - `used_today(self, fp: str, now: datetime) -> tuple[int, int]`：回傳（請求數、tokens）。
     - `can_start_batch(self, fp: str, est_requests: int, est_tokens: int, now: datetime, margin: float = 0.2) -> bool`：已用量加上預估量乘以 `(1 + margin)`，兩項都不超過每日上限才回 True。
-    - `tpm_wait(self, fp: str, now: datetime, next_tokens: int) -> float`：最近 60 秒的 tokens 加上 `next_tokens` 會超過 `tpm` 的 90% 時，回傳要等幾秒，讓最舊的紀錄移出窗外；不會超過就回 0。
+    - `wait_seconds(self, fp: str, now: datetime, next_tokens: int) -> float`：取以下兩個等待時間的較大值；兩個都不會超過時回 0。
+      - TPM：最近 60 秒的 tokens 加上 `next_tokens`，超過 `tpm` 的 90% 時，等到最舊的紀錄移出窗外。
+      - RPM：最近 60 秒的請求數到達 `rpm` 的 80%（24 次）時，同樣等到最舊的紀錄移出窗外。
   - 存檔格式：`{fp: {"YYYY-MM-DD": {"requests": n, "tokens": n}}}`，不存 key 本身。
-  - `class UsageCallback(BaseCallbackHandler)`：
-    - `__init__(self, ledger, fp)`
-    - `on_llm_end`：從 `response.llm_output["token_usage"]["total_tokens"]` 讀用量；沒有的話改讀 generation message 的 `usage_metadata`。呼叫 `ledger.record`，並把這次的 tokens 加進 `self.tokens`、`self.requests`，給 scorer 算每題的用量。
-    - `on_llm_start`：呼叫 `time.sleep(ledger.tpm_wait(fp, now, self.last_request_tokens))`，用上一次請求的用量當預估。
+  - `class GroqMeter`：掛在 httpx 上的 event hook。
+    - `__init__(self, ledger: UsageLedger, fp: str, clock: Callable[[], datetime], sleep: Callable[[float], Awaitable[None]] = asyncio.sleep)`
+    - `async on_request(self, request)`：`await sleep(ledger.wait_seconds(fp, clock(), self.last_tokens))`，用上一次請求的用量當預估。
+    - `async on_response(self, response)`：先 `await response.aread()`，從 JSON 的 `usage.total_tokens` 讀用量（429 或沒有 usage 的回應記 0 tokens，但請求數照記）。呼叫 `ledger.record`，再累加 `self.tokens`、`self.requests`，給 scorer 算每題的用量。
+    - `hooks(self) -> dict`：回傳 `{"request": [self.on_request], "response": [self.on_response]}`。
 
 - [ ] **Step 1: 寫失敗的測試**（時間都用固定的 `datetime`）。
   - `test_can_start_batch_respects_daily_tokens_with_margin`：
@@ -234,17 +244,22 @@
     - 預估 40,000 改成 `margin=0` 時，會回 True（剛好等於 190,000）。
   - `test_can_start_batch_respects_daily_requests`：已用 950 次時，預估 50 次會回 False。
   - `test_day_rolls_over_at_utc_midnight`：23:59 UTC 記 1 筆，隔天 00:01 的 `used_today` 是 `(0, 0)`。
-  - `test_tpm_wait`：
+  - `test_wait_for_tpm_and_rpm`：
     - 過去 60 秒記了 6,000 tokens，`next_tokens=2,000` 時，會回一個正數（會超過 7,200）。
+    - 過去 60 秒有 24 次請求、tokens 很少時，也會回正數。
     - 等過了那段時間後，再查就回 0。
   - `test_ledger_tracks_keys_separately_and_never_stores_key(tmp_path)`：
     - 記錄 fp `"aaa"` 和 `"bbb"`，兩者的 `used_today` 各自獨立。
     - 重新載入後數字不變。
     - 存檔的文字只有 fp，沒有任何以 `gsk_` 開頭的字串。
+  - `test_meter_records_usage_through_client(tmp_path)`：
+    - 用 `make_client("k", event_hooks=meter.hooks(), transport=mock)` 送 2 個請求，mock 回應帶 `usage.total_tokens` 100 和 250。
+    - 預期 `meter.tokens == 350`、`meter.requests == 2`、帳本當天是 `(2, 350)`。
+    - 第二個請求之前，假的 `sleep` 收到的參數是 `wait_seconds` 的結果。
 - [ ] **Step 2: 確認失敗。** `DTEST tests/eval/test_judge_budget.py`
 - [ ] **Step 3: 實作 `budget.py`。**
 - [ ] **Step 4: 確認通過。** `DTEST tests/eval/test_judge_budget.py`
-- [ ] **Step 5: Commit。** `git add eval/acqpod/judge/budget.py tests/eval/test_judge_budget.py`，訊息 `feat(eval): per-key Groq usage ledger and TPM pacing`。
+- [ ] **Step 5: Commit。** `git add eval/acqpod/judge/budget.py tests/eval/test_judge_budget.py`，訊息 `feat(eval): per-key Groq usage ledger and request pacing via httpx hooks`。
 
 ### Task 7: RAGAS 評分器（分批、快取、續跑）
 
@@ -254,8 +269,8 @@
 **Interfaces:**
 - Consumes：
   - Task 3 的 `EvalCache` 和三個 key 函式
-  - Task 4 的 `make_ragas_llm`、`make_ragas_embeddings`、`run_config`、`judge_id`、`key_fingerprint`、`EMBEDDING_MODEL`
-  - Task 6 的 `UsageLedger`、`UsageCallback`
+  - Task 4 的 `make_client`、`make_judge`、`make_embeddings`、`make_metrics`、`judge_id`、`key_fingerprint`、`EMBEDDING_MODEL`
+  - Task 6 的 `UsageLedger`、`GroqMeter`
   - Task 2 的 `load_excluded`
   - Task 9 的 `answers.jsonl` 格式：每行 `{"qid", "question", "contexts": [{"rank", "source", "chunk_id", "text"}], "answer": str | null}`
 - Produces：
@@ -264,9 +279,11 @@
     - `GENERATION = ("faithfulness", "answer_correctness")`
   - `EvaluateFn = Callable[[dict, tuple[str, ...]], tuple[dict[str, float], int, int]]`：輸入一題的 sample 和要算的指標，回傳（分數、tokens、請求數）。
     - sample 的欄位是 `user_input`、`retrieved_contexts`、`response`、`reference`。
-    - 正式版 `ragas_evaluate_fn(api_key)` 內部做一次 `ragas.evaluate(EvaluationDataset([SingleTurnSample(**sample)]), metrics=[...], llm=..., embeddings=..., run_config=run_config(), callbacks=[UsageCallback(...)])`。
-    - metric 實例是 `LLMContextPrecisionWithReference()`、`LLMContextRecall()`、`Faithfulness()`、`AnswerCorrectness(weights=[0.75, 0.25])`。
-    - 結果的欄位名稱對應到上面兩個 tuple 裡的名字。
+    - 正式版 `ragas_evaluate_fn(api_key, ledger, fp)`：
+      - 建一個 `GroqMeter`，用 `make_client(api_key, event_hooks=meter.hooks())` 加 `make_judge`、`make_metrics` 準備好四個 metric，整輪共用。
+      - 每次呼叫時，對要算的指標**依序** `await metric.ascore(...)`，參數依 Task 4 Step 1 確認的名稱，從 sample 的欄位對應過去。
+      - 用呼叫前後 `meter.tokens` 和 `meter.requests` 的差，當作這次的用量。
+      - 同步的 `score_run` 用 `asyncio.run` 驅動它，或在整輪外面包一個 event loop，由實作者決定，但絕不並行。
   - `score_run(run_dir: Path, *, metrics: str, evaluate_fn: EvaluateFn, cache: EvalCache, ledger: UsageLedger, fp: str, judge: JudgeId, excluded: frozenset[str], references: dict[str, str], batch_size: int = 5, est_tokens_per_question: int = 15000, est_requests_per_question: int = 10, limit: int | None = None, now: Callable[[], datetime]) -> ScoreReport`
     - `metrics` 是 `"retrieval"` 或 `"all"`。
     - 依 qid 順序處理，`excluded` 裡的題目不處理。
@@ -415,7 +432,7 @@
   - 1c 的結論：
     - 四個指標的 baseline 平均值和 n
     - 排除名單和理由
-    - RAGAS 和 langchain-openai 的版本、judge 設定（model、temperature 0、`reasoning_effort`）、embedding、權重
+    - RAGAS 和 openai 的版本、judge 設定（model、temperature 0、`reasoning_effort`）、embedding、權重
     - 這一輪實際花了多少 Groq 用量
   - 已知限制（spec 5.2、5.4）：
     - judge 沒有驗證、沒有做穩定性檢查（temperature 0 仍可能不完全一樣）
