@@ -36,7 +36,12 @@ class FakeEvaluate:
             raise RuntimeError("429")
         if self.ledger is not None:
             self.ledger.record("fp", self.tokens, T0)
-        return {n: (math.nan if n in self.nan else 0.5) for n in names}, self.tokens, 2
+        replies = {n: [{"reason": f"{n} for {sample['user_input']}"}] for n in names}
+        return {n: (math.nan if n in self.nan else 0.5) for n in names}, self.tokens, 2, replies
+
+
+def _rows(run_dir):
+    return [json.loads(l) for l in (run_dir / "ragas.jsonl").read_text(encoding="utf-8").splitlines()]
 
 
 def _score(run_dir, refs, fn, tmp_path, ledger=None, **kw):
@@ -51,11 +56,12 @@ def test_cache_hit_skips_evaluate(tmp_path):
     refs = _write_run(run)
     first = FakeEvaluate()
     _score(run, refs, first, tmp_path)
-    rows = (run / "ragas.jsonl").read_text(encoding="utf-8")
+    scores = lambda: [{m: r.get(m) for m in ("qid", *RETRIEVAL, *GENERATION)} for r in _rows(run)]
+    before = scores()
     second = FakeEvaluate()
     _score(run, refs, second, tmp_path)
     assert first.calls and second.calls == []
-    assert (run / "ragas.jsonl").read_text(encoding="utf-8") == rows
+    assert scores() == before
 
 
 def test_retrieval_only_never_scores_generation(tmp_path):
@@ -139,6 +145,36 @@ def test_limit_scores_first_n(tmp_path):
     refs = _write_run(run)
     report = _score(run, refs, FakeEvaluate(), tmp_path, limit=2)
     assert report.scored == ["q01", "q02"]
+
+
+def test_rows_record_per_group_usage_and_judge_replies(tmp_path):
+    run = tmp_path / "run"
+    refs = _write_run(run, n=1)
+    report = _score(run, refs, FakeEvaluate(tokens=700), tmp_path)
+    row = _rows(run)[0]
+    assert row["usage"] == {"retrieval": {"tokens": 700, "requests": 2, "cached": False},
+                            "faithfulness": {"tokens": 700, "requests": 2, "cached": False},
+                            "answer_correctness": {"tokens": 700, "requests": 2, "cached": False}}
+    assert row["judge_replies"]["context_recall"] == [{"reason": "context_recall for question 1"}]
+    assert row["judge_replies"]["answer_correctness"] == [{"reason": "answer_correctness for question 1"}]
+    assert report.per_group_tokens == {"retrieval": 700, "faithfulness": 700, "answer_correctness": 700}
+
+
+def test_cache_hit_keeps_judge_replies_and_original_usage(tmp_path):
+    run = tmp_path / "run"
+    refs = _write_run(run, n=1)
+    _score(run, refs, FakeEvaluate(tokens=700), tmp_path)
+    _score(run, refs, FakeEvaluate(tokens=700), tmp_path)
+    row = _rows(run)[0]
+    assert row["usage"]["retrieval"] == {"tokens": 700, "requests": 2, "cached": True}
+    assert row["judge_replies"]["context_precision"] == [{"reason": "context_precision for question 1"}]
+
+
+def test_nan_retry_counts_both_attempts_in_usage(tmp_path):
+    run = tmp_path / "run"
+    refs = _write_run(run, n=1)
+    _score(run, refs, FakeEvaluate(nan={"faithfulness"}, tokens=300), tmp_path)
+    assert _rows(run)[0]["usage"]["faithfulness"] == {"tokens": 600, "requests": 4, "cached": False}
 
 
 def test_generation_metrics_are_scored_separately(tmp_path):

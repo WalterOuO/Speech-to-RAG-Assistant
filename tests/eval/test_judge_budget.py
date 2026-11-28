@@ -93,3 +93,31 @@ def test_meter_records_usage_through_client(tmp_path):
     # before each request the meter sleeps for the ledger's wait, estimating with the previous request's tokens
     assert slept == [1.5, 1.5]
     assert led.asked == [0, 100]
+
+
+def test_meter_keeps_each_judge_reply(tmp_path):
+    led = _ledger(tmp_path)
+
+    async def no_sleep(seconds):
+        pass
+
+    meter = GroqMeter(led, "aaa", clock=lambda: T0, sleep=no_sleep)
+    replies = iter([{"content": '{"verdict": 1, "reason": "stated in context"}'},
+                    {"content": None, "tool_calls": [{"id": "t", "type": "function", "function": {
+                        "name": "out", "arguments": '{"statements": ["a"]}'}}]},
+                    {"content": "not json"}])
+
+    def handler(request):
+        message = {"role": "assistant", **next(replies)}
+        return httpx.Response(200, json={"id": "x", "object": "chat.completion", "created": 0, "model": "m",
+                                         "choices": [{"index": 0, "finish_reason": "stop", "message": message}],
+                                         "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}})
+
+    client = make_client("k", event_hooks=meter.hooks(), transport=httpx.MockTransport(handler))
+
+    async def three():
+        for _ in range(3):
+            await client.chat.completions.create(model="m", messages=[{"role": "user", "content": "hi"}])
+
+    asyncio.run(three())
+    assert meter.replies == [{"verdict": 1, "reason": "stated in context"}, {"statements": ["a"]}, "not json"]

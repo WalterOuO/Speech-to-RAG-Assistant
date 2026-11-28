@@ -75,6 +75,18 @@ class UsageLedger:
         os.replace(tmp, self.path)
 
 
+def _reply_text(body) -> str | None:
+    """The judge's answer in a chat completion: a tool call's arguments, else the message content."""
+    try:
+        message = body["choices"][0]["message"]
+    except (TypeError, KeyError, IndexError):
+        return None
+    calls = message.get("tool_calls") or []
+    if calls:
+        return calls[0]["function"]["arguments"]
+    return message.get("content")
+
+
 class GroqMeter:
     """httpx event hooks: pace each request, then record its token usage under the key's fingerprint."""
 
@@ -84,6 +96,7 @@ class GroqMeter:
         self.tokens = 0
         self.requests = 0
         self.last_tokens = 0
+        self.replies: list = []  # each judge reply's structured output (verdicts and reasons), in order
 
     async def on_request(self, request) -> None:
         await self.sleep(self.ledger.wait_seconds(self.fp, self.clock(), self.last_tokens))
@@ -91,9 +104,16 @@ class GroqMeter:
     async def on_response(self, response) -> None:
         await response.aread()
         try:
-            tokens = int((response.json().get("usage") or {}).get("total_tokens") or 0)
+            body = response.json()
+            tokens = int((body.get("usage") or {}).get("total_tokens") or 0)
         except (ValueError, AttributeError):
-            tokens = 0  # a 429 or error body without usage still counts as a request
+            body, tokens = None, 0  # a 429 or error body without usage still counts as a request
+        reply = _reply_text(body)
+        if reply is not None:
+            try:
+                self.replies.append(json.loads(reply))
+            except ValueError:
+                self.replies.append(reply)
         self.ledger.record(self.fp, tokens, self.clock())
         self.tokens += tokens
         self.requests += 1

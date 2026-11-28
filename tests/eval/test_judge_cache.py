@@ -33,6 +33,15 @@ def test_kinds_do_not_collide():
     assert retrieval_key("q", ["c"], "x", J) != faithfulness_key("q", ["c"], "x", J)
 
 
+def test_cache_entry_keeps_details(tmp_path):
+    path = tmp_path / "eval_cache.json"
+    details = {"usage": {"tokens": 900, "requests": 3}, "judge_replies": {"context_recall": [{"reason": "r"}]}}
+    EvalCache(path).put("k1", {"context_recall": 1.0}, details=details)
+    entry = EvalCache(path).get_entry("k1")
+    assert entry["scores"] == {"context_recall": 1.0} and entry["details"] == details
+    assert EvalCache(path).get_entry("missing") is None
+
+
 def test_cache_roundtrip_and_rejects_nan(tmp_path):
     path = tmp_path / "eval_cache.json"
     EvalCache(path).put("k1", {"context_recall": 0.5, "context_precision": 1.0})

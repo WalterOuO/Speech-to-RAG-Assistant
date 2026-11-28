@@ -25,7 +25,8 @@ RETRIEVAL = ("context_precision", "context_recall")
 GENERATION = ("faithfulness", "answer_correctness")
 ALL_METRICS = RETRIEVAL + GENERATION
 
-EvaluateFn = Callable[[dict, tuple[str, ...]], tuple[dict[str, float], int, int]]
+# (sample, metric names) -> (scores, tokens, requests, judge replies per metric)
+EvaluateFn = Callable[[dict, tuple[str, ...]], tuple[dict[str, float], int, int, dict[str, list]]]
 
 
 @dataclass
@@ -36,6 +37,7 @@ class ScoreReport:
     tokens: int = 0
     requests: int = 0
     per_question_tokens: dict[str, int] = field(default_factory=dict)
+    per_group_tokens: dict[str, int] = field(default_factory=dict)  # spent this run, per cache group
 
 
 def _embedding_model() -> str:
@@ -50,16 +52,17 @@ def load_answers(run_dir: Path) -> list[dict]:
 
 
 def _groups(row: dict, reference: str, metrics: str, judge: JudgeId, embedding: str):
-    """(metric names, cache key) per independently cached group, in scoring order."""
+    """(group name, metric names, cache key) per independently cached group, in scoring order."""
     contexts = [c["text"] for c in sorted(row["contexts"], key=lambda c: c["rank"])]
     sample = {"user_input": row["question"], "retrieved_contexts": contexts,
               "response": row.get("answer"), "reference": reference}
-    groups = [(RETRIEVAL, retrieval_key(row["question"], contexts, reference, judge))]
+    groups = [("retrieval", RETRIEVAL, retrieval_key(row["question"], contexts, reference, judge))]
     if metrics == "all":
         if row.get("answer") is None:
             raise ValueError(f"{row['qid']} has no answer; score this run with --metrics retrieval")
-        groups.append((("faithfulness",), faithfulness_key(row["question"], contexts, row["answer"], judge)))
-        groups.append((("answer_correctness",),
+        groups.append(("faithfulness", ("faithfulness",),
+                       faithfulness_key(row["question"], contexts, row["answer"], judge)))
+        groups.append(("answer_correctness", ("answer_correctness",),
                        correctness_key(row["question"], row["answer"], reference, judge, embedding)))
     return sample, groups
 
@@ -95,20 +98,30 @@ def score_run(run_dir: Path, *, metrics: str, evaluate_fn: EvaluateFn, cache: Ev
         for row in batch:
             qid = row["qid"]
             sample, groups = _groups(row, references[qid], metrics, judge, embedding)
-            scores, q_tokens, q_requests = {}, 0, 0
-            for names, key in groups:
-                got = cache.get(key)
-                if got is None:
-                    got = {}
+            scores, usage, replies, q_tokens, q_requests = {}, {}, {}, 0, 0
+            for group, names, key in groups:
+                entry = cache.get_entry(key)
+                if entry is not None:
+                    got = entry["scores"]
+                    details = entry["details"]
+                    usage[group] = {**details.get("usage", {"tokens": None, "requests": None}), "cached": True}
+                    replies.update(details.get("judge_replies", {}))
+                else:
+                    got, g_tokens, g_requests, g_replies = {}, 0, 0, {}
                     for _attempt in range(2):  # a NaN gets one retry
-                        got, tokens, requests = evaluate_fn(sample, names)
-                        q_tokens, q_requests = q_tokens + tokens, q_requests + requests
+                        got, tokens, requests, g_replies = evaluate_fn(sample, names)
+                        g_tokens, g_requests = g_tokens + tokens, g_requests + requests
                         if not any(math.isnan(v) for v in got.values()):
                             break
+                    q_tokens, q_requests = q_tokens + g_tokens, q_requests + g_requests
+                    report.per_group_tokens[group] = report.per_group_tokens.get(group, 0) + g_tokens
+                    usage[group] = {"tokens": g_tokens, "requests": g_requests, "cached": False}
+                    replies.update(g_replies)
                     nan = [n for n in names if math.isnan(got.get(n, math.nan))]
                     report.failures += [(qid, n) for n in nan]
                     if not nan:
-                        cache.put(key, got)
+                        cache.put(key, got, details={"usage": {"tokens": g_tokens, "requests": g_requests},
+                                                     "judge_replies": g_replies})
                 scores.update({n: (None if math.isnan(got.get(n, math.nan)) else got[n]) for n in names})
             if q_requests:
                 measured_tokens, measured_requests, measured_n = (measured_tokens + q_tokens,
@@ -117,7 +130,7 @@ def score_run(run_dir: Path, *, metrics: str, evaluate_fn: EvaluateFn, cache: Ev
             report.requests += q_requests
             report.per_question_tokens[qid] = q_tokens
             report.scored.append(qid)
-            rows[qid] = {"qid": qid, **scores}
+            rows[qid] = {"qid": qid, **scores, "usage": usage, "judge_replies": replies}
             _write_rows(run_dir, rows)
     return report
 
@@ -164,8 +177,9 @@ def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str) -> EvaluateFn:
             "answer_correctness": ("user_input", "response", "reference")}
 
     async def one(sample, names):
-        out = {}
+        out, replies = {}, {}
         for name in names:  # sequential: never more than one request in flight
+            start = len(meter.replies)
             try:
                 result = await metrics[name].ascore(**{a: sample[a] for a in args[name]})
                 out[name] = float(result.value) if result.value is not None else math.nan
@@ -174,12 +188,13 @@ def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str) -> EvaluateFn:
             except Exception as e:  # the judge's reply could not be parsed into a score
                 print(f"  {name}: unscorable reply ({type(e).__name__}: {e})", file=sys.stderr)
                 out[name] = math.nan
-        return out
+            replies[name] = meter.replies[start:]  # the judge's verdicts and reasons behind this score
+        return out, replies
 
     def evaluate(sample, names):
         tokens, requests = meter.tokens, meter.requests
-        out = loop.run_until_complete(one(sample, names))
-        return out, meter.tokens - tokens, meter.requests - requests
+        out, replies = loop.run_until_complete(one(sample, names))
+        return out, meter.tokens - tokens, meter.requests - requests, replies
 
     return evaluate
 
@@ -208,6 +223,8 @@ def main(argv: list[str]) -> int:
     per_q = ", ".join(f"{q}={t}" for q, t in report.per_question_tokens.items())
     print(f"scored {len(report.scored)} questions; this run used {report.tokens} tokens in "
           f"{report.requests} requests ({per_q}); failures: {report.failures or 'none'}")
+    print("tokens spent this run per group: "
+          + (", ".join(f"{g}={t}" for g, t in report.per_group_tokens.items()) or "none (all cached)"))
     requests, tokens = ledger.used_today(fp, datetime.now(timezone.utc))
     print(f"key {fp} today (UTC): {requests}/{ledger.limits.rpd} requests, {tokens}/{ledger.limits.tpd} tokens; "
           f"remaining {ledger.limits.rpd - requests} requests, {ledger.limits.tpd - tokens} tokens")

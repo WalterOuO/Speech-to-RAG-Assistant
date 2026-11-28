@@ -51,10 +51,17 @@ class EvalCache:
         entry = self._data.get(key)
         return dict(entry["scores"]) if entry else None
 
-    def put(self, key: str, scores: dict[str, float]) -> None:
+    def get_entry(self, key: str) -> dict | None:
+        """The stored scores plus whatever details (usage, judge replies) were saved with them."""
+        entry = self._data.get(key)
+        return {"scores": dict(entry["scores"]), "details": entry.get("details", {})} if entry else None
+
+    def put(self, key: str, scores: dict[str, float], details: dict | None = None) -> None:
         if any(math.isnan(v) for v in scores.values()):
             raise ValueError(f"refusing to cache NaN scores: {scores}")
         self._data[key] = {"scores": dict(scores), "scored_at": datetime.now(timezone.utc).isoformat()}
+        if details is not None:
+            self._data[key]["details"] = details
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(self.path.suffix + ".tmp")
         tmp.write_text(json.dumps(self._data, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
