@@ -1,0 +1,72 @@
+[
+  {
+    "qid": "q12",
+    "flags": [
+      "answer_not_unique"
+    ],
+    "reason": "human_answer 寫成「key early customers for ChatGPT」，應是筆誤；Nokia 是芬蘭公司，但瑞典的 Ericsson 也是斯堪地那維亞公司（TDMA 對手、後來買下 Qualcomm 基地台業務），答案不唯一。"
+  },
+  {
+    "qid": "q15",
+    "flags": [
+      "answer_not_in_transcript"
+    ],
+    "reason": "牛仔靴有，但逐字稿沒有提到 jacket；題目問 boots and jacket。"
+  },
+  {
+    "qid": "q37",
+    "flags": [
+      "answer_not_unique"
+    ],
+    "reason": "題目問「one decision」，Wiedeking 同時期還有精實生產等其他違反業界常規的決策，其他合理答案可能被判錯。"
+  },
+  {
+    "qid": "q54",
+    "flags": [
+      "answer_not_in_transcript"
+    ],
+    "reason": "逐字稿是 2008 年從約 200 億市值高點跌 80%，不是單日跌幅；題目和答案的「in a day」沒有依據。"
+  },
+  {
+    "qid": "q57",
+    "flags": [
+      "ambiguous_wording"
+    ],
+    "reason": "題目問 RNN 和 CNN 的差異，但逐字稿只說兩者不同、沒有比較；human_answer 只描述 RNN。"
+  },
+  {
+    "qid": "q61",
+    "flags": [
+      "answer_not_unique"
+    ],
+    "reason": "題目只問 2013 年發生什麼；同年還有 Mt. Gox 崩潰、幣價漲到 $770 等，其他合理答案會被判錯。"
+  },
+  {
+    "qid": "q62",
+    "flags": [
+      "answer_not_in_transcript"
+    ],
+    "reason": "逐字稿沒有比較 Bitcoin 和黃金的年增值率；只提到 2013 年的漲幅和與黃金市值相當的價格目標。"
+  },
+  {
+    "qid": "q63",
+    "flags": [
+      "ambiguous_wording"
+    ],
+    "reason": "開放式題目；human_answer 的「吸引傳統金融、提高正當性」是詮釋，逐字稿描述的是他們大量買入。"
+  },
+  {
+    "qid": "q69",
+    "flags": [
+      "answer_not_unique"
+    ],
+    "reason": "題目問「strategies」（複數、範圍廣），human_answer 只給改名這一招；答其他策略的答案可能被判錯。"
+  },
+  {
+    "qid": "q72",
+    "flags": [
+      "ambiguous_wording"
+    ],
+    "reason": "題目寫「Bob Eisner」，實際是 Bob Iger（Capital Cities 的 COO）；Michael Eisner 是 Disney CEO，題目指涉不清。"
+  }
+]
