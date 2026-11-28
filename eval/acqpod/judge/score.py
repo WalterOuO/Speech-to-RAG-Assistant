@@ -15,6 +15,7 @@ import argparse
 import asyncio
 import json
 import math
+import os
 import sys
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -47,6 +48,31 @@ class ScoreReport:
 
 class _OutOfKeys(Exception):
     pass
+
+
+LOCK_PATH = Path("eval/results/score.lock")
+
+
+class ScorerLock:
+    """One scorer at a time: the cache and the usage ledger are read once and rewritten whole, so two
+    concurrent scorers would overwrite each other's entries and under-count the day's usage."""
+
+    def __init__(self, path: Path = LOCK_PATH):
+        self.path = Path(path)
+
+    def __enter__(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            raise RuntimeError(f"another scorer is running ({self.path} exists); "
+                               "if none is, delete that file and rerun") from None
+        os.write(fd, datetime.now(timezone.utc).isoformat().encode())
+        os.close(fd)
+        return self
+
+    def __exit__(self, *exc):
+        self.path.unlink(missing_ok=True)
 
 
 def _embedding_model() -> str:
@@ -132,6 +158,11 @@ def score_run(run_dir: Path, *, metrics: str, cache: EvalCache, ledger: UsageLed
         qid = row["qid"]
         sample, groups = _groups(row, references[qid], metrics, judge, embedding)
         scores, usage, replies, q_tokens, q_requests = {}, {}, {}, 0, 0
+        empty = metrics == "all" and not (row.get("answer") or "").strip()
+        if empty:  # a generation failure, not a judging one: never sent, never retried, reported apart
+            groups = [g for g in groups if g[0] == "retrieval"]
+            scores.update({n: None for n in GENERATION})
+            report.failures += [(qid, n) for n in GENERATION]
         for group, names, key in groups:
             entry = cache.get_entry(key)
             if entry is not None:
@@ -164,6 +195,8 @@ def score_run(run_dir: Path, *, metrics: str, cache: EvalCache, ledger: UsageLed
         report.per_question_tokens[qid] = q_tokens
         report.scored.append(qid)
         rows[qid] = {"qid": qid, **scores, "usage": usage, "judge_replies": replies}
+        if empty:
+            rows[qid]["empty_answer"] = True
         _write_rows(run_dir, rows)
 
     for start in range(0, len(todo), batch_size):
@@ -186,7 +219,8 @@ def summarize(run_dir: Path, excluded: frozenset[str]) -> dict:
     rows = [json.loads(l) for l in (run_dir / "ragas.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     meta_path = run_dir / "ragas_meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
-    summary = {"metrics": {}, "failures": [], "excluded": sorted(excluded), "n_rows": len(rows), **meta}
+    summary = {"metrics": {}, "failures": [], "excluded": sorted(excluded), "n_rows": len(rows),
+               "empty_answers": [r["qid"] for r in rows if r.get("empty_answer")], **meta}
     for m in ALL_METRICS:
         values = [r[m] for r in rows if r.get(m) is not None]
         if any(m in r for r in rows):
@@ -200,24 +234,46 @@ def summarize(run_dir: Path, excluded: frozenset[str]) -> dict:
     lines += [f"| {m} | {s['mean']:.4f} | {s['n']} |" if s["mean"] is not None else f"| {m} | - | 0 |"
               for m, s in summary["metrics"].items()]
     lines += ["", f"Excluded questions ({len(excluded)}): {', '.join(sorted(excluded)) or 'none'}",
+              f"Empty generated answers, not judged ({len(summary['empty_answers'])}): "
+              + (", ".join(summary["empty_answers"]) or "none"),
               f"Failed scores ({len(summary['failures'])}): "
               + (", ".join(f"{q} {m}" for q, m in summary["failures"]) or "none"), ""]
     (run_dir / "ragas.md").write_text("\n".join(lines), encoding="utf-8")
     return summary
 
 
-def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str, embeddings=None) -> EvaluateFn:
-    """The real judge for one key: the four metrics on one Groq client, awaited one at a time."""
+def _api_error(e: BaseException):
+    """The openai/httpx error behind `e`, if any: instructor and tenacity wrap the original exception."""
     import httpx
     import openai
 
+    seen, todo = set(), [e]
+    while todo:
+        x = todo.pop(0)
+        if x is None or id(x) in seen:
+            continue
+        seen.add(id(x))
+        if isinstance(x, (openai.APIError, httpx.HTTPError)):
+            return x
+        todo += [x.__cause__, x.__context__, *[a for a in getattr(x, "args", ()) if isinstance(a, BaseException)]]
+        for attempt in getattr(x, "failed_attempts", None) or []:  # instructor's InstructorRetryException
+            todo.append(getattr(attempt, "exception", None))
+        last = getattr(x, "last_attempt", None)  # tenacity's RetryError
+        if last is not None and hasattr(last, "exception"):
+            todo.append(last.exception())
+    return None
+
+
+def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str, embeddings=None, transport=None,
+                      max_retries: int = 6) -> EvaluateFn:
+    """The real judge for one key: the four metrics on one Groq client, awaited one at a time."""
     from .budget import GroqMeter
     from .groq import make_client, make_embeddings, make_judge, make_metrics
 
     loop = asyncio.new_event_loop()
     meter = GroqMeter(ledger, fp, clock=lambda: datetime.now(timezone.utc))
-    metrics = make_metrics(make_judge(make_client(api_key, event_hooks=meter.hooks())),
-                           embeddings or make_embeddings())
+    client = make_client(api_key, event_hooks=meter.hooks(), transport=transport, max_retries=max_retries)
+    metrics = make_metrics(make_judge(client), embeddings or make_embeddings())
     args = {"context_precision": ("user_input", "reference", "retrieved_contexts"),
             "context_recall": ("user_input", "retrieved_contexts", "reference"),
             "faithfulness": ("user_input", "response", "retrieved_contexts"),
@@ -230,9 +286,11 @@ def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str, embeddings=Non
             try:
                 result = await metrics[name].ascore(**{a: sample[a] for a in args[name]})
                 out[name] = float(result.value) if result.value is not None else math.nan
-            except (openai.APIError, httpx.HTTPError):
-                raise  # quota, network or server trouble: the caller rotates keys or stops
-            except Exception as e:  # the judge's reply could not be parsed into a score
+            except Exception as e:
+                api = _api_error(e)
+                if api is not None:  # quota, network or server trouble: the caller rotates keys or stops
+                    raise api from e
+                # the judge's reply could not be parsed into a score
                 print(f"  {name}: unscorable reply ({type(e).__name__}: {e})", file=sys.stderr)
                 out[name] = math.nan
             replies[name] = meter.replies[start:]  # the judge's verdicts and reasons behind this score
@@ -264,14 +322,15 @@ def main(argv: list[str]) -> int:
     if not api_keys:
         print("no Groq key: add GROQ_API_KEY_1=<your key> (and _2, _3, ...) to .env in the repo root")
         return 2
-    ledger, excluded, embeddings = UsageLedger(), load_excluded(), make_embeddings()
-    evaluators = [(key_fingerprint(k), ragas_evaluate_fn(k, ledger, key_fingerprint(k), embeddings))
-                  for k in api_keys]
-    report = score_run(a.run_dir, metrics=a.metrics, evaluators=evaluators,
-                       exhausted_errors=(openai.RateLimitError,), cache=EvalCache(), ledger=ledger,
-                       judge=judge_id(), excluded=excluded,
-                       references={q.qid: q.human_answer for q in load_questions()},
-                       batch_size=a.batch_size, limit=a.limit)
+    with ScorerLock():  # the cache and ledger below must not be shared with another running scorer
+        ledger, excluded, embeddings = UsageLedger(), load_excluded(), make_embeddings()
+        evaluators = [(key_fingerprint(k), ragas_evaluate_fn(k, ledger, key_fingerprint(k), embeddings))
+                      for k in api_keys]
+        report = score_run(a.run_dir, metrics=a.metrics, evaluators=evaluators,
+                           exhausted_errors=(openai.RateLimitError,), cache=EvalCache(), ledger=ledger,
+                           judge=judge_id(), excluded=excluded,
+                           references={q.qid: q.human_answer for q in load_questions()},
+                           batch_size=a.batch_size, limit=a.limit)
     per_q = ", ".join(f"{q}={t}" for q, t in report.per_question_tokens.items())
     print(f"scored {len(report.scored)} questions; this run used {report.tokens} tokens in "
           f"{report.requests} requests ({per_q}); failures: {report.failures or 'none'}")

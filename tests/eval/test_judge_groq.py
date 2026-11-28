@@ -49,6 +49,15 @@ def test_every_request_carries_temperature_zero_and_reasoning_effort():
         assert body["reasoning_effort"] == "low"
 
 
+def test_requests_allow_long_judge_replies():
+    # gpt-oss counts its reasoning against max_tokens; too small a cap truncates the structured reply
+    seen, transport = _capture()
+    _faithfulness_once(transport)
+    for request in seen:
+        body = json.loads(request.content)
+        assert body.get("max_tokens", body.get("max_completion_tokens")) == 4096
+
+
 def test_requests_go_to_groq_base_url():
     seen, transport = _capture()
     _faithfulness_once(transport)

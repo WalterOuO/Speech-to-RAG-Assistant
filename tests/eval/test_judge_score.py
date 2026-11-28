@@ -95,14 +95,14 @@ def test_excluded_questions_are_never_sent(tmp_path):
 
 def test_nan_retried_once_then_recorded_as_failure(tmp_path):
     run = tmp_path / "run"
-    refs = _write_run(run, n=2, answer="")
+    refs = _write_run(run, n=2, answer="an answer")
     fn = FakeEvaluate(nan={"faithfulness"})
     report = _score(run, refs, fn, tmp_path)
     faith_calls = [s for s, names in fn.calls if names == ("faithfulness",) and s["user_input"] == "question 1"]
     assert len(faith_calls) == 2
     assert report.failures[0] == ("q01", "faithfulness")
     cache = EvalCache(tmp_path / "cache.json")
-    assert cache.get(faithfulness_key("question 1", ["c1a", "c1b"], "", J)) is None
+    assert cache.get(faithfulness_key("question 1", ["c1a", "c1b"], "an answer", J)) is None
     assert "q02" in report.scored
 
 
@@ -175,6 +175,67 @@ def test_nan_retry_counts_both_attempts_in_usage(tmp_path):
     refs = _write_run(run, n=1)
     _score(run, refs, FakeEvaluate(nan={"faithfulness"}, tokens=300), tmp_path)
     assert _rows(run)[0]["usage"]["faithfulness"] == {"tokens": 600, "requests": 4, "cached": False}
+
+
+def _real_evaluate_with(handler, tmp_path):
+    import httpx
+
+    from eval.acqpod.judge.score import ragas_evaluate_fn
+
+    class StubEmbeddings:
+        pass
+
+    return ragas_evaluate_fn("k", UsageLedger(tmp_path / "usage.json"), "fp", embeddings=StubEmbeddings(),
+                             transport=httpx.MockTransport(handler), max_retries=0)
+
+
+SAMPLE = {"user_input": "q", "retrieved_contexts": ["c"], "response": "a", "reference": "r"}
+
+
+def test_rate_limit_reaches_the_caller_through_ragas(tmp_path):
+    import httpx
+    import openai
+
+    fn = _real_evaluate_with(lambda request: httpx.Response(
+        429, json={"error": {"message": "Rate limit reached: tokens per day", "type": "tokens"}}), tmp_path)
+    with pytest.raises(openai.RateLimitError):
+        fn(SAMPLE, ("faithfulness",))
+
+
+def test_network_error_reaches_the_caller_through_ragas(tmp_path):
+    import httpx
+    import openai
+
+    def down(request):
+        raise httpx.ConnectError("network down", request=request)
+
+    with pytest.raises((openai.APIConnectionError, httpx.HTTPError)):
+        _real_evaluate_with(down, tmp_path)(SAMPLE, ("faithfulness",))
+
+
+def test_empty_answer_is_flagged_and_never_sent(tmp_path):
+    run = tmp_path / "run"
+    refs = _write_run(run, n=1, answer="  ")
+    fn = FakeEvaluate()
+    report = _score(run, refs, fn, tmp_path)
+    assert [names for _, names in fn.calls] == [RETRIEVAL]
+    row = _rows(run)[0]
+    assert row["empty_answer"] is True
+    assert row["faithfulness"] is None and row["answer_correctness"] is None
+    assert set(report.failures) == {("q01", "faithfulness"), ("q01", "answer_correctness")}
+    assert summarize(run, frozenset())["empty_answers"] == ["q01"]
+
+
+def test_second_scorer_is_refused_while_one_holds_the_lock(tmp_path):
+    from eval.acqpod.judge.score import ScorerLock
+
+    lock = tmp_path / "score.lock"
+    with ScorerLock(lock):
+        with pytest.raises(RuntimeError, match="another scorer"):
+            with ScorerLock(lock):
+                pass
+    with ScorerLock(lock):  # released after the first one finished
+        pass
 
 
 class Exhausted(Exception):

@@ -21,6 +21,7 @@ JUDGE_MODEL = "openai/gpt-oss-120b"
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 REASONING_EFFORT = "low"
 TEMPERATURE = 0.0
+MAX_TOKENS = 4096
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 AC_WEIGHTS = [0.75, 0.25]
 
@@ -47,18 +48,19 @@ def key_fingerprint(api_key: str) -> str:
 
 
 def make_client(api_key: str, event_hooks: dict | None = None,
-                transport: httpx.AsyncBaseTransport | None = None) -> AsyncOpenAI:
+                transport: httpx.AsyncBaseTransport | None = None, max_retries: int = 6) -> AsyncOpenAI:
     # the openai client retries 429s itself, honouring Groq's retry-after header
     http_client = httpx.AsyncClient(event_hooks=event_hooks or {}, transport=transport, timeout=180)
-    return AsyncOpenAI(api_key=api_key, base_url=GROQ_BASE_URL, max_retries=6, http_client=http_client)
+    return AsyncOpenAI(api_key=api_key, base_url=GROQ_BASE_URL, max_retries=max_retries, http_client=http_client)
 
 
 def make_judge(client: AsyncOpenAI):
     from ragas.llms import llm_factory
 
-    # RAGAS's InstructorLLM defaults to temperature 0.01, so temperature 0 must be passed explicitly
+    # RAGAS's InstructorLLM defaults to temperature 0.01 and max_tokens 1024: temperature 0 must be passed
+    # explicitly, and gpt-oss spends part of max_tokens on reasoning, so 1024 truncates longer replies
     return llm_factory(JUDGE_MODEL, provider="openai", client=client, temperature=TEMPERATURE,
-                       reasoning_effort=REASONING_EFFORT)
+                       reasoning_effort=REASONING_EFFORT, max_tokens=MAX_TOKENS)
 
 
 def make_embeddings():
