@@ -79,3 +79,10 @@ def test_number_keyword_validates_after_number_normalization():
 
     draft = [{"qid": "q48", "file_name": "x", "keywords": ["$1,200.00", "1,200"]}]
     assert validate_keywords(draft, {"q48": "It was $1,200.00 a year"}) == []
+
+
+def test_keyword_validation_ignores_spaces_like_scoring():
+    from eval.acqpod.asr.keywords import validate_keywords
+
+    draft = [{"qid": "q51", "file_name": "x", "keywords": ["macOS", "Mac OS"]}]
+    assert validate_keywords(draft, {"q51": "It shipped on Mac OS first"}) == []

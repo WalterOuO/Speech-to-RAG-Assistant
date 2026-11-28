@@ -105,6 +105,13 @@ def term_recall(terms: Counter[str], hyp: list[Token]) -> RecallResult:
 
 
 SCALES = {"thousand": 10**3, "million": 10**6, "billion": 10**9, "trillion": 10**12}
+NUMBER_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+                "sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety "
+                "hundred thousand million billion trillion").split()
+_NUM = "(?:" + "|".join(NUMBER_WORDS) + ")"
+# a run of number words ("a hundred and thirty million", "twenty-five", "two point five"); alpha2digit is
+# applied to these runs only, since on free text it also turns words like "OS" into "0" and "first" into "1st"
+NUMBER_RUN = re.compile(rf"\b{_NUM}(?:(?:[\s-]+(?:and[\s-]+|point[\s-]+)?){_NUM})*\b", re.I)
 
 
 def _scale(m: re.Match) -> str:
@@ -123,7 +130,7 @@ def normalize_numbers(text: str) -> str:
     text = re.sub(r"(\d)\.0+(?!\d)", r"\1", text)
     # before alpha2digit, which would turn a lone "million" into "1000000" (130 million -> "130 1000000")
     text = re.sub(r"(\d+(?:\.\d+)?)\s+(thousand|million|billion|trillion)\b", _scale, text, flags=re.I)
-    return alpha2digit(text, "en", threshold=0)
+    return NUMBER_RUN.sub(lambda m: alpha2digit(m.group(0), "en", threshold=0), text)
 
 
 def keyword_tokens(text: str) -> list[Token]:
@@ -131,11 +138,25 @@ def keyword_tokens(text: str) -> list[Token]:
     return tokens(normalize_numbers(text))
 
 
+def phrase_in(text: list[str], phrase: list[str]) -> bool:
+    """Whether `phrase` occurs in `text` (both lowercase words) as consecutive words, ignoring the spaces
+    between them: "mac os" matches "macos" and the other way round, as the same word written two ways."""
+    target = "".join(phrase)
+    if not target:
+        return False
+    for i in range(len(text)):
+        joined = ""
+        for word in text[i:]:
+            joined += word
+            if not target.startswith(joined):
+                break
+            if joined == target:
+                return True
+    return False
+
+
 def keyword_recall(keywords: list[str], text_tokens: list[Token]) -> list[bool]:
-    """Whether each keyword occurs as a contiguous phrase. `text_tokens` must come from `keyword_tokens`."""
+    """Whether each keyword occurs as consecutive words, spaces ignored (`phrase_in`).
+    `text_tokens` must come from `keyword_tokens`."""
     text = [t.lower for t in text_tokens]
-    out = []
-    for kw in keywords:
-        k = [t.lower for t in keyword_tokens(kw)]
-        out.append(bool(k) and any(text[i:i + len(k)] == k for i in range(len(text) - len(k) + 1)))
-    return out
+    return [phrase_in(text, [t.lower for t in keyword_tokens(kw)]) for kw in keywords]

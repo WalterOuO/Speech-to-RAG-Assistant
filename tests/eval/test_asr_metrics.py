@@ -96,3 +96,23 @@ def test_wer_tokens_keep_number_words():
     from eval.acqpod.asr.metrics import tokens
 
     assert [t.lower for t in tokens("three years, $1,200.00")] == ["three", "years", "120000"]
+
+
+def test_keyword_recall_ignores_spaces_between_words():
+    # the same word written with or without a space (Mac OS / macOS) must match both ways
+    from eval.acqpod.asr.metrics import keyword_recall, keyword_tokens
+
+    assert keyword_recall(["Mac OS", "Home Depot"], keyword_tokens("It ran on macOS, sold at HomeDepot.")) == [
+        True, True]
+    assert keyword_recall(["macOS"], keyword_tokens("the classic Mac OS team")) == [True]
+    # words that only appear apart from each other still do not match
+    assert keyword_recall(["Home Depot"], keyword_tokens("home improvement and a depot")) == [False]
+
+
+def test_normalize_numbers_leaves_non_number_words_alone():
+    # alpha2digit alone turns "OS" into "0" and "first" into "1st"; only number words may change
+    from eval.acqpod.asr.metrics import normalize_numbers
+
+    assert normalize_numbers("Mac OS first shipped") == "Mac OS first shipped"
+    assert normalize_numbers("a hundred and thirty million members") == "a 130000000 members"
+    assert normalize_numbers("twenty-five years and two months") == "25 years and 2 months"

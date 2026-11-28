@@ -10,7 +10,7 @@ import json
 import sys
 from pathlib import Path
 
-from eval.acqpod.asr.metrics import keyword_tokens
+from eval.acqpod.asr.metrics import keyword_tokens, phrase_in
 from eval.acqpod.dataset import load_questions
 
 DRAFT_KEYWORDS = Path("eval/results/03-asr/answer_keywords_draft.json")
@@ -23,8 +23,8 @@ def _norm(text: str) -> list[str]:
 
 
 def _contains(haystack: list[str], needle: list[str]) -> bool:
-    n = len(needle)
-    return any(haystack[i:i + n] == needle for i in range(len(haystack) - n + 1))
+    # the same matcher the scoring uses, so a keyword valid here is matched the same way there
+    return phrase_in(haystack, needle)
 
 
 def validate_keywords(draft: list[dict], answers: dict[str, str]) -> list[str]:
