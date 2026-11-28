@@ -7,7 +7,7 @@ import difflib
 import json
 from pathlib import Path
 
-from eval.acqpod.asr.dataset import ASR_EPISODES, transcript_path
+from eval.acqpod.dataset import EPISODES, transcript_path
 from eval.acqpod.asr.metrics import tokens
 
 DATA_ROOT = Path("eval/datasets/acqpod")
@@ -23,7 +23,7 @@ def _snippet(toks, n=40) -> str:
 def main() -> None:
     regions, lines = {}, ["# 排除區段審查（baseline，連續 ≥ 30 字對不上）", "",
                           "逐列確認是否為廣告或片頭片尾。不是的請從 `excluded_regions.json` 移除。", ""]
-    for ep in ASR_EPISODES:
+    for ep in EPISODES:
         ref = tokens(transcript_path(DATA_ROOT, ep).read_text(encoding="utf-8"))
         hyp = tokens((RESULTS / "baseline" / f"{ep}.txt").read_text(encoding="utf-8"))
         sm = difflib.SequenceMatcher(None, [t.lower for t in ref], [t.lower for t in hyp], autojunk=False)

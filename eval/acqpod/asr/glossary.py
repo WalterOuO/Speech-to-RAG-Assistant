@@ -1,13 +1,13 @@
 """Proper-noun glossary for ASR prompting and correction.
 
 Anti-peeking: the glossary may only come from the metadata CSV or from transcripts of episodes outside
-the ASR subset, never from the 4 evaluated episodes' reference transcripts or their human answers.
+the evaluated episodes, never from the 27 evaluated episodes' reference transcripts or their human answers.
 """
 import csv
 from collections import Counter
 from pathlib import Path
 
-from eval.acqpod.asr.dataset import ASR_EPISODES, transcript_path
+from eval.acqpod.dataset import EPISODES, transcript_path
 from eval.acqpod.asr.metrics import I_WORDS, tokens
 
 # capitalized in titles ("The Complete History of ...") but not names
@@ -30,7 +30,7 @@ def build_glossary(metadata_rows: list[dict], other_transcripts: list[str], min_
     """Capitalized title words plus capitalized non-sentence-initial words seen >= min_count times in
     the other transcripts. Ordered by transcript frequency (most common first), ties alphabetical, so a
     prompt that keeps only the first N terms keeps the most common names."""
-    bad = [n for n in source_names or [] if n in ASR_EPISODES]
+    bad = [n for n in source_names or [] if n in EPISODES]
     if bad:
         raise ValueError(f"glossary must not read evaluated episodes' transcripts: {bad}")
 
@@ -70,8 +70,8 @@ def load_metadata(root: Path) -> list[dict]:
 
 
 def default_glossary(root: Path) -> list[str]:
-    """The experiment glossary: all metadata rows plus every transcript outside the ASR subset."""
+    """The experiment glossary: all metadata rows plus every transcript outside the evaluated episodes."""
     folder = transcript_path(root, "x").parent
-    others = sorted(p for p in folder.glob("*.txt") if p.stem not in ASR_EPISODES)
+    others = sorted(p for p in folder.glob("*.txt") if p.stem not in EPISODES)
     return build_glossary(load_metadata(root), [p.read_text(encoding="utf-8") for p in others],
                           source_names=[p.stem for p in others])

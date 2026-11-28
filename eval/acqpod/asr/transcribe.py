@@ -14,7 +14,7 @@ from pathlib import Path
 import torch
 from faster_whisper import BatchedInferencePipeline, WhisperModel
 
-from eval.acqpod.asr.dataset import ASR_EPISODES
+from eval.acqpod.dataset import EPISODES
 from eval.acqpod.asr.glossary import build_prompt, default_glossary, load_metadata
 
 DATA_ROOT = Path("eval/datasets/acqpod")
@@ -54,7 +54,7 @@ def main() -> None:
     ap.add_argument("--audio-dir", type=Path, required=True)
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--variant", choices=["baseline", "prompt", "hotwords"], required=True)
-    ap.add_argument("--episodes", default=",".join(ASR_EPISODES))
+    ap.add_argument("--episodes", default=",".join(EPISODES))
     args = ap.parse_args()
 
     episodes = args.episodes.split(",")

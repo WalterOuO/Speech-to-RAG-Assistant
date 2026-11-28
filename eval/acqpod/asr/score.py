@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from eval.acqpod.asr.dataset import ASR_EPISODES, transcript_path
+from eval.acqpod.dataset import EPISODES, transcript_path
 from eval.acqpod.asr.metrics import keyword_recall, proper_noun_terms, term_recall, tokens, wer_excluding
 
 DATA_ROOT = Path("eval/datasets/acqpod")
@@ -19,7 +19,7 @@ def score(variant: str) -> dict:
     regions = json.loads((HERE / "excluded_regions.json").read_text(encoding="utf-8"))
     keywords = json.loads((HERE / "answer_keywords.json").read_text(encoding="utf-8"))
     per, refs, hyps = {}, {}, {}
-    for ep in ASR_EPISODES:
+    for ep in EPISODES:
         ref = refs[ep] = tokens(transcript_path(DATA_ROOT, ep).read_text(encoding="utf-8"))
         hyp = hyps[ep] = tokens((RESULTS / variant / f"{ep}.txt").read_text(encoding="utf-8"))
         reg = [tuple(r) for r in regions[ep]]
