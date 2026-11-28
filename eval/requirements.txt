@@ -1,1 +1,7 @@
 jiwer==4.0.0
+# RAGAS judge (spec 5.4): collections API, pinned exactly
+ragas==0.4.4
+openai==3.60.0
+instructor==1.18.0
+# ragas would otherwise pull huggingface-hub 2.x, which the image's transformers/fastembed reject
+huggingface-hub==1.19.0
