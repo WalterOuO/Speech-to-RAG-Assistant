@@ -128,7 +128,7 @@
 - 前一版的「重複 3 次量 judge 穩定性、不穩定的題目也排除」**取消**（見 5.4）。
 
 ### 5.4 RAGAS 評分
-- **框架**：RAGAS，版本釘死在 requirements 裡，記錄在每份結果中。用 RAGAS 現行建議的 API（舊的 `answer_correctness` 等 legacy metrics 會在 0.4 版棄用，[文件](https://docs.ragas.io/en/latest/concepts/metrics/available_metrics/answer_correctness/)）。
+- **框架**：RAGAS，版本用 `==` 釘死在 requirements 裡，記錄在每份結果中。用 `ragas.evaluate()` 搭配 `RunConfig` 和 LangChain wrapper 的路徑，因為下面的「串接 Groq」和「速率限制」都要用到它。這套 API 在 0.4 版標為棄用、1.0 版移除（[文件](https://docs.ragas.io/en/latest/concepts/metrics/available_metrics/answer_correctness/)），所以要釘在還保有它的版本。
 - **Judge LLM**：Groq 的 `openai/gpt-oss-120b`，**temperature 0**，`reasoning_effort` 固定一個值（由實作者決定、寫明）。
   - 如果 RAGAS 某些指標會在內部自己改 temperature 或做多次取樣，實作者要查證並鎖定，讓所有呼叫都用 temperature 0。
 - **四個指標的輸入**（contexts 是該題檢索到的前 `RAG_TOP_K` 個 chunk 文字，依名次排序）：
