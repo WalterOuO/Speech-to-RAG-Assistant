@@ -114,6 +114,58 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
   - 比較報告：`eval/results/03-asr/reports/<變體>-guard/`
 - 評分用付費評分器，兩個變體共約 221 萬 tokens，每個變體約 5 分鐘。
 
+### 評分快取
+
+評分時有兩層快取：Groq 端的 prefix caching，以及本機的雜湊快取。
+
+**1. Groq prefix caching（自動）**
+
+- Groq 對 `openai/gpt-oss-120b` 自動做 prompt caching，不用改程式。
+  - 請求的開頭和之前的請求一字不差時就命中。
+  - 命中的輸入 token 打 5 折，也不算進速率上限。
+  - 沒用到的快取 2 小時後過期。
+- **RAGAS 的 prompt 剛好符合 prefix caching 的需求。** 每次請求的組成順序是（`ragas/prompt/metrics/base_prompt.py` 的 `to_string`）：
+  1. 指標說明
+  2. 輸出的 JSON schema
+  3. 範例
+  4. 本題的輸入，也就是題目、chunk、回答、參考答案
+
+  前三段在同一個指標裡每次都相同，只有最後一段會變。所以同一指標的請求，前面那一大段都能命中。
+- 評分是一個變體一次評完。`prompt` 約 4 分鐘、`llm` 約 5 分鐘，遠短於 2 小時的過期時間，所以固定的開頭會一直留在快取裡。
+- **目前看不到實際命中率。** `GroqMeter` 只記錄 `total_tokens`，沒有記 `usage.prompt_tokens_details.cached_tokens`。所以上面的命中情況是依 prompt 結構推斷的，還沒有實測，限速也是把命中的 token 一起算進去。要量的話，可以在 `GroqMeter` 多記這一欄。
+
+**2. 本機雜湊快取（`eval/results/eval_cache.json`，spec 5.4）**
+
+- **用法：** 每一題分成三組，各自用 SHA-256 雜湊當 key（`eval/acqpod/judge/cache.py`）。
+
+  | 組 | key 包含的內容 |
+  |---|---|
+  | 檢索（CP、CR） | 題目、依名次排列的 5 個 chunk、參考答案、judge 設定 |
+  | Faithfulness | 題目、5 個 chunk、生成的回答、judge 設定 |
+  | Answer Correctness | 題目、生成的回答、參考答案、judge 設定、embedding 模型 |
+
+  - key 一樣，就直接用存下來的分數和 judge 理由，不呼叫 Groq。
+  - 免費和付費評分器共用同一份快取，中斷後重跑會從斷點接著評。
+  - 存的是 RAGAS 原始分數；拒答修正是在寫出 row 時才套用。
+  - 分數是 NaN 的組不會存，所以重跑時會再評一次。
+
+- **data_opt 的實際命中情況**（快取裡已有 baseline 評過的分數）
+
+  | 變體 | 檢索組命中 | Faithfulness 命中 | Answer Correctness 命中 | 這次實際花的 tokens |
+  |---|---|---|---|---|
+  | `prompt` | 0 / 70 | 0 / 70 | 29 / 70 | 1,117,001 |
+  | `llm` | 0 / 70 | 0 / 70 | 34 / 70 | 1,096,602 |
+
+  - **Answer Correctness 命中不少：** 它的 key 不含 chunk，所以只要 qwen 的回答和 baseline 一字不差就命中。baseline 評滿 70 題這一組約需 23.6 萬 tokens，這次 `prompt` 花了 15.3 萬、`llm` 花了 13.5 萬，分別少了約 35% 和 43%。
+  - **檢索組和 Faithfulness 組完全沒有命中：** 這兩組的 key 含整份前 5 名的 chunk 文字，而 ASR 變體會改到 chunk 的內容。`prompt` 是整集重新轉錄，幾乎每個 chunk 都有細微差異。
+
+    | 變體 | 和 baseline 一字不差的 chunk（題目×前 5 名，共 400 個） |
+    |---|---|
+    | `prompt` | 3 個 |
+    | `llm` | 67 個 |
+
+    兩個變體裡，前 5 名整份清單和 baseline 完全相同的題目都是 0 題。
+
 ### 拒答的題目
 
 只列計分的 70 題。「答案在不在前 5 名」是用答案關鍵詞比對檢索到的 5 個 chunk，並參考 Context Recall（CR）。這是事後診斷，不能拿來優化。
@@ -172,6 +224,7 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
 還沒開始。目前從資料看到的線索：
 - q28、q80 在每個逐字稿版本都檢索不到答案。q80 的前 5 名被 Nintendo 那集佔走，是跨集干擾的例子。
 - 同一題的前 5 名會隨逐字稿的小改動變動，例如 q06、q40、q43。代表排名在邊緣的 chunk 很不穩定。
+- 逐字稿固定之後，同一個 chunk 會出現在不同的檢索變體裡，所以本機快取可以考慮改成逐個 chunk 存。現況見 data_opt 的「評分快取」。
 
 ## 4. generation_opt（生成優化）
 
