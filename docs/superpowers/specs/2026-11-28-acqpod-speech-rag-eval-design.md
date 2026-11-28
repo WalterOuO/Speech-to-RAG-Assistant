@@ -145,6 +145,10 @@
 
 - **Answer Correctness**：等於 0.75 × 事實 F1 + 0.25 × 語意相似度（RAGAS 預設權重，實驗前固定）。
   - **事實 F1**：judge 把答案和 `human_answer` 拆成陳述，分成 TP、FP、FN，F1 = TP / (TP + 0.5 × (FP + FN))。
+  - **回答拆不出陳述時，事實分數算 0**（只在參考答案有陳述時適用）。
+    - RAGAS 0.4.4 原本在這種情況把事實分數設成 1.0（「assume perfect match」）。qwen 的拒答常常拆不出陳述，所以同一句拒答有時拿約 0.87、有時拿約 0.12。
+    - 修正後的分數等於 RAGAS 分數減 0.75，只剩語意相似度的部分，不必再呼叫 judge。快取存 RAGAS 原始分數，`ragas.jsonl` 另外記在 `answer_correctness_ragas`（`eval/acqpod/judge/refusal_fix.py`）。
+    - **事後修訂（2026-11-29，使用者決定）**：這是看到第 3 步護欄的分數後才加的，套用到 baseline 和所有變體。
   - **語意相似度**：用本機的 `bge-small-en-v1.5` 算。這個模型**固定不變**，就算第 4 步換了檢索用的 embedding 也一樣，評分標準才不會跟著被比較的東西變。
 - **只有檢索端的比較**（例如第 1、2 條還沒過的 retrieval 候選）只跑 Context Precision 和 Context Recall，不產生答案。
 - **快取**：存在本地的 `eval_cache.json`，分三種 key：

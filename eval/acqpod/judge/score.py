@@ -24,6 +24,7 @@ from typing import Callable
 
 from .budget import UsageLedger
 from .cache import EvalCache, JudgeId, correctness_key, faithfulness_key, retrieval_key
+from .refusal_fix import fix_row
 
 RETRIEVAL = ("context_precision", "context_recall")
 GENERATION = ("faithfulness", "answer_correctness")
@@ -194,7 +195,7 @@ def score_run(run_dir: Path, *, metrics: str, cache: EvalCache, ledger: UsageLed
         report.requests += q_requests
         report.per_question_tokens[qid] = q_tokens
         report.scored.append(qid)
-        rows[qid] = {"qid": qid, **scores, "usage": usage, "judge_replies": replies}
+        rows[qid] = fix_row({"qid": qid, **scores, "usage": usage, "judge_replies": replies})
         if empty:
             rows[qid]["empty_answer"] = True
         _write_rows(run_dir, rows)
@@ -220,7 +221,8 @@ def summarize(run_dir: Path, excluded: frozenset[str]) -> dict:
     meta_path = run_dir / "ragas_meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     summary = {"metrics": {}, "failures": [], "excluded": sorted(excluded), "n_rows": len(rows),
-               "empty_answers": [r["qid"] for r in rows if r.get("empty_answer")], **meta}
+               "empty_answers": [r["qid"] for r in rows if r.get("empty_answer")],
+               "answer_correctness_fixed": sorted(r["qid"] for r in rows if r.get("answer_correctness_fix")), **meta}
     for m in ALL_METRICS:
         values = [r[m] for r in rows if r.get(m) is not None]
         if any(m in r for r in rows):

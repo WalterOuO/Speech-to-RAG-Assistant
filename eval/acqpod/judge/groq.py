@@ -31,10 +31,18 @@ def judge_id() -> JudgeId:
                    reasoning_effort=REASONING_EFFORT)
 
 
+PAID_KEY_ENV = "GROQ_API_KEY_9"  # the paid key: used only by score_paid, never in the free rotation
+
+
+def load_paid_key(env=os.environ) -> str | None:
+    return (env.get(PAID_KEY_ENV) or "").strip() or None
+
+
 def load_api_keys(env=os.environ) -> list[str]:
-    """GROQ_API_KEY_1, _2, ... in numeric order, then a bare GROQ_API_KEY; blanks and duplicates dropped."""
+    """The free keys: GROQ_API_KEY_1, _2, ... in numeric order (except the paid key), then a bare
+    GROQ_API_KEY; blanks and duplicates dropped."""
     numbered = sorted((int(m.group(1)), v) for k, v in env.items()
-                      if (m := re.fullmatch(r"GROQ_API_KEY_(\d+)", k)))
+                      if k != PAID_KEY_ENV and (m := re.fullmatch(r"GROQ_API_KEY_(\d+)", k)))
     keys = []
     for value in [v for _, v in numbered] + [env.get("GROQ_API_KEY", "")]:
         value = value.strip()
