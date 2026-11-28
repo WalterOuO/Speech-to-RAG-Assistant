@@ -3,5 +3,7 @@ jiwer==4.0.0
 ragas==0.4.4
 openai==3.60.0
 instructor==1.18.0
+# ASR experiment 2: general-English word frequencies decide which words are known (not misspellings)
+wordfreq==3.1.1
 # ragas would otherwise pull huggingface-hub 2.x, which the image's transformers/fastembed reject
 huggingface-hub==1.19.0

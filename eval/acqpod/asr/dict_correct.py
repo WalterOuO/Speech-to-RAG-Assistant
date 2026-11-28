@@ -1,12 +1,17 @@
 """ASR experiment 2: proper-noun dictionary correction.
 
-A word is a candidate only if it has >= 4 letters and its lowercase form is neither a known word (seen
->= 3 times in the other transcripts) nor a glossary word. A candidate is replaced by the most similar
-glossary term when the difflib ratio is >= the threshold. Punctuation, whitespace, possessive "'s",
-all-caps style, speaker labels and the leading disclaimer are left as they are.
+A word is a candidate only if the ASR wrote it capitalized (as a name) with exactly one capital letter
+(acronyms such as FDMA or CSPs are left alone), it has >= 4 letters, it is not a
+glossary word, and it is not a known word: a word with a general-English Zipf frequency >= KNOWN_ZIPF in
+wordfreq (once per 100 million words), so real but rare names such as Kmart or Audi are kept while
+misspellings such as Qualcom are not. A candidate is replaced by the most similar glossary term that
+starts with the same letter, is not a mere prefix of the word (Raptors -> Raptor, Americard -> America,
+Strauss -> Straus are refused; Qualcom -> Qualcomm is allowed),
+and has a difflib ratio >= the threshold. Punctuation, whitespace, possessive "'s", all-caps style,
+speaker labels and the leading disclaimer are left as they are.
 
-Anti-peeking: the glossary and the known words come only from the metadata CSV and the transcripts
-outside the evaluated episodes (dataset.EPISODES).
+Anti-peeking: the glossary comes only from the metadata CSV and the transcripts outside the evaluated
+episodes (dataset.EPISODES); known words come from wordfreq's general-English data.
 
     python -m eval.acqpod.asr.dict_correct --source DIR --out DIR
 """
@@ -14,12 +19,11 @@ import argparse
 import difflib
 import json
 import re
-from collections import Counter
 from pathlib import Path
+from typing import Callable
 
 from eval.acqpod.asr.glossary import default_glossary
-from eval.acqpod.asr.metrics import tokens
-from eval.acqpod.dataset import DATA_ROOT, EPISODES, transcript_path
+from eval.acqpod.dataset import DATA_ROOT, EPISODES
 
 MIN_LEN = 4
 # the same markers metrics.tokens strips; scoring depends on them, so they are never rewritten
@@ -31,10 +35,14 @@ WORD = re.compile(r"(?<!\w)[A-Za-z]+(?:['’][A-Za-z]+)*(?!\w)")
 POSSESSIVE = re.compile(r"^(.+?)(['’][sS])$")
 
 
-def known_vocabulary(other_transcripts: list[str], min_count: int = 3) -> set[str]:
-    """Lowercase word forms seen >= min_count times in the other (non-evaluated) transcripts."""
-    counts = Counter(t.lower for text in other_transcripts for t in tokens(text))
-    return {w for w, n in counts.items() if n >= min_count}
+KNOWN_ZIPF = 2.0
+
+
+def known_word(word: str) -> bool:
+    """A real English word or common name: general-English Zipf frequency >= KNOWN_ZIPF (wordfreq)."""
+    from wordfreq import zipf_frequency
+
+    return zipf_frequency(word.lower(), "en") >= KNOWN_ZIPF
 
 
 def _protected_spans(text: str) -> list[tuple[int, int]]:
@@ -44,6 +52,8 @@ def _protected_spans(text: str) -> list[tuple[int, int]]:
 def _best_term(key: str, terms: list[tuple[str, str]], threshold: float) -> str | None:
     best, best_r = None, -1.0
     for lower, term in terms:
+        if lower[0] != key[0] or key.startswith(lower):
+            continue  # a different first letter, or the term would only chop letters off (Raptors -> Raptor)
         m = difflib.SequenceMatcher(None, key, lower)
         floor = max(threshold, best_r)
         if m.real_quick_ratio() < floor or m.quick_ratio() < floor:
@@ -54,7 +64,7 @@ def _best_term(key: str, terms: list[tuple[str, str]], threshold: float) -> str 
     return best
 
 
-def correct_text(text: str, glossary: list[str], known: set[str],
+def correct_text(text: str, glossary: list[str], known: Callable[[str], bool],
                  threshold: float = 0.85) -> tuple[str, list[dict]]:
     """Returns (corrected text, [{"from", "to", "count"}] in first-seen order)."""
     terms, seen = [], set()
@@ -64,6 +74,7 @@ def correct_text(text: str, glossary: list[str], known: set[str],
             terms.append((term.lower(), term))
     spans = _protected_spans(text)
     cache: dict[str, str | None] = {}
+    known_cache: dict[str, bool] = {}
     changes: dict[tuple[str, str], int] = {}
 
     def replace(m: re.Match) -> str:
@@ -74,9 +85,16 @@ def correct_text(text: str, glossary: list[str], known: set[str],
         core, suffix = (pm.group(1), pm.group(2)) if pm else (word, "")
         if not core.isalpha() or len(core) < MIN_LEN:  # contractions like "couldn't" are not names
             return word
+        if not core[0].isupper():  # only words the ASR wrote as names
+            return word
+        if sum(ch.isupper() for ch in core) > 1:  # acronyms (FDMA, CTIA, CSPs) are not misspelled names
+            return word
         key = core.lower()
-        whole = re.sub(r"['’]", "", word).lower()
-        if key in known or whole in known or key in seen:
+        if key in seen:
+            return word
+        if key not in known_cache:
+            known_cache[key] = known(key)
+        if known_cache[key]:
             return word
         if key not in cache:
             cache[key] = _best_term(key, terms, threshold)
@@ -91,11 +109,6 @@ def correct_text(text: str, glossary: list[str], known: set[str],
     return out, [{"from": f, "to": t, "count": n} for (f, t), n in changes.items()]
 
 
-def _other_transcripts(root: Path) -> list[str]:
-    folder = transcript_path(root, "x").parent
-    others = sorted(p for p in folder.glob("*.txt") if p.stem not in EPISODES)
-    return [p.read_text(encoding="utf-8") for p in others]
-
 
 def correct_dir(source: Path, out: Path, root: Path = DATA_ROOT) -> dict[str, list[dict]]:
     """Corrects every evaluated episode in source into out, plus out/changes.json."""
@@ -103,13 +116,12 @@ def correct_dir(source: Path, out: Path, root: Path = DATA_ROOT) -> dict[str, li
     if missing:
         raise FileNotFoundError(f"{source} is missing episodes: {', '.join(missing)}")
     glossary = default_glossary(root)
-    known = known_vocabulary(_other_transcripts(root))
     out.mkdir(parents=True, exist_ok=True)
     all_changes = {}
     for ep in EPISODES:
         with open(source / f"{ep}.txt", encoding="utf-8", newline="") as f:
             text = f.read()
-        fixed, all_changes[ep] = correct_text(text, glossary, known)
+        fixed, all_changes[ep] = correct_text(text, glossary, known_word)
         with open(out / f"{ep}.txt", "w", encoding="utf-8", newline="") as f:
             f.write(fixed)
     (out / "changes.json").write_text(json.dumps(all_changes, indent=1, ensure_ascii=False),

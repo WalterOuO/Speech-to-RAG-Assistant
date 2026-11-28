@@ -1,0 +1,170 @@
+{
+ "airbnb": [],
+ "amazon_web_services": [
+  {
+   "from": "Kimme",
+   "to": "Kimmey",
+   "count": 1
+  }
+ ],
+ "amazoncom": [
+  {
+   "from": "Allberg",
+   "to": "Alberg",
+   "count": 4
+  }
+ ],
+ "arena_show_part_ii_brooks_running_with_ceo_jim_weber": [],
+ "berkshire_hathaway_part_i": [
+  {
+   "from": "Buffettism",
+   "to": "Buffetts",
+   "count": 1
+  },
+  {
+   "from": "Davises",
+   "to": "Daviss",
+   "count": 2
+  }
+ ],
+ "bitcoin": [],
+ "costco": [
+  {
+   "from": "Galanti",
+   "to": "Galanis",
+   "count": 1
+  }
+ ],
+ "disney_plus": [
+  {
+   "from": "Bamtec",
+   "to": "BAMTech",
+   "count": 1
+  }
+ ],
+ "doordash": [
+  {
+   "from": "Kokonis",
+   "to": "Kokonas",
+   "count": 1
+  }
+ ],
+ "enron": [
+  {
+   "from": "Grubman",
+   "to": "Grumman",
+   "count": 1
+  },
+  {
+   "from": "Calcanis",
+   "to": "Calacanis",
+   "count": 1
+  }
+ ],
+ "ethereum_with_packy_mccormick": [
+  {
+   "from": "Fedra",
+   "to": "Federa",
+   "count": 1
+  }
+ ],
+ "ftx_with_sam_bankmanfried_mario_gabriele": [],
+ "lvmh": [
+  {
+   "from": "Racumier",
+   "to": "Racamier",
+   "count": 1
+  },
+  {
+   "from": "Rackamier",
+   "to": "Racamier",
+   "count": 2
+  },
+  {
+   "from": "Racomier",
+   "to": "Racamier",
+   "count": 2
+  },
+  {
+   "from": "Dominico",
+   "to": "Domenico",
+   "count": 1
+  }
+ ],
+ "nintendos_origins": [
+  {
+   "from": "Yamamuchi",
+   "to": "Yamauchi",
+   "count": 1
+  },
+  {
+   "from": "Yamuchi",
+   "to": "Yamauchi",
+   "count": 1
+  }
+ ],
+ "nvidia_part_i_the_gpu_company_19932006": [],
+ "nvidia_part_ii_the_machine_learning_company_20062022": [],
+ "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": [
+  {
+   "from": "Lockmiller",
+   "to": "Lochmiller",
+   "count": 1
+  }
+ ],
+ "peloton": [],
+ "porsche_with_doug_demuro": [],
+ "qualcomm": [],
+ "renaissance_technologies": [
+  {
+   "from": "Rentec",
+   "to": "RenTech",
+   "count": 2
+  },
+  {
+   "from": "Chern",
+   "to": "Chen",
+   "count": 3
+  }
+ ],
+ "spacex": [],
+ "the_electronic_arts_ipo_with_trip_hawkins": [
+  {
+   "from": "Markla",
+   "to": "Markkula",
+   "count": 4
+  }
+ ],
+ "the_nba": [
+  {
+   "from": "Rens",
+   "to": "Res",
+   "count": 3
+  },
+  {
+   "from": "Thorndyke",
+   "to": "Thorndike",
+   "count": 1
+  }
+ ],
+ "visa": [
+  {
+   "from": "Stanleys",
+   "to": "Staleys",
+   "count": 1
+  },
+  {
+   "from": "Stratechri",
+   "to": "Stratechery",
+   "count": 1
+  }
+ ],
+ "walmart": [
+  {
+   "from": "Jathan",
+   "to": "Jonathan",
+   "count": 1
+  }
+ ],
+ "whatsapp": []
+}
