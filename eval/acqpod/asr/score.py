@@ -9,7 +9,8 @@ from collections import Counter
 from pathlib import Path
 
 from eval.acqpod.dataset import DATA_ROOT, EPISODES, transcript_path
-from eval.acqpod.asr.metrics import keyword_recall, proper_noun_terms, term_recall, tokens, wer_excluding
+from eval.acqpod.asr.metrics import (keyword_recall, keyword_tokens, proper_noun_terms, term_recall, tokens,
+                                     wer_excluding)
 
 FROZEN_REGIONS = Path("eval/acqpod/frozen/asr_regions.json")
 FROZEN_KEYWORDS = Path("eval/acqpod/frozen/answer_keywords.json")
@@ -21,10 +22,13 @@ def score_dir(transcripts: Path, regions: dict[str, list[list[int]]], keywords: 
     if missing:
         raise FileNotFoundError(f"{transcripts} is missing {len(missing)} episode(s): {', '.join(missing)}")
 
-    per, refs, hyps = {}, {}, {}
+    per, kw_refs, kw_hyps = {}, {}, {}
     for ep in EPISODES:
-        ref = refs[ep] = tokens(transcript_path(root, ep).read_text(encoding="utf-8"))
-        hyp = hyps[ep] = tokens((transcripts / f"{ep}.txt").read_text(encoding="utf-8"))
+        ref_text = transcript_path(root, ep).read_text(encoding="utf-8")
+        hyp_text = (transcripts / f"{ep}.txt").read_text(encoding="utf-8")
+        ref, hyp = tokens(ref_text), tokens(hyp_text)
+        # answer keywords are matched with numbers unified; WER and proper nouns keep the spec's normalization
+        kw_refs[ep], kw_hyps[ep] = keyword_tokens(ref_text), keyword_tokens(hyp_text)
         reg = [tuple(r) for r in regions[ep]]
         w = wer_excluding(ref, hyp, reg)
         terms = proper_noun_terms(ref, reg)
@@ -40,8 +44,8 @@ def score_dir(transcripts: Path, regions: dict[str, list[list[int]]], keywords: 
     kw_found = kw_ref = kw_total = 0
     per_question = []
     for q in keywords:
-        in_hyp = keyword_recall(q["keywords"], hyps[q["file_name"]])
-        in_ref = keyword_recall(q["keywords"], refs[q["file_name"]])
+        in_hyp = keyword_recall(q["keywords"], kw_hyps[q["file_name"]])
+        in_ref = keyword_recall(q["keywords"], kw_refs[q["file_name"]])
         kw_found, kw_ref, kw_total = kw_found + sum(in_hyp), kw_ref + sum(in_ref), kw_total + len(in_hyp)
         per_question.append({"qid": q["qid"], "file_name": q["file_name"],
                              "keywords": q["keywords"], "in_asr": in_hyp, "in_reference": in_ref})

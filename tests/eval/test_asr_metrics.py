@@ -71,3 +71,28 @@ def test_term_recall_unique_and_occurrences():
 def test_keyword_recall_matches_phrases_after_normalization():
     assert keyword_recall(["$68 per share", "Hedy‘s"], toks("it was 68 per share for Hedy's patent")) == [True, True]
     assert keyword_recall(["Irwin Jacobs"], toks("erwin jacobs")) == [False]
+
+
+def test_normalize_numbers_unifies_number_formats():
+    from eval.acqpod.asr.metrics import normalize_numbers
+
+    assert normalize_numbers("$1,200.00 per year") == "$1200 per year"
+    assert normalize_numbers("twelve hundred dollars") == "1200 dollars"
+    assert normalize_numbers("130 million") == normalize_numbers("one hundred thirty million") == "130000000"
+    assert normalize_numbers("two months") == "2 months"
+    assert normalize_numbers("a 2.5 percent fee") == "a 2.5 percent fee"
+
+
+def test_keyword_recall_matches_across_number_formats():
+    from eval.acqpod.asr.metrics import keyword_recall, keyword_tokens
+
+    text = keyword_tokens("It cost twelve hundred dollars, and three years later 130 million members joined.")
+    assert keyword_recall(["$1,200.00", "3 years", "one hundred thirty million members", "4 hours"], text) == [
+        True, True, True, False]
+
+
+def test_wer_tokens_keep_number_words():
+    # WER normalization is fixed by the spec and must not change
+    from eval.acqpod.asr.metrics import tokens
+
+    assert [t.lower for t in tokens("three years, $1,200.00")] == ["three", "years", "120000"]

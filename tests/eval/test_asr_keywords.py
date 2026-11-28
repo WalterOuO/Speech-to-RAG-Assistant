@@ -72,3 +72,10 @@ def test_freeze_cli_refuses_to_overwrite(tmp_path, monkeypatch):
     out.write_text("old", encoding="utf-8")
     assert main(["freeze", "--draft", str(draft), "--out", str(out)]) != 0
     assert out.read_text(encoding="utf-8") == "old"
+
+
+def test_number_keyword_validates_after_number_normalization():
+    from eval.acqpod.asr.keywords import validate_keywords
+
+    draft = [{"qid": "q48", "file_name": "x", "keywords": ["$1,200.00", "1,200"]}]
+    assert validate_keywords(draft, {"q48": "It was $1,200.00 a year"}) == []

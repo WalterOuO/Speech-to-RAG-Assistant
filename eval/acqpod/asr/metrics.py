@@ -104,11 +104,38 @@ def term_recall(terms: Counter[str], hyp: list[Token]) -> RecallResult:
                         len(found) / len(terms) if terms else 0.0, occ / total if total else 0.0)
 
 
+SCALES = {"thousand": 10**3, "million": 10**6, "billion": 10**9, "trillion": 10**12}
+
+
+def _scale(m: re.Match) -> str:
+    value = float(m.group(1)) * SCALES[m.group(2).lower()]
+    return str(int(value)) if value.is_integer() else m.group(0)
+
+
+def normalize_numbers(text: str) -> str:
+    """One way of writing numbers, for answer-keyword matching only (WER keeps `tokens` as it is):
+    spelled-out numbers become digits (twelve hundred -> 1200, two -> 2), thousands separators and
+    zero decimals go (1,200.00 -> 1200), and a digit with a scale word is multiplied out
+    (130 million -> 130000000)."""
+    from text_to_num import alpha2digit
+
+    text = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", text)
+    text = re.sub(r"(\d)\.0+(?!\d)", r"\1", text)
+    # before alpha2digit, which would turn a lone "million" into "1000000" (130 million -> "130 1000000")
+    text = re.sub(r"(\d+(?:\.\d+)?)\s+(thousand|million|billion|trillion)\b", _scale, text, flags=re.I)
+    return alpha2digit(text, "en", threshold=0)
+
+
+def keyword_tokens(text: str) -> list[Token]:
+    """`tokens` after `normalize_numbers`: the normalization answer keywords and texts are matched in."""
+    return tokens(normalize_numbers(text))
+
+
 def keyword_recall(keywords: list[str], text_tokens: list[Token]) -> list[bool]:
-    """Whether each keyword occurs as a contiguous phrase after the same normalization."""
+    """Whether each keyword occurs as a contiguous phrase. `text_tokens` must come from `keyword_tokens`."""
     text = [t.lower for t in text_tokens]
     out = []
     for kw in keywords:
-        k = [t.lower for t in tokens(kw)]
+        k = [t.lower for t in keyword_tokens(kw)]
         out.append(bool(k) and any(text[i:i + len(k)] == k for i in range(len(text) - len(k) + 1)))
     return out

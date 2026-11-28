@@ -5,5 +5,7 @@ openai==3.60.0
 instructor==1.18.0
 # ASR experiment 2: general-English word frequencies decide which words are known (not misspellings)
 wordfreq==3.1.1
+# answer-keyword matching: spelled-out numbers become digits (metrics.normalize_numbers)
+text2num==3.1.0
 # ragas would otherwise pull huggingface-hub 2.x, which the image's transformers/fastembed reject
 huggingface-hub==1.19.0

@@ -1,7 +1,7 @@
 """Answer keywords: validate the draft against human_answer, then freeze it once the user has confirmed it.
 
-Every keyword must be a contiguous span of its question's human_answer after the ASR normalization
-(`metrics.tokens`). That stops keywords from leaking in from the transcripts.
+Every keyword must be a contiguous span of its question's human_answer after the keyword normalization
+(`metrics.keyword_tokens`: `tokens` with numbers unified). That stops keywords from leaking in from the transcripts.
 
     python -m eval.acqpod.asr.keywords freeze
 """
@@ -10,7 +10,7 @@ import json
 import sys
 from pathlib import Path
 
-from eval.acqpod.asr.metrics import tokens
+from eval.acqpod.asr.metrics import keyword_tokens
 from eval.acqpod.dataset import load_questions
 
 DRAFT_KEYWORDS = Path("eval/results/03-asr/answer_keywords_draft.json")
@@ -19,7 +19,7 @@ FROZEN_KEYWORDS = Path("eval/acqpod/frozen/answer_keywords.json")
 
 
 def _norm(text: str) -> list[str]:
-    return [t.lower for t in tokens(text)]
+    return [t.lower for t in keyword_tokens(text)]
 
 
 def _contains(haystack: list[str], needle: list[str]) -> bool:
