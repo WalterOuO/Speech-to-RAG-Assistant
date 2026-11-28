@@ -6,11 +6,13 @@ Source plan: Task 5 的 build_index、Step 6–7
 
 **Blocked by:** 03, 08
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `test_load_transcripts_lists_every_missing_episode` 通過
-- [ ] `prepare_collection`：非空且無 recreate → ValueError；recreate → 刪除；不存在或空 → 接受，各有測試
-- [ ] `index_acqpod_baseline.json` 的 27 集 chunk 數都 > 0
-- [ ] Qdrant 查到的 point 數等於總 chunk 數
-- [ ] `DTEST tests/` 全部通過
-- [ ] commit `feat(eval): baseline turbo transcripts of the 27 episodes and the acqpod_baseline collection`
+2026-11-28：`acqpod_baseline` 共 4445 個 chunk（CHUNK_SIZE 1000、OVERLAP 20），每集 68 個以上；Qdrant exact count = 4445。
+
+- [x] `test_load_transcripts_lists_every_missing_episode` 通過
+- [x] `prepare_collection`：非空且無 recreate → ValueError；recreate → 刪除；不存在或空 → 接受，各有測試
+- [x] `index_acqpod_baseline.json` 的 27 集 chunk 數都 > 0
+- [x] Qdrant 查到的 point 數等於總 chunk 數
+- [x] `DTEST tests/` 全部通過（99 passed）
+- [x] commit

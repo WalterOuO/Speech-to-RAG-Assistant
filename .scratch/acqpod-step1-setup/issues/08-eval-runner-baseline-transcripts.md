@@ -6,11 +6,13 @@ Source plan: Task 5 的執行器、transcribe CLI、Step 5
 
 **Blocked by:** 01, 06
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `test_pending_episodes_skips_finished`（含 `force`）通過；續跑時 timing.json 合併有測試
-- [ ] `docker_eval.ps1 [-Gpu] <module> [args]` 可用，judge 資料夾不存在時會建立
-- [ ] 舊的 `run_gpu.sh` 已刪除
-- [ ] GPU 前先停 Ollama 和 worker；背景跑 baseline 27 集（約 51 分鐘）
-- [ ] 27 個 .txt 都非空，timing.json 27 筆，RTFx 約 80–95，audio_s 合計約 75.5 小時
-- [ ] `DTEST tests/` 全部通過；commit（逐字稿與 timing 一起）
+2026-11-28：27 集共 75.5 小時音檔，ASR 合計 49.5 分鐘，RTFx 82.1–95.5，峰值顯存 5335 MiB（整台裝置）。timing.json 在每集完成後就合併寫入，中斷最多損失一集。先用 60 秒片段試跑，並確認重跑會跳過已完成的集數。
+
+- [x] `test_pending_episodes_skips_finished`（含 `force`）通過；續跑時 timing.json 合併有測試
+- [x] `docker_eval.ps1 [-Gpu] <module> [args]` 可用，judge 資料夾不存在時會建立
+- [x] 舊的 `run_gpu.sh` 已刪除
+- [x] GPU 前先停 Ollama 和 worker；背景跑 baseline 27 集
+- [x] 27 個 .txt 都非空，timing.json 27 筆，RTFx 約 80–95，audio_s 合計約 75.5 小時
+- [x] `DTEST tests/` 全部通過（99 passed）；commit（逐字稿與 timing 一起）
