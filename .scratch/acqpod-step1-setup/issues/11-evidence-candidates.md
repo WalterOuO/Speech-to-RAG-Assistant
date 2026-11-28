@@ -6,8 +6,10 @@ Source plan: Task 7 的 candidates.py、Step 5
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `answer_keywords`、`own_episode_windows`、`cross_episode_hits` 的測試通過（含 STOPWORDS、同分取前、跳過本集、無 keyword 回 `[]`）
-- [ ] CLI 產出 80 列 candidates.jsonl 和 evidence_draft.json 骨架；重跑不覆寫草稿
-- [ ] `DTEST tests/` 全部通過；commit
+跨集搜尋只在 27 集內（索引裡只有這 27 集，其他集數的段落不可能被檢索到）。80 題中 43 題沒有跨集命中（答案沒有數字或大寫詞，或其他集數沒有同時含全部關鍵字的段落）。
+
+- [x] `answer_keywords`、`own_episode_windows`、`cross_episode_hits` 的測試通過（含 STOPWORDS、同分取前、跳過本集、無 keyword 回 `[]`）
+- [x] CLI 產出 80 列 candidates.jsonl 和 evidence_draft.json 骨架；重跑不覆寫草稿（有測試）
+- [x] `DTEST tests/` 全部通過（87 passed）；commit
