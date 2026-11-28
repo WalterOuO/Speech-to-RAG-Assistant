@@ -73,5 +73,20 @@ def test_ensure_collection_tolerates_concurrent_creation(client, monkeypatch):
     vs_module.ensure_collection(client, "race_collection", DIM)  # must not raise
 
 
+def test_get_vector_store_is_cached_per_collection(client, monkeypatch):
+    monkeypatch.setattr(vs_module, "get_client", lambda: client)
+    monkeypatch.setattr(vs_module, "get_embeddings", lambda: DeterministicFakeEmbedding(size=DIM))
+    monkeypatch.setattr(vs_module, "get_sparse_embeddings", lambda: FakeSparseEmbeddings())
+    vs_module.get_vector_store.cache_clear()
+    try:
+        a = vs_module.get_vector_store("a")
+        assert vs_module.get_vector_store("a") is a
+        b = vs_module.get_vector_store("b")
+        assert b is not a
+        assert client.collection_exists("a") and client.collection_exists("b")
+    finally:
+        vs_module.get_vector_store.cache_clear()
+
+
 def test_has_source_audio_without_collection(client):
     assert vs_module.has_source_audio("ep1.wav", client=client, collection_name="missing") is False

@@ -59,31 +59,42 @@ def get_client() -> QdrantClient:
 
 
 @lru_cache(maxsize=1)
-def get_vector_store():
+def get_embeddings():
     from langchain_huggingface import HuggingFaceEmbeddings
-    from langchain_qdrant import FastEmbedSparse
 
-    embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDING_MODEL)
-    client = get_client()
-    dense_dim = len(embeddings.embed_query("dimension probe"))
-    ensure_collection(client, settings.QDRANT_COLLECTION, dense_dim)
-    return build_vector_store(
-        client,
-        settings.QDRANT_COLLECTION,
-        embeddings,
-        FastEmbedSparse(model_name=SPARSE_MODEL_NAME),
-    )
+    return HuggingFaceEmbeddings(model_name=settings.EMBEDDING_MODEL)
 
 
 @lru_cache(maxsize=1)
-def get_llm():
+def get_sparse_embeddings():
+    from langchain_qdrant import FastEmbedSparse
+
+    return FastEmbedSparse(model_name=SPARSE_MODEL_NAME)
+
+
+@lru_cache(maxsize=None)
+def get_vector_store(collection_name: str | None = None):
+    """The hybrid store for `collection_name` (None = settings.QDRANT_COLLECTION), one per name."""
+    name = collection_name or settings.QDRANT_COLLECTION
+    embeddings = get_embeddings()
+    client = get_client()
+    dense_dim = len(embeddings.embed_query("dimension probe"))
+    ensure_collection(client, name, dense_dim)
+    return build_vector_store(client, name, embeddings, get_sparse_embeddings())
+
+
+@lru_cache(maxsize=None)
+def get_llm(temperature: float | None = None, seed: int | None = None):
+    """The Ollama LLM; temperature/seed are passed only when given, so the product default is unchanged."""
     from langchain_ollama import OllamaLLM
 
+    sampling = {k: v for k, v in (("temperature", temperature), ("seed", seed)) if v is not None}
     return OllamaLLM(
         model=settings.OLLAMA_MODEL,
         base_url=settings.OLLAMA_HOST,
         num_ctx=settings.OLLAMA_NUM_CTX,
         reasoning=settings.OLLAMA_REASONING,
+        **sampling,
     )
 
 
