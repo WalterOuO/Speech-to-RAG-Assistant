@@ -98,7 +98,8 @@ services:
     build: .
     container_name: speech_rag_worker
     # 啟動指令：讓 Celery 去抓 app.celery_app 裡面的 celery 實例
-    command: celery -A app.celery_app.celery worker --loglevel=info -P threads
+    # --concurrency=1：一次只轉錄一個檔，兩個上傳不會同時在 8 GB GPU 上跑 turbo
+    command: celery -A app.celery_app.celery worker --loglevel=info -P threads --concurrency=1
     env_file:
       - .env
     environment:
@@ -126,7 +127,13 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2.5G
+          # 一集 4 小時的音檔解碼成 16 kHz float32 約 1 GB，再加上模型載入
+          memory: 6G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
 
   # 6. Streamlit 前端服務
   frontend:
