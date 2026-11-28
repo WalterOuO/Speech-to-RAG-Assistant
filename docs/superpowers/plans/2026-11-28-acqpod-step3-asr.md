@@ -29,7 +29,7 @@
 - **測試**一律在 Docker 裡跑，以下用 `DTEST <path>` 代表：`docker run --rm -v "${PWD}:/src" -w /src --entrypoint bash rag-demo-worker -c "pip install -q pytest -r eval/requirements.txt; python -m pytest <path> -p no:cacheprovider -q"`。
 - **結果位置**：
   - `eval/results/03-asr/`：每個變體的逐字稿在 `transcripts/<variant>/`、分數在 `scores/<variant>.json`，RAG 結果在 `rag/<variant>/`
-  - baseline 的逐字稿是 `eval/results/01-setup/asr/baseline/`，baseline 的 RAG 結果是 `eval/results/02-baseline/`
+  - baseline 的逐字稿是 `eval/results/02-baseline/transcripts/`，baseline 的 RAG 結果是 `eval/results/02-baseline/`
 - `git add` 只加任務列出的路徑；commit 訊息結尾加 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`。
 - **🧑 人工關卡**（Task 2、3、11）：停下來等使用者，不自行代答。
 
@@ -56,7 +56,7 @@
     - `keywords` 每筆是 `{"qid", "file_name", "keywords": [str]}`。
     - 缺任何一集的 `.txt` 時丟出 `FileNotFoundError`，訊息列出缺的集數。
   - CLI：`python -m eval.acqpod.asr.score --transcripts DIR --out FILE`，讀兩個凍結檔，寫出 scores JSON，並印出逐集和合計。
-  - `draft_regions(baseline: Path, root: Path = DATA_ROOT) -> tuple[dict, str]`（在 `freeze_regions.py`）：回傳（regions、審查用的 markdown）。CLI：`python -m eval.acqpod.asr.freeze_regions --baseline eval/results/01-setup/asr/baseline`，寫出 `eval/results/03-asr/regions_draft.json` 和 `regions_review.md`。
+  - `draft_regions(baseline: Path, root: Path = DATA_ROOT) -> tuple[dict, str]`（在 `freeze_regions.py`）：回傳（regions、審查用的 markdown）。CLI：`python -m eval.acqpod.asr.freeze_regions --baseline eval/results/02-baseline/transcripts`，寫出 `eval/results/03-asr/regions_draft.json` 和 `regions_review.md`。
 
 - [ ] **Step 1: 寫失敗的測試**（用 `tmp_path` 造 2 集的假參考稿和逐字稿，並 monkeypatch `EPISODES`）。
   - `test_score_dir_totals_over_episodes`：兩集的 WER 合計等於（錯誤數合計 ÷ 參考字數合計），`pn_found`、`pn_total` 是兩集的和。
@@ -71,7 +71,7 @@
 
 **Consumes:** Task 1 的 `draft_regions`。
 
-- [ ] **Step 1: 起草。** `.\eval\docker_eval.ps1 eval.acqpod.asr.freeze_regions --baseline eval/results/01-setup/asr/baseline`，產生 `eval/results/03-asr/regions_draft.json` 和 `regions_review.md`（每段附參考稿和轉錄稿的開頭文字）。
+- [ ] **Step 1: 起草。** `.\eval\docker_eval.ps1 eval.acqpod.asr.freeze_regions --baseline eval/results/02-baseline/transcripts`，產生 `eval/results/03-asr/regions_draft.json` 和 `regions_review.md`（每段附參考稿和轉錄稿的開頭文字）。
 - [ ] **Step 2: 🧑 停下來，交給使用者。** 請使用者讀 `regions_review.md`，判斷每一段是不是廣告或片頭片尾。不是的話，從 `regions_draft.json` 刪掉那一段。使用者改完前不往下做。
 - [ ] **Step 3: 凍結。** 把 `regions_draft.json` 複製成 `eval/acqpod/frozen/asr_regions.json`。已經存在就停下來，不覆寫。
 - [ ] **Step 4: Commit。** `eval/results/03-asr/regions_draft.json`、`regions_review.md`、`eval/acqpod/frozen/asr_regions.json`，訊息 `feat(eval): freeze user-confirmed ASR exclusion regions`。
@@ -225,15 +225,15 @@
 
 - [ ] **Step 1: 釋放 GPU。** 執行 `ollama stop qwen3:8b`、`docker compose -p rag-demo stop worker`，並確認 `nvidia-smi` 裡沒有 Ollama。
 - [ ] **Step 2: 轉錄。** `.\eval\docker_eval.ps1 -Gpu eval.acqpod.asr.transcribe --out-dir eval/results/03-asr/transcripts --variant prompt`，再對 `--variant hotwords` 跑一次。每個變體約 50 分鐘，中斷後重跑會從沒做完的那集接著做。
-- [ ] **Step 3: 計分。** 對 `baseline`（`eval/results/01-setup/asr/baseline`）、`prompt`、`hotwords` 各跑 `eval.acqpod.asr.score`，寫到 `eval/results/03-asr/scores/<variant>.json`。
+- [ ] **Step 3: 計分。** 對 `baseline`（`eval/results/02-baseline/transcripts`）、`prompt`、`hotwords` 各跑 `eval.acqpod.asr.score`，寫到 `eval/results/03-asr/scores/<variant>.json`。
 - [ ] **Step 4: Commit。** 兩個變體的逐字稿、`timing.json`、三份 scores，訊息 `feat(eval): ASR experiment 1 transcripts and scores`。
 
 ### Task 9: 跑實驗 2、3（實驗 3 用 GPU）
 
 **Consumes:** Task 4、5 的 CLI；Task 1、2、3 的凍結檔。
 
-- [ ] **Step 1: 實驗 2。** `.\eval\docker_eval.ps1 eval.acqpod.asr.dict_correct --source eval/results/01-setup/asr/baseline --out eval/results/03-asr/transcripts/dict`，再計分成 `scores/dict.json`。
-- [ ] **Step 2: 實驗 3。** GPU 上不能有 ASR 在跑。stack 的 Ollama 開著時，執行 `.\eval\docker_eval.ps1 eval.acqpod.asr.llm_correct --source eval/results/01-setup/asr/baseline --out eval/results/03-asr/transcripts/llm`，再計分成 `scores/llm.json`。27 集約 70 萬字，qwen3:8b 預計要數小時，可以續跑。
+- [ ] **Step 1: 實驗 2。** `.\eval\docker_eval.ps1 eval.acqpod.asr.dict_correct --source eval/results/02-baseline/transcripts --out eval/results/03-asr/transcripts/dict`，再計分成 `scores/dict.json`。
+- [ ] **Step 2: 實驗 3。** GPU 上不能有 ASR 在跑。stack 的 Ollama 開著時，執行 `.\eval\docker_eval.ps1 eval.acqpod.asr.llm_correct --source eval/results/02-baseline/transcripts --out eval/results/03-asr/transcripts/llm`，再計分成 `scores/llm.json`。27 集約 70 萬字，qwen3:8b 預計要數小時，可以續跑。
 - [ ] **Step 3: Commit。** 兩個變體的逐字稿、`changes.json`、`stats.json`、scores，訊息 `feat(eval): ASR experiments 2 and 3 transcripts and scores`。
 
 ### Task 10: 規則 1、RAG 護欄、組合

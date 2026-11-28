@@ -6,7 +6,7 @@
 
 | 環節 | 設定 |
 |---|---|
-| 逐字稿 | 1b 的 baseline turbo 稿（`eval/results/01-setup/asr/baseline/`），27 集，沒有任何修飾 |
+| 逐字稿 | 1b 的 baseline turbo 稿（`eval/results/02-baseline/transcripts/`），27 集，沒有任何修飾 |
 | 索引 | collection `acqpod_baseline`，4,445 個 chunk；`CHUNK_SIZE=1000`、`CHUNK_OVERLAP=20` |
 | 檢索 | Qdrant 混合檢索（`bge-small-en-v1.5` dense 加 BM25 sparse，RRF 融合），前 5 名 |
 | 生成 | `qwen3:8b`（Ollama），`num_ctx=8192`、不開推理模式，**temperature 0、seed 42** |

@@ -285,7 +285,7 @@ def test_compose_worker_runs_one_task_with_gpu():
 - Modify: `eval/acqpod/asr/transcribe.py`（改用產品的 `transcribe`）
 - Delete: `eval/acqpod/asr/run_gpu.sh`（image 裡已經有 faster-whisper，由 `docker_eval.ps1 -Gpu` 取代）
 - Test: `tests/eval/test_build_index.py`、`tests/eval/test_transcribe_cli.py`
-- Results: `eval/results/01-setup/asr/baseline/{<ep>.txt ×27, timing.json}`、`eval/results/01-setup/index_acqpod_baseline.json`
+- Results: `eval/results/02-baseline/transcripts/{<ep>.txt ×27, timing.json}`、`eval/results/01-setup/index_acqpod_baseline.json`
 
 **Interfaces:**
 - Consumes: `transcribe`、`index_transcript`（Task 2），`EPISODES`（Task 1）。
@@ -318,10 +318,10 @@ def test_compose_worker_runs_one_task_with_gpu():
 - [ ] **Step 4: 跑測試確認通過**：`DTEST tests/`。
 - [ ] **Step 5: 轉錄 27 集**
   - 先跑 `ollama stop qwen3:8b`，再跑 `docker compose -p rag-demo stop worker`。
-  - 在背景跑 `.\eval\docker_eval.ps1 -Gpu eval.acqpod.asr.transcribe --out-dir eval/results/01-setup/asr --variant baseline`，約 51 分鐘。
+  - 在背景跑 `.\eval\docker_eval.ps1 -Gpu eval.acqpod.asr.transcribe --out-dir eval/results/01-setup/asr --variant baseline`，約 51 分鐘。輸出之後搬到 `eval/results/02-baseline/transcripts/`。
   - 預期：27 個 `.txt` 都非空，`timing.json` 有 27 筆，RTFx 約 80–95，`audio_s` 合計約 75.5 小時。
 - [ ] **Step 6: 建 baseline collection**
-  - 跑 `.\eval\docker_eval.ps1 eval.acqpod.build_index --transcripts eval/results/01-setup/asr/baseline --collection acqpod_baseline`。
+  - 跑 `.\eval\docker_eval.ps1 eval.acqpod.build_index --transcripts eval/results/02-baseline/transcripts --collection acqpod_baseline`。
   - 預期：`index_acqpod_baseline.json` 的 27 集 chunk 數都 > 0。
   - 用 Qdrant 的 `/collections/acqpod_baseline/points/count` 查到的 point 數要等於總數。
 - [ ] **Step 7: Commit**：`git add eval/docker_eval.ps1 eval/acqpod/ tests/eval/ eval/results/01-setup/`，並 `git rm eval/acqpod/asr/run_gpu.sh`，訊息是 `feat(eval): baseline turbo transcripts of the 27 episodes and the acqpod_baseline collection`。
@@ -489,14 +489,14 @@ def test_freeze_rejects_unflagged_question_without_evidence_and_unknown_flags():
     - `best` 和 `runner_up` 的 10 格分布表（[0, 0.1) … [0.9, 1.0]）。
     - `best < threshold` 的 span 清單，附 span 原文和最佳 ASR chunk 的開頭 300 字。
     - `runner_up ≥ threshold` 的 span 數。
-  - CLI `python -m eval.acqpod.evidence.overlap --transcripts eval/results/01-setup/asr/baseline --threshold T`。
+  - CLI `python -m eval.acqpod.evidence.overlap --transcripts eval/results/02-baseline/transcripts --threshold T`。
   - `config.json` 的初始內容：`{"hit_threshold": T}`，後面的 task 會再加鍵。
 
 - [ ] **Step 1: 寫失敗的測試**
   - `test_span_overlaps_best_and_runner_up_skip_neighbours`：3 個 chunk 時，鄰近的 chunk 不算進 runner_up；5 個 chunk 時，runner_up 取距離 ≥ 2 的 chunk。
   - `test_overlap_markdown_lists_spans_below_threshold`。
 - [ ] **Step 2: 確認測試失敗**，再實作，然後確認通過：`DTEST tests/`。
-- [ ] **Step 3: 用 0.5 跑一次**：`.\eval\docker_eval.ps1 eval.acqpod.evidence.overlap --transcripts eval/results/01-setup/asr/baseline --threshold 0.5`。
+- [ ] **Step 3: 用 0.5 跑一次**：`.\eval\docker_eval.ps1 eval.acqpod.evidence.overlap --transcripts eval/results/02-baseline/transcripts --threshold 0.5`。
 - [ ] **Step 4: 決定門檻並寫明**（spec 1c，由實作者決定）
   - 逐一看 `best < 0.5` 的 span：如果 ASR chunk 明顯就是那段話（只是轉錄有錯），表示門檻誤殺，就降低門檻。
   - 如果 `runner_up ≥` 門檻的 span 不少，表示有誤判命中的風險，就提高門檻。

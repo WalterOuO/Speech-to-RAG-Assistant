@@ -1,6 +1,6 @@
 {
   "collection": "acqpod_baseline",
-  "transcripts": "eval/results/01-setup/asr/baseline",
+  "transcripts": "eval/results/02-baseline/transcripts",
   "episodes": {
     "airbnb": 158,
     "amazon_web_services": 160,

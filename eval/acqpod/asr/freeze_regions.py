@@ -1,6 +1,6 @@
 """Draft the exclusion regions from the turbo baseline, for the user to review once and then freeze.
 
-python -m eval.acqpod.asr.freeze_regions --baseline eval/results/01-setup/asr/baseline
+python -m eval.acqpod.asr.freeze_regions --baseline eval/results/02-baseline/transcripts
 Writes eval/results/03-asr/regions_draft.json and eval/results/03-asr/regions_review.md. After review the
 user copies the draft to eval/acqpod/frozen/asr_regions.json.
 """
