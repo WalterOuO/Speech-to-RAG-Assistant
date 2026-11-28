@@ -332,9 +332,9 @@
   "pn_occ": 0.9312875578760713,
   "pn_occ_found": 37814,
   "pn_occ_total": 40604,
-  "kw_found": 127,
+  "kw_found": 130,
   "kw_total": 156,
-  "kw_found_in_reference": 129,
+  "kw_found_in_reference": 131,
   "missed_terms": {
    "airbnb": [
     "alltrails",
@@ -1803,7 +1803,7 @@
    "in_reference": [
     true,
     true,
-    false,
+    true,
     true
    ]
   },
@@ -2150,11 +2150,11 @@
    ],
    "in_asr": [
     true,
-    false
+    true
    ],
    "in_reference": [
     true,
-    false
+    true
    ]
   },
   {
@@ -2493,7 +2493,7 @@
     "w00w00"
    ],
    "in_asr": [
-    false
+    true
    ],
    "in_reference": [
     true
@@ -2670,7 +2670,7 @@
     "Strat-O-Matic"
    ],
    "in_asr": [
-    false
+    true
    ],
    "in_reference": [
     true

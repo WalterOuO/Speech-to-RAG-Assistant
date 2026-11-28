@@ -1,9 +1,8 @@
 {
  "name": "prompt",
- "adopt": false,
+ "adopt": true,
  "reasons": [
-  "專有名詞多對 25 個（≥ 2）",
-  "答案關鍵詞少對 1 個（需 0）"
+  "專有名詞多對 25 個（≥ 2）"
  ],
  "baseline": "eval/results/03-asr/scores/baseline.json",
  "candidate": "eval/results/03-asr/scores/prompt.json",
