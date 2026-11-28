@@ -191,20 +191,43 @@ docker compose -p rag-demo ps
 - Treat downloaded datasets as untrusted data: keep your own scripts outside the dataset folder and run
   Python that reads them with `-I` (isolated mode), passing the dataset path as an argument.
 
-## 5. RAGAS judge on Groq (planned, spec step 1c)
+## 5. RAGAS judge on Groq
 
-Not built yet; these are the rules the implementation must follow. Update this section with verified
-facts (package versions, how the eval container receives the key) once step 1c is done.
+Code: `eval/acqpod/judge/` (`groq.py` wiring, `budget.py` quota, `cache.py` score cache). Verified
+2026-11-28 (ping below).
 
-- The judge is `openai/gpt-oss-120b` on Groq at temperature 0. It uses RAGAS's collections API:
-  an `openai.AsyncOpenAI` client pointed at Groq's OpenAI-compatible endpoint
-  `https://api.groq.com/openai/v1`, wrapped by `ragas.llms.llm_factory`, with metrics from
-  `ragas.metrics.collections` scored one at a time via `ascore()`.
-- The key goes in `.env` as `GROQ_API_KEY`. Never commit it. The user may swap keys between runs.
-- Groq free-tier limits for this model (official table, 2026-11-28; the account's console page is
+- **Packages** (pinned in `eval/requirements.txt`, installed by `eval/docker_eval.ps1` and the test
+  command on each run): `ragas==0.4.4`, `openai==3.60.0`, `instructor==1.18.0`, and
+  `huggingface-hub==1.19.0`. ragas would otherwise pull huggingface-hub 2.x, which the image's
+  transformers and fastembed reject; with the pin `pip check` is clean and `langchain-core` stays 1.8.5.
+- **Judge**: `openai/gpt-oss-120b` on Groq's OpenAI-compatible endpoint
+  `https://api.groq.com/openai/v1`, through `openai.AsyncOpenAI` wrapped by
+  `ragas.llms.llm_factory(model, provider="openai", client=..., temperature=0.0, reasoning_effort="low")`.
+  RAGAS's `InstructorLLM` defaults to temperature 0.01, so 0 must be passed explicitly; a mock-transport
+  test (`tests/eval/test_judge_groq.py`) checks every outgoing request carries temperature 0.
+- **Metrics** (`ragas.metrics.collections`, scored one at a time with `ascore()`):
+  `ContextPrecisionWithReference` and `ContextRecall` take `user_input`, `reference`,
+  `retrieved_contexts`; `Faithfulness` takes `user_input`, `response`, `retrieved_contexts`;
+  `AnswerCorrectness(weights=[0.75, 0.25], embeddings=ragas.embeddings.HuggingFaceEmbeddings(model="BAAI/bge-small-en-v1.5"))`
+  takes `user_input`, `response`, `reference`.
+- **Key**: put `GROQ_API_KEY=<key>` in `.env` at the repo root (never commit it; the user may swap
+  keys between runs). `eval/docker_eval.ps1` reads only that line and passes it into the container by
+  name (`-e GROQ_API_KEY`), so the value never appears on the command line and the rest of `.env`
+  (e.g. `LANGSMITH_TRACING`) stays out.
+- **Check the key**:
+
+  ```powershell
+  .\eval\docker_eval.ps1 eval.acqpod.judge.groq ping
+  # model=openai/gpt-oss-120b reply='OK' total_tokens=92 key=<12-char fingerprint>
+  ```
+
+  Without a key it prints how to set it and exits 2.
+- **Limits**: Groq free tier for this model (official table, 2026-11-28; the account's console page is
   authoritative): 30 requests/min, 8K tokens/min, 1K requests/day, 200K tokens/day.
-- Send one request at a time. The legacy `ragas.evaluate()` sends 16 concurrent requests by default,
-  which hits the 8K tokens/min limit within a second, so it is not used.
+- **Send one request at a time.** The legacy `ragas.evaluate()` sends 16 concurrent requests by
+  default, which hits the 8K tokens/min limit within a second, so it is not used. Pacing and usage
+  live in httpx hooks on the judge's client (`GroqMeter`); per-key daily usage is in
+  `eval/results/groq_usage.json`, keyed by key fingerprint and UTC date.
 - Run in batches, checking the remaining daily budget for the current key before each batch, so a run
   never hits the daily limit halfway through (spec 5.4).
 - No Anthropic API calls anywhere in the evaluation.
