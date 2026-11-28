@@ -1,0 +1,17 @@
+{
+  "collection": "acqpod_prompt",
+  "points": 4454,
+  "k": 5,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "llm": "qwen3:8b",
+  "sampling": {
+    "temperature": 0.0,
+    "seed": 42
+  },
+  "num_ctx": 8192,
+  "chunk_size": 1000,
+  "chunk_overlap": 20,
+  "questions": 80,
+  "started_utc": "2026-11-28T21:14:54.999897+00:00",
+  "git_head": null
+}

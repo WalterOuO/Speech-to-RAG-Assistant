@@ -1,0 +1,218 @@
+# acqpod speech RAG 實驗觀察
+
+把每個階段的實驗結果和發現集中記在這裡。**只保留最新的版本**：結論被推翻或資料被取代時，直接改寫或刪除舊內容，不保留歷史，歷史交給 git。
+
+詳細的設計和數字以這些檔案為準：
+- spec：`docs/superpowers/specs/2026-11-28-acqpod-speech-rag-eval-design.md`
+- 各步結果：`eval/results/<步驟>/README.md`
+
+最後更新：2026-11-29
+
+## 共用設定
+
+| 項目 | 設定 |
+|---|---|
+| 資料 | Acquired podcast 27 集；80 題，排除 10 題後計 70 題（`eval/acqpod/frozen/excluded.json`） |
+| 檢索 | Qdrant 混合檢索（`bge-small-en-v1.5` 加 BM25，RRF），前 5 名；`CHUNK_SIZE=1000`、`CHUNK_OVERLAP=20` |
+| 生成 | `qwen3:8b`，temperature 0、seed 42、`num_ctx=8192` |
+| 評分 | RAGAS 0.4.4；judge 是 Groq 上的 `openai/gpt-oss-120b`，temperature 0、`reasoning_effort="low"` |
+| 比較 | 成對 bootstrap，重抽 10,000 次，95% 信賴區間。上限 < 0 算顯著變差，下限 > 0 算顯著進步 |
+
+**評分器**
+
+| 評分器 | 使用的 key | 並行方式 | 速度 |
+|---|---|---|---|
+| `eval.acqpod.judge.score` | 免費 key（`GROQ_API_KEY_1..8`），每天輪替 | 一次只送一個請求 | 每個變體要分兩天 |
+| `eval.acqpod.judge.score_paid` | 付費 key（`GROQ_API_KEY_9`） | 16 個 worker 同時評，每分鐘 25 萬 tokens | 每個變體約 5 分鐘 |
+
+兩者的快取和輸出格式都相同，可以互相接著跑。全部重評一個變體約 110–120 萬 tokens。
+
+**排除題目的原則**：只排除題目本身有問題的題目，例如答案不唯一、逐字稿裡沒有答案、題目用詞會誤解，而且要在看結果之前凍結。**不能依照某個系統的表現排除題目**，原因見 data_opt 的「為什麼不跳過拒答的題目」。
+
+## 1. baseline
+
+產品原本的管線：turbo ASR 逐字稿直接建索引（collection `acqpod_baseline`，4,445 個 chunk），不做任何優化。
+
+**ASR 指標**（27 集合計，比對 27 集的參考稿）
+
+| WER | 專有名詞（不重複） | 專有名詞（出現次數） | 答案關鍵詞 |
+|---|---|---|---|
+| 15.43% | 10,258 / 11,276 | 37,806 / 40,604 | 130 / 156 |
+
+參考稿裡找得到的答案關鍵詞是 131 / 156。
+
+**RAG 指標**
+
+| Context Precision | Context Recall | Faithfulness | Answer Correctness |
+|---|---|---|---|
+| 0.6457（n=70） | 0.8167（n=70） | 0.8119（n=67） | 0.5904（n=70） |
+
+Answer Correctness 已套用拒答修正，見下方「評分規則的修正」。
+
+**觀察**
+- **拒答 7 題**：q06、q28、q34、q40、q43、q49、q80。qwen 回的都是提示詞規定的那一句「The answer cannot be found in the documents.」。原因見 data_opt 的拒答分析。
+- **Faithfulness 只有 67 題**：拒答拆不出任何陳述時，Faithfulness 是 0 ÷ 0，RAGAS 回傳 NaN。7 題拒答裡有 3 題（q28、q40、q80）是這種情況。另外 4 題，judge 把拒答那句話當成一條陳述，所以照常有分數。
+
+## 2. data_opt（ASR 逐字稿優化）
+
+目標：提高逐字稿裡專有名詞的正確率，同時讓 RAG 不變差。
+
+**採用規則**（spec 第 3 步，事先固定）
+1. 主要判定：ASR 指標要變好，主要看專有名詞。沒通過的變體不跑 RAG。
+2. RAG 護欄：Context Recall 和 Answer Correctness 都不能比 baseline 顯著變差。不要求顯著變好，因為改對一百多處專有名詞的幅度太小，70 題測不出顯著進步。Faithfulness 會計算並報告，但不進採用規則。
+
+**事後修訂**：答案關鍵詞的比對方式是看到結果後才修訂的（`556973a`），改成忽略空格（`Mac OS` 等於 `macOS`），而且數字只從真正的英文數字詞轉換。
+
+### 實驗與規則 1 結果
+
+增減都是相對於 baseline。
+
+| 變體 | 做法 | WER | 專有名詞（不重複） | 專有名詞（出現次數） | 答案關鍵詞 | 規則 1 |
+|---|---|---|---|---|---|---|
+| 實驗 1 `prompt` | 轉錄時用 `initial_prompt` 給該集標題和詞表前 60 個名字 | 15.42% | +25 | +130 | 130（±0） | ✅ |
+| 實驗 1 `hotwords` | 同樣的內容改用 `hotwords` 給 | 15.43% | +22 | +128 | 130（±0） | ✅ |
+| 實驗 2 `dict` | 轉錄後用字典校正，39 處替換 | 15.42% | +3 | +8 | 130（±0） | ✅ |
+| 實驗 3 `llm` | 轉錄後用 qwen3:8b 看上下文校正，2,503 段裡退回 67 段 | 15.43% | +24 | +102 | 131（+1） | ✅ |
+
+**觀察**
+- 全部都是靠專有名詞通過的，WER 幾乎沒變（差距不到 0.01 個百分點）。
+- 在 faster-whisper 的 `BatchedInferencePipeline` 裡，`prompt` 和 `hotwords` 都放在每一段的「前文」位置，提示也沒有超過 223 token 的截斷長度，所以兩者幾乎相同。只拿 `prompt` 跑護欄。
+- `llm` 改對和改錯的地方大致互相抵銷：
+  - 改對：Sinegal、Andersen
+  - 改錯：LVMH→LVM、McKenzie→Bezos
+- `dict` 和 `hotwords` 通過了規則 1，但使用者決定不跑護欄。
+
+### 規則 2（RAG 護欄）：`prompt` 和 `llm` 都通過
+
+**各指標平均**（Answer Correctness 已套用拒答修正）
+
+| 變體 | Context Precision | Context Recall | Faithfulness | Answer Correctness | 拒答題數 |
+|---|---|---|---|---|---|
+| baseline | 0.6457 | 0.8167 | 0.8119（n=67） | 0.5904 | 7 |
+| `prompt` | 0.6282 | 0.8060 | 0.8113（n=68） | 0.6110 | 6 |
+| `llm` | 0.6408 | 0.8095 | 0.8431（n=66） | 0.5634 | 7 |
+
+**和 baseline 的成對比較**（平均差，括號內是 95% 信賴區間）
+
+| 指標 | `prompt` | `llm` |
+|---|---|---|
+| Context Recall（護欄） | −0.0107（−0.0894, +0.0679） | −0.0071（−0.0214, +0.0000） |
+| Answer Correctness（護欄） | +0.0206（−0.0507, +0.0920） | −0.0270（−0.0720, +0.0111） |
+| Context Precision | −0.0175（−0.0910, +0.0555） | −0.0049（−0.0639, +0.0539） |
+| Faithfulness | −0.0034（−0.0910, +0.0841），n=67 | +0.0340（−0.0306, +0.1043），n=66 |
+| 判定 | ✅ 通過 | ✅ 通過 |
+
+- 所有指標都沒有顯著差異，所以兩個都通過護欄。
+- 「不顯著」不代表沒有效果：信賴區間很寬，例如 `prompt` 的 CR 和 AC 寬度約 0.14–0.16。
+- **`prompt`**：Answer Correctness 進步最多的是 q06、q40、q49，正是它救回的三題拒答。
+- **`llm`**：
+  - Context Recall 只有 q41 一題變差，信賴區間上限剛好是 0。依規則「上限 < 0 才算顯著變差」，所以算通過，但已經在邊界上。
+  - Answer Correctness 平均略降。
+- Faithfulness 少掉的題目，是兩邊有任一邊為 NaN 的題：`prompt` 不計 q28、q40、q80；`llm` 不計 q28、q40、q68、q80。`llm` 的 q68 回答是「woo woo w zero zero…」，拆不出陳述。
+- 結果檔：
+  - 分數：`eval/results/03-asr/rag/<變體>/`
+  - 比較報告：`eval/results/03-asr/reports/<變體>-guard/`
+- 評分用付費評分器，兩個變體共約 221 萬 tokens，每個變體約 5 分鐘。
+
+### 拒答的題目
+
+只列計分的 70 題。「答案在不在前 5 名」是用答案關鍵詞比對檢索到的 5 個 chunk，並參考 Context Recall（CR）。這是事後診斷，不能拿來優化。
+
+| 題目 | baseline | prompt | llm | 答案在不在前 5 個 chunk 裡 |
+|---|---|---|---|---|
+| q06 Costco 多久賺到 10 億 | 拒答 | **有答** | 拒答 | baseline、llm 不在；prompt 在 |
+| q28 SpaceX 員工數 | 拒答 | 拒答 | 拒答 | 三個都不在 |
+| q40 啟發 DoorDash 的店主 | 拒答 | **有答** | 拒答 | baseline、llm 不在；prompt 在 |
+| q80 Trip Hawkins 最喜歡的遊戲 | 拒答 | 拒答 | 拒答 | 三個都不在（前 5 名被 Nintendo 那集佔走） |
+| q34 Hedy 的專利 | 拒答 | 拒答 | 拒答 | 只找到部分；prompt 的 CR = 1 |
+| q43 Ben Franklin 店的租金比例 | 拒答 | 拒答 | 拒答 | baseline、llm 在；prompt 不在 |
+| q49 John Foley 的持股 | 拒答 | **有答** | 拒答 | 三個都在 |
+| q10 資訊理論 | 有答 | 拒答 | 有答 | CR = 1 |
+| q14 Werner Vogels 的 Quora 文 | 有答 | 拒答 | 有答 | baseline、llm 在；prompt 只找到部分 |
+
+`llm` 拒答的題目和 baseline 完全相同。
+
+### 拒答的原因
+
+提示詞（`app/services/prompt.py`）規定 qwen 只能根據 Context 回答，找不到就一字不差地回「The answer cannot be found in the documents.」。拒答的原因分成兩類：
+
+**1. 檢索沒找到答案（大多數）**
+- q28、q80 在三個 run 都沒有檢索到答案；q06、q40 在 baseline 和 llm 也沒有。這些題的 CR 都是 0，qwen 拒答是照規定。
+- 逐字稿的小改動會讓 chunk 的邊界和文字跟著變，排名也會變：
+  - `prompt` 讓 q06、q40 的正確 chunk 進了前 5 名，CR 從 0 變成 1，qwen 也答對了。
+  - q43 則相反，`prompt` 把正確的 chunk 擠出了前 5 名。
+
+**2. 答案在 chunk 裡，qwen 太保守**
+- **q49**：chunk 寫的是「he controls 39.6, so right around 40% of the voting power of Peloton's stock」。題目問的是「持股」，chunk 講的是「投票權」，qwen 判斷兩者不一樣，所以拒答。`prompt` 檢索到的 chunk 幾乎相同，前 3 名都一樣，qwen 卻答了。可見 qwen 對 chunk 裡很小的文字差異很敏感。
+- **q43**：chunk 寫著「the crazy 5% rent charge」，但沒有直接講「租金占營收比」，qwen 沒有把兩者連起來。
+- `prompt` 的 **q10、q14** 也屬於這一類：CR 是 1 或 0.25，qwen 卻拒答。
+
+### 為什麼不跳過拒答的題目
+
+後續的變體不會照 baseline 的拒答名單刪題。CP、CR、Faithfulness、Answer Correctness 都維持 70 題。
+
+1. **拒答是系統跑出來的結果，不是題目本身的問題。** 已排除的 10 題都是題目本身有問題，而且在看結果之前就凍結了。用 baseline 的表現刪題，等於拿其中一方的成績決定考哪些題。
+2. **跳過會剛好刪掉變體能改進的地方。**
+   - `prompt` 救回了 q06、q40、q49，跳過就看不到。
+   - q28、q80 是檢索沒找到答案，正是 retrieval_opt 要解決的。
+   - 反過來，變體在其他題新增的拒答（例如 `prompt` 的 q10、q14）照樣會算。這樣只算得到變差、算不到變好，結果偏向 baseline。
+3. **Context Precision 和 Context Recall 不看回答。** 它們只看題目、檢索到的 chunk 和參考答案，qwen 有沒有拒答都不影響分數。q28、q80 的 CR 是 0，這正是檢索失敗的真實紀錄。
+4. **Faithfulness 少掉的題數不是排除，而是算不出來。** 拒答拆不出陳述，0 ÷ 0 沒有值。成對比較時，只要有一邊是 NaN，那一題的 Faithfulness 就兩邊都不算。這只影響 Faithfulness，而且每次比較各自決定。
+
+真正要修的是拒答被算成幾分，已經改成一律以事實分數 0 計算，見下方「評分規則的修正」。另外，每個變體的拒答題數，以及救回、新增了哪些題，都會另外列出來。這只用來說明，不進採用規則。
+
+### 待辦
+- 規則 3：`prompt` 和 `llm` 都通過了，可以試著把兩者組合起來（`llm_correct --source` 指向 prompt 的資料夾）。
+- 選出 data_opt。
+- 如果採用 `prompt`：先問使用者，產品上傳時集數標題從哪裡來。
+- 寫 `eval/results/03-asr/README.md`。
+
+## 3. retrieval_opt（檢索優化）
+
+還沒開始。目前從資料看到的線索：
+- q28、q80 在每個逐字稿版本都檢索不到答案。q80 的前 5 名被 Nintendo 那集佔走，是跨集干擾的例子。
+- 同一題的前 5 名會隨逐字稿的小改動變動，例如 q06、q40、q43。代表排名在邊緣的 chunk 很不穩定。
+
+## 4. generation_opt（生成優化）
+
+還沒開始。目前從資料看到的線索：
+- qwen3:8b 在「只能根據 Context」的規則下太保守：題目和 chunk 的用詞稍有不同就拒答，例如 q49 的「持股」對上「投票權」，以及 q43。
+- Faithfulness 抓不到逐字稿本身的錯誤。例如 ASR 把 McKenzie 改成 Bezos 時，qwen 照著寫，Faithfulness 還是滿分，要靠 Answer Correctness 才會扣分。
+
+## 評分規則的修正
+
+**Answer Correctness：回答拆不出陳述時，事實分數算 0**
+
+這是事後修訂，2026-11-29 由使用者決定，已寫進 spec 5.4。
+
+**問題**：在 RAGAS 0.4.4（`ragas/metrics/collections/answer_correctness/metric.py`）裡，回答拆不出陳述時，事實分數直接設成 1.0，原始碼的註解是「assume perfect match」（假設完全相符）。所以同一句拒答拿到的分數，取決於 judge 第一步怎麼拆陳述：
+
+| 情況 | 例子 | 修正前 | 修正後 |
+|---|---|---|---|
+| 拒答被拆成一條陳述，判為錯誤 | baseline q43、`prompt` q10、q14 | 約 0.12 | 不變 |
+| 拒答拆不出陳述，被當成全對 | baseline q06、q28、q34、q40、q49、q80 | 約 0.86–0.88 | 約 0.11–0.13 |
+
+這會讓「把拒答救回來的變體」吃虧。
+
+**規則**：回答拆不出陳述、但參考答案有陳述時，事實分數算 0。修正後的分數等於原分數減 0.75，也就是只剩語意相似度的部分，不必再呼叫 judge。
+
+**實作**：`eval/acqpod/judge/refusal_fix.py`
+- 免費和付費評分器寫出 row 時都會自動套用。
+- 已經評完的 run，可以用 `python -m eval.acqpod.judge.refusal_fix <run_dir>...` 離線重算。
+- 快取存 RAGAS 原始分數；`ragas.jsonl` 另外記 `answer_correctness_ragas`（原始分數）和 `answer_correctness_fix`。
+
+**已套用的 run**：baseline、`prompt`、`llm`。
+
+**Answer Correctness 平均的變化**
+
+| run | 修正前 | 修正後 |
+|---|---|---|
+| baseline | 0.6547 | 0.5904 |
+| `prompt` | 0.6431 | 0.6110 |
+| `llm` | 0.6277 | 0.5634 |
+
+## 已知的評分問題
+
+**付費評分器的結束碼**
+
+`score_paid` 把拒答造成的 Faithfulness NaN 也當成失敗，所以回傳結束碼 4。這是預期中的結果，不是真的評分錯誤，判斷方式之後要修。

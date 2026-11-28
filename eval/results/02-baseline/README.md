@@ -23,10 +23,12 @@
 | Context Precision | 0.6457 | 70 |
 | Context Recall | 0.8167 | 70 |
 | Faithfulness | 0.8119 | 67 |
-| Answer Correctness | 0.6547 | 70 |
+| Answer Correctness | 0.5904 | 70 |
 
 - 逐題的分數、judge 的判斷理由（`judge_replies`）和各組的 token 用量，都在 `ragas.jsonl`。q01、q02 是試跑時評的，當時還沒有記錄理由和用量的功能，所以只有分數。
-- **Faithfulness 少 3 題（q28、q40、q80）**：qwen3:8b 這 3 題都回答「The answer cannot be found in the documents.」。拒答拆不出任何陳述，Faithfulness 是 0 ÷ 0，RAGAS 回傳 NaN。依 spec 5.2，比較時這 3 題的 Faithfulness 兩版都不計。它們的 Answer Correctness 照常計分。
+- **拒答 7 題**（q06、q28、q34、q40、q43、q49、q80）：qwen3:8b 都回答「The answer cannot be found in the documents.」。
+- **Faithfulness 少 3 題（q28、q40、q80）**：這 3 題的拒答拆不出任何陳述，Faithfulness 是 0 ÷ 0，RAGAS 回傳 NaN。依 spec 5.2，比較時這 3 題的 Faithfulness 兩版都不計。
+- **Answer Correctness 的事後修訂（2026-11-29）**：q06、q28、q34、q40、q49、q80 的拒答拆不出陳述，RAGAS 原本把事實分數當成 1.0，AC 約 0.87。修正後事實分數算 0，AC 平均從 0.6547 變成 0.5904。規則見 spec 5.4；原始分數保留在 `answer_correctness_ragas`。
 - 沒有空答案。
 
 ## 排除的題目（10 題）

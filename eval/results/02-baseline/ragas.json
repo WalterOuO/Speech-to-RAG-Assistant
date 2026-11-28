@@ -13,7 +13,7 @@
       "n": 67
     },
     "answer_correctness": {
-      "mean": 0.6546778560425668,
+      "mean": 0.5903921417568525,
       "n": 70
     }
   },
@@ -45,6 +45,14 @@
   ],
   "n_rows": 70,
   "empty_answers": [],
+  "answer_correctness_fixed": [
+    "q06",
+    "q28",
+    "q34",
+    "q40",
+    "q49",
+    "q80"
+  ],
   "judge": {
     "model": "openai/gpt-oss-120b",
     "ragas_version": "0.4.4",
