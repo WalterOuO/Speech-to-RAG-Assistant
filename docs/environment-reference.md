@@ -210,10 +210,12 @@ Code: `eval/acqpod/judge/` (`groq.py` wiring, `budget.py` quota, `cache.py` scor
   `retrieved_contexts`; `Faithfulness` takes `user_input`, `response`, `retrieved_contexts`;
   `AnswerCorrectness(weights=[0.75, 0.25], embeddings=ragas.embeddings.HuggingFaceEmbeddings(model="BAAI/bge-small-en-v1.5"))`
   takes `user_input`, `response`, `reference`.
-- **Key**: put `GROQ_API_KEY=<key>` in `.env` at the repo root (never commit it; the user may swap
-  keys between runs). `eval/docker_eval.ps1` reads only that line and passes it into the container by
-  name (`-e GROQ_API_KEY`), so the value never appears on the command line and the rest of `.env`
-  (e.g. `LANGSMITH_TRACING`) stays out.
+- **Keys**: put `GROQ_API_KEY_1=<key>`, `GROQ_API_KEY_2=<key>`, ... in `.env` at the repo root (never
+  commit them). `eval/docker_eval.ps1` reads only the `GROQ_API_KEY*` lines and passes them into the
+  container by name, so values never appear on the command line and the rest of `.env` (e.g.
+  `LANGSMITH_TRACING`) stays out. The scorer uses the first key whose remaining daily budget covers the
+  next batch, and drops a key Groq rate-limits. Groq's limits are per organization, so keys from one
+  account share one budget.
 - **Check the key**:
 
   ```powershell

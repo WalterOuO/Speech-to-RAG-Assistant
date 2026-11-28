@@ -177,6 +177,59 @@ def test_nan_retry_counts_both_attempts_in_usage(tmp_path):
     assert _rows(run)[0]["usage"]["faithfulness"] == {"tokens": 600, "requests": 4, "cached": False}
 
 
+class Exhausted(Exception):
+    pass
+
+
+def _rotate(run_dir, refs, evaluators, tmp_path, ledger, **kw):
+    return score_run(run_dir, evaluators=evaluators, exhausted_errors=(Exhausted,), metrics="retrieval",
+                     cache=EvalCache(tmp_path / "cache.json"), ledger=ledger, judge=J, excluded=frozenset(),
+                     references=refs, now=lambda: T0, **kw)
+
+
+def test_rotates_to_next_key_when_budget_short(tmp_path):
+    run = tmp_path / "run"
+    refs = _write_run(run)
+    ledger = UsageLedger(tmp_path / "usage.json")
+    ledger.record("fp1", 195_000, T0)
+    fn1, fn2 = FakeEvaluate(), FakeEvaluate()
+    report = _rotate(run, refs, [("fp1", fn1), ("fp2", fn2)], tmp_path, ledger)
+    assert fn1.calls == [] and len(fn2.calls) == 3
+    assert report.keys_used == ["fp2"] and report.stopped_for_budget is False
+
+
+def test_rate_limited_key_is_dropped_and_the_question_retried_on_the_next(tmp_path):
+    run = tmp_path / "run"
+    refs = _write_run(run)
+    ledger = UsageLedger(tmp_path / "usage.json")
+
+    class LimitedAt2(FakeEvaluate):
+        def __call__(self, sample, names):
+            if sample["user_input"] == "question 2":
+                raise Exhausted("429 tokens per day")
+            return super().__call__(sample, names)
+
+    fn1, fn2 = LimitedAt2(), FakeEvaluate()
+    report = _rotate(run, refs, [("fp1", fn1), ("fp2", fn2)], tmp_path, ledger)
+    assert report.scored == ["q01", "q02", "q03"]
+    assert {s["user_input"] for s, _ in fn2.calls} == {"question 2", "question 3"}
+    assert report.keys_used == ["fp1", "fp2"] and report.exhausted_keys == ["fp1"]
+
+
+def test_stops_when_every_key_is_short(tmp_path):
+    run = tmp_path / "run"
+    refs = _write_run(run)
+    ledger = UsageLedger(tmp_path / "usage.json")
+    ledger.record("fp1", 195_000, T0)
+
+    class AlwaysLimited(FakeEvaluate):
+        def __call__(self, sample, names):
+            raise Exhausted("429")
+
+    report = _rotate(run, refs, [("fp1", FakeEvaluate()), ("fp2", AlwaysLimited())], tmp_path, ledger)
+    assert report.stopped_for_budget is True and report.scored == []
+
+
 def test_generation_metrics_are_scored_separately(tmp_path):
     run = tmp_path / "run"
     refs = _write_run(run, n=1)

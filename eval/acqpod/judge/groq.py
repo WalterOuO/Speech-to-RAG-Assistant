@@ -8,6 +8,7 @@ fingerprint (a hash prefix) appears in logs and usage records.
 import asyncio
 import hashlib
 import os
+import re
 import sys
 
 import httpx
@@ -27,6 +28,18 @@ AC_WEIGHTS = [0.75, 0.25]
 def judge_id() -> JudgeId:
     return JudgeId(model=JUDGE_MODEL, ragas_version=ragas.__version__, temperature=TEMPERATURE,
                    reasoning_effort=REASONING_EFFORT)
+
+
+def load_api_keys(env=os.environ) -> list[str]:
+    """GROQ_API_KEY_1, _2, ... in numeric order, then a bare GROQ_API_KEY; blanks and duplicates dropped."""
+    numbered = sorted((int(m.group(1)), v) for k, v in env.items()
+                      if (m := re.fullmatch(r"GROQ_API_KEY_(\d+)", k)))
+    keys = []
+    for value in [v for _, v in numbered] + [env.get("GROQ_API_KEY", "")]:
+        value = value.strip()
+        if value and value not in keys:
+            keys.append(value)
+    return keys
 
 
 def key_fingerprint(api_key: str) -> str:
@@ -79,12 +92,18 @@ def main(argv: list[str]) -> int:
     if argv != ["ping"]:
         print(__doc__)
         return 2
-    api_key = os.environ.get("GROQ_API_KEY", "").strip()
-    if not api_key:
-        print("GROQ_API_KEY is not set: add GROQ_API_KEY=<your key> to .env in the repo root")
+    keys = load_api_keys()
+    if not keys:
+        print("no Groq key: add GROQ_API_KEY_1=<your key> (and _2, _3, ...) to .env in the repo root")
         return 2
-    asyncio.run(_ping(api_key))
-    return 0
+    failed = 0
+    for i, key in enumerate(keys, start=1):
+        try:
+            asyncio.run(_ping(key))
+        except Exception as e:  # report every key, then fail
+            failed += 1
+            print(f"key #{i} {key_fingerprint(key)} failed: {type(e).__name__}: {e}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

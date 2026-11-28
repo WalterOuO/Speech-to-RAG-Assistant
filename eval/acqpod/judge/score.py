@@ -2,16 +2,19 @@
 
     python -m eval.acqpod.judge.score <run_dir> --metrics retrieval|all [--limit N] [--batch-size N]
 
-Reads <run_dir>/answers.jsonl, writes ragas.jsonl (per question), ragas_meta.json, and on completion
-ragas.json / ragas.md. Each question's scores are cached under three keys (see cache.py), so a rerun
-after an interruption, a key swap or the next day picks up where it stopped. Exit codes: 2 = no
-GROQ_API_KEY, 3 = stopped before a batch because the key's daily budget would not cover it.
+Reads <run_dir>/answers.jsonl, writes ragas.jsonl (per question: scores, the judge's replies, tokens per
+cache group), ragas_meta.json, and on completion ragas.json / ragas.md. Each question's scores are cached
+under three keys (see cache.py), so a rerun after an interruption or the next day picks up where it
+stopped.
+
+Keys come from GROQ_API_KEY_1, _2, ... (and a bare GROQ_API_KEY). Before each batch the first key whose
+remaining daily budget covers the batch is used; a key Groq rate-limits is dropped for the rest of the
+run and the question is retried on the next key. Exit codes: 2 = no key, 3 = every key is out of budget.
 """
 import argparse
 import asyncio
 import json
 import math
-import os
 import sys
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -38,6 +41,12 @@ class ScoreReport:
     requests: int = 0
     per_question_tokens: dict[str, int] = field(default_factory=dict)
     per_group_tokens: dict[str, int] = field(default_factory=dict)  # spent this run, per cache group
+    keys_used: list[str] = field(default_factory=list)  # fingerprints, in the order they were used
+    exhausted_keys: list[str] = field(default_factory=list)  # rate-limited by Groq during this run
+
+
+class _OutOfKeys(Exception):
+    pass
 
 
 def _embedding_model() -> str:
@@ -72,14 +81,19 @@ def _write_rows(run_dir: Path, rows: dict[str, dict]) -> None:
     (run_dir / "ragas.jsonl").write_text(text, encoding="utf-8")
 
 
-def score_run(run_dir: Path, *, metrics: str, evaluate_fn: EvaluateFn, cache: EvalCache, ledger: UsageLedger,
-              fp: str, judge: JudgeId, excluded: frozenset[str], references: dict[str, str],
+def score_run(run_dir: Path, *, metrics: str, cache: EvalCache, ledger: UsageLedger, judge: JudgeId,
+              excluded: frozenset[str], references: dict[str, str],
+              evaluate_fn: EvaluateFn | None = None, fp: str | None = None,
+              evaluators: list[tuple[str, EvaluateFn]] | None = None, exhausted_errors: tuple = (),
               batch_size: int = 5, est_tokens_per_question: int = 15000, est_requests_per_question: int = 10,
               limit: int | None = None, now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
               embedding_model: str | None = None) -> ScoreReport:
+    """Score the run's questions. `evaluators` is [(key fingerprint, evaluate_fn)] in preference order;
+    a single key can be given as `fp` and `evaluate_fn` instead."""
     if metrics not in ("retrieval", "all"):
         raise ValueError(f"metrics must be 'retrieval' or 'all', not {metrics!r}")
     run_dir = Path(run_dir)
+    keys = list(evaluators) if evaluators is not None else [(fp, evaluate_fn)]
     embedding = embedding_model or _embedding_model()
     todo = [r for r in load_answers(run_dir) if r["qid"] not in excluded][:limit]
     (run_dir / "ragas_meta.json").write_text(json.dumps({
@@ -87,51 +101,83 @@ def score_run(run_dir: Path, *, metrics: str, evaluate_fn: EvaluateFn, cache: Ev
         "metric_set": metrics, "scored_at": now().isoformat()}, indent=2) + "\n", encoding="utf-8")
 
     report, rows = ScoreReport(), {}
-    measured_tokens, measured_requests, measured_n = 0, 0, 0
+    measured = {"tokens": 0, "requests": 0, "n": 0}  # questions that actually called the judge this run
+    current = None  # the (fingerprint, evaluate_fn) in use
+
+    def pick(n_questions: int):
+        """The first key not rate-limited this run whose remaining daily budget covers n questions."""
+        n = measured["n"]
+        per_tok = measured["tokens"] / n if n else est_tokens_per_question
+        per_req = measured["requests"] / n if n else est_requests_per_question
+        for k_fp, k_fn in keys:
+            if k_fp not in report.exhausted_keys and ledger.can_start_batch(
+                    k_fp, math.ceil(per_req * n_questions), math.ceil(per_tok * n_questions), now()):
+                return k_fp, k_fn
+        return None
+
+    def call(sample, names, questions_left: int):
+        nonlocal current
+        while True:
+            if current[0] not in report.keys_used:
+                report.keys_used.append(current[0])
+            try:
+                return current[1](sample, names)
+            except exhausted_errors:  # Groq says this key is out of quota: drop it, retry on the next
+                report.exhausted_keys.append(current[0])
+                current = pick(questions_left)
+                if current is None:
+                    raise _OutOfKeys
+
+    def score_question(row, questions_left: int) -> None:
+        qid = row["qid"]
+        sample, groups = _groups(row, references[qid], metrics, judge, embedding)
+        scores, usage, replies, q_tokens, q_requests = {}, {}, {}, 0, 0
+        for group, names, key in groups:
+            entry = cache.get_entry(key)
+            if entry is not None:
+                got, details = entry["scores"], entry["details"]
+                usage[group] = {**details.get("usage", {"tokens": None, "requests": None}), "cached": True}
+                replies.update(details.get("judge_replies", {}))
+            else:
+                got, g_tokens, g_requests, g_replies = {}, 0, 0, {}
+                for _attempt in range(2):  # a NaN gets one retry
+                    got, tokens, requests, g_replies = call(sample, names, questions_left)
+                    g_tokens, g_requests = g_tokens + tokens, g_requests + requests
+                    if not any(math.isnan(v) for v in got.values()):
+                        break
+                q_tokens, q_requests = q_tokens + g_tokens, q_requests + g_requests
+                report.per_group_tokens[group] = report.per_group_tokens.get(group, 0) + g_tokens
+                usage[group] = {"tokens": g_tokens, "requests": g_requests, "cached": False}
+                replies.update(g_replies)
+                nan = [n for n in names if math.isnan(got.get(n, math.nan))]
+                report.failures += [(qid, n) for n in nan]
+                if not nan:
+                    cache.put(key, got, details={"usage": {"tokens": g_tokens, "requests": g_requests},
+                                                 "judge_replies": g_replies})
+            scores.update({n: (None if math.isnan(got.get(n, math.nan)) else got[n]) for n in names})
+        if q_requests:
+            measured["tokens"] += q_tokens
+            measured["requests"] += q_requests
+            measured["n"] += 1
+        report.tokens += q_tokens
+        report.requests += q_requests
+        report.per_question_tokens[qid] = q_tokens
+        report.scored.append(qid)
+        rows[qid] = {"qid": qid, **scores, "usage": usage, "judge_replies": replies}
+        _write_rows(run_dir, rows)
+
     for start in range(0, len(todo), batch_size):
         batch = todo[start:start + batch_size]
-        per_tok = measured_tokens / measured_n if measured_n else est_tokens_per_question
-        per_req = measured_requests / measured_n if measured_n else est_requests_per_question
-        if not ledger.can_start_batch(fp, math.ceil(per_req * len(batch)), math.ceil(per_tok * len(batch)), now()):
+        current = pick(len(batch))
+        if current is None:
             report.stopped_for_budget = True
             break
-        for row in batch:
-            qid = row["qid"]
-            sample, groups = _groups(row, references[qid], metrics, judge, embedding)
-            scores, usage, replies, q_tokens, q_requests = {}, {}, {}, 0, 0
-            for group, names, key in groups:
-                entry = cache.get_entry(key)
-                if entry is not None:
-                    got = entry["scores"]
-                    details = entry["details"]
-                    usage[group] = {**details.get("usage", {"tokens": None, "requests": None}), "cached": True}
-                    replies.update(details.get("judge_replies", {}))
-                else:
-                    got, g_tokens, g_requests, g_replies = {}, 0, 0, {}
-                    for _attempt in range(2):  # a NaN gets one retry
-                        got, tokens, requests, g_replies = evaluate_fn(sample, names)
-                        g_tokens, g_requests = g_tokens + tokens, g_requests + requests
-                        if not any(math.isnan(v) for v in got.values()):
-                            break
-                    q_tokens, q_requests = q_tokens + g_tokens, q_requests + g_requests
-                    report.per_group_tokens[group] = report.per_group_tokens.get(group, 0) + g_tokens
-                    usage[group] = {"tokens": g_tokens, "requests": g_requests, "cached": False}
-                    replies.update(g_replies)
-                    nan = [n for n in names if math.isnan(got.get(n, math.nan))]
-                    report.failures += [(qid, n) for n in nan]
-                    if not nan:
-                        cache.put(key, got, details={"usage": {"tokens": g_tokens, "requests": g_requests},
-                                                     "judge_replies": g_replies})
-                scores.update({n: (None if math.isnan(got.get(n, math.nan)) else got[n]) for n in names})
-            if q_requests:
-                measured_tokens, measured_requests, measured_n = (measured_tokens + q_tokens,
-                                                                  measured_requests + q_requests, measured_n + 1)
-            report.tokens += q_tokens
-            report.requests += q_requests
-            report.per_question_tokens[qid] = q_tokens
-            report.scored.append(qid)
-            rows[qid] = {"qid": qid, **scores, "usage": usage, "judge_replies": replies}
-            _write_rows(run_dir, rows)
+        try:
+            for i, row in enumerate(batch):
+                score_question(row, len(batch) - i)
+        except _OutOfKeys:
+            report.stopped_for_budget = True
+            break
     return report
 
 
@@ -160,8 +206,8 @@ def summarize(run_dir: Path, excluded: frozenset[str]) -> dict:
     return summary
 
 
-def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str) -> EvaluateFn:
-    """The real judge: the four metrics on one Groq client, awaited one at a time on one event loop."""
+def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str, embeddings=None) -> EvaluateFn:
+    """The real judge for one key: the four metrics on one Groq client, awaited one at a time."""
     import httpx
     import openai
 
@@ -170,7 +216,8 @@ def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str) -> EvaluateFn:
 
     loop = asyncio.new_event_loop()
     meter = GroqMeter(ledger, fp, clock=lambda: datetime.now(timezone.utc))
-    metrics = make_metrics(make_judge(make_client(api_key, event_hooks=meter.hooks())), make_embeddings())
+    metrics = make_metrics(make_judge(make_client(api_key, event_hooks=meter.hooks())),
+                           embeddings or make_embeddings())
     args = {"context_precision": ("user_input", "reference", "retrieved_contexts"),
             "context_recall": ("user_input", "retrieved_contexts", "reference"),
             "faithfulness": ("user_input", "response", "retrieved_contexts"),
@@ -184,7 +231,7 @@ def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str) -> EvaluateFn:
                 result = await metrics[name].ascore(**{a: sample[a] for a in args[name]})
                 out[name] = float(result.value) if result.value is not None else math.nan
             except (openai.APIError, httpx.HTTPError):
-                raise  # quota, network or server trouble stops the run; the cache keeps finished work
+                raise  # quota, network or server trouble: the caller rotates keys or stops
             except Exception as e:  # the judge's reply could not be parsed into a score
                 print(f"  {name}: unscorable reply ({type(e).__name__}: {e})", file=sys.stderr)
                 out[name] = math.nan
@@ -200,10 +247,12 @@ def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str) -> EvaluateFn:
 
 
 def main(argv: list[str]) -> int:
+    import openai
+
     from eval.acqpod.dataset import load_questions
     from eval.acqpod.exclusions import load_excluded
 
-    from .groq import judge_id, key_fingerprint
+    from .groq import judge_id, key_fingerprint, load_api_keys, make_embeddings
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("run_dir", type=Path)
@@ -211,13 +260,16 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--batch-size", type=int, default=5)
     a = ap.parse_args(argv)
-    api_key = os.environ.get("GROQ_API_KEY", "").strip()
-    if not api_key:
-        print("GROQ_API_KEY is not set: add GROQ_API_KEY=<your key> to .env in the repo root")
+    api_keys = load_api_keys()
+    if not api_keys:
+        print("no Groq key: add GROQ_API_KEY_1=<your key> (and _2, _3, ...) to .env in the repo root")
         return 2
-    fp, ledger, excluded = key_fingerprint(api_key), UsageLedger(), load_excluded()
-    report = score_run(a.run_dir, metrics=a.metrics, evaluate_fn=ragas_evaluate_fn(api_key, ledger, fp),
-                       cache=EvalCache(), ledger=ledger, fp=fp, judge=judge_id(), excluded=excluded,
+    ledger, excluded, embeddings = UsageLedger(), load_excluded(), make_embeddings()
+    evaluators = [(key_fingerprint(k), ragas_evaluate_fn(k, ledger, key_fingerprint(k), embeddings))
+                  for k in api_keys]
+    report = score_run(a.run_dir, metrics=a.metrics, evaluators=evaluators,
+                       exhausted_errors=(openai.RateLimitError,), cache=EvalCache(), ledger=ledger,
+                       judge=judge_id(), excluded=excluded,
                        references={q.qid: q.human_answer for q in load_questions()},
                        batch_size=a.batch_size, limit=a.limit)
     per_q = ", ".join(f"{q}={t}" for q, t in report.per_question_tokens.items())
@@ -225,12 +277,15 @@ def main(argv: list[str]) -> int:
           f"{report.requests} requests ({per_q}); failures: {report.failures or 'none'}")
     print("tokens spent this run per group: "
           + (", ".join(f"{g}={t}" for g, t in report.per_group_tokens.items()) or "none (all cached)"))
-    requests, tokens = ledger.used_today(fp, datetime.now(timezone.utc))
-    print(f"key {fp} today (UTC): {requests}/{ledger.limits.rpd} requests, {tokens}/{ledger.limits.tpd} tokens; "
-          f"remaining {ledger.limits.rpd - requests} requests, {ledger.limits.tpd - tokens} tokens")
+    today = datetime.now(timezone.utc)
+    for i, (k_fp, _) in enumerate(evaluators, start=1):
+        requests, tokens = ledger.used_today(k_fp, today)
+        flag = " (rate-limited by Groq this run)" if k_fp in report.exhausted_keys else ""
+        print(f"key #{i} {k_fp} today (UTC): {requests}/{ledger.limits.rpd} requests, "
+              f"{tokens}/{ledger.limits.tpd} tokens{flag}")
     if report.stopped_for_budget:
-        print("stopped before the next batch: today's remaining budget for this key would not cover it. "
-              "Swap GROQ_API_KEY in .env or wait for the daily reset, then rerun the same command.")
+        print("stopped: no key has enough of today's budget left for the next batch. "
+              "Add keys to .env or wait for the daily reset (UTC midnight), then rerun the same command.")
         return 3
     summary = summarize(a.run_dir, excluded)
     print(json.dumps(summary["metrics"], indent=2))

@@ -4,8 +4,8 @@ import json
 import httpx
 import ragas
 
-from eval.acqpod.judge.groq import (GROQ_BASE_URL, JUDGE_MODEL, judge_id, key_fingerprint, make_client,
-                                    make_judge, make_metrics)
+from eval.acqpod.judge.groq import (GROQ_BASE_URL, JUDGE_MODEL, judge_id, key_fingerprint, load_api_keys,
+                                    make_client, make_judge, make_metrics)
 
 
 class _StubEmbeddings:
@@ -61,6 +61,14 @@ def test_make_metrics_names_and_weights():
     assert set(metrics) == {"context_precision", "context_recall", "faithfulness", "answer_correctness"}
     assert type(metrics["context_precision"]).__name__ == "ContextPrecisionWithReference"
     assert metrics["answer_correctness"].weights == [0.75, 0.25]
+
+
+def test_load_api_keys_orders_numbered_and_dedupes():
+    env = {"GROQ_API_KEY_2": "b", "GROQ_API_KEY_10": "d", "GROQ_API_KEY_1": "a", "GROQ_API_KEY": "a",
+           "GROQ_API_KEY_3": " ", "OTHER": "x"}
+    assert load_api_keys(env) == ["a", "b", "d"]
+    assert load_api_keys({"GROQ_API_KEY": "only"}) == ["only"]
+    assert load_api_keys({}) == []
 
 
 def test_fingerprint_hides_key():

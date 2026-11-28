@@ -2,8 +2,8 @@
 #   .\eval\docker_eval.ps1 [-Gpu] <module> [args...]
 # The container joins the compose network (Qdrant at http://qdrant:6333), reaches the host's Ollama
 # through host.docker.internal, reuses the model cache volume, and mounts the repo at /src.
-# Of .env, only GROQ_API_KEY (the RAGAS judge's key) is passed in, by name so its value never appears
-# on the command line; the rest of .env (e.g. LANGSMITH_TRACING) stays out of the container.
+# Of .env, only the RAGAS judge's keys (GROQ_API_KEY and GROQ_API_KEY_1, _2, ...) are passed in, by name
+# so their values never appear on the command line; the rest of .env (e.g. LANGSMITH_TRACING) stays out.
 # Start the stack with `docker compose -p rag-demo up -d` first. Before -Gpu jobs free the GPU:
 # `ollama stop qwen3:8b` and `docker compose -p rag-demo stop worker`.
 # A plain (non-advanced) param block: with [Parameter] attributes PowerShell adds common parameters such
@@ -13,9 +13,15 @@ if ($args.Count -lt 1) { Write-Error "usage: .\eval\docker_eval.ps1 [-Gpu] <modu
 $Module = $args[0]
 $ModuleArgs = @($args | Select-Object -Skip 1)
 
+$keyArgs = @()
 if (Test-Path .env) {
-    $line = Get-Content .env | Where-Object { $_ -match '^\s*GROQ_API_KEY\s*=' } | Select-Object -Last 1
-    if ($line) { $env:GROQ_API_KEY = ($line -replace '^\s*GROQ_API_KEY\s*=\s*', '').Trim().Trim('"').Trim("'") }
+    foreach ($line in Get-Content .env) {
+        if ($line -match '^\s*(GROQ_API_KEY(?:_\d+)?)\s*=\s*(.*)$') {
+            $name = $Matches[1]
+            Set-Item -Path "env:$name" -Value $Matches[2].Trim().Trim('"').Trim("'")
+            $keyArgs += @("-e", $name)
+        }
+    }
 }
 
 $dockerArgs = @("run", "--rm")
@@ -26,8 +32,8 @@ $dockerArgs += @(
     "-e", "QDRANT_URL=http://qdrant:6333",
     "-e", "OLLAMA_HOST=http://host.docker.internal:11434",
     "-e", "FASTEMBED_CACHE_PATH=/root/.cache/huggingface/fastembed",
-    "-e", "PYTHONUNBUFFERED=1",
-    "-e", "GROQ_API_KEY",
+    "-e", "PYTHONUNBUFFERED=1"
+) + $keyArgs + @(
     "-v", "rag-demo_hf_cache:/root/.cache/huggingface",
     "-v", "${PWD}:/src",
     "-w", "/src",
