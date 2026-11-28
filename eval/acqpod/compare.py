@@ -1,6 +1,6 @@
 """Compare two scored runs and apply the adoption rule (spec 5.2).
 
-    python -m eval.acqpod.compare <old_run_dir> <new_run_dir> --out <dir>
+    python -m eval.acqpod.compare <old_run_dir> <new_run_dir> --out <dir> [--rule retrieval|asr]
 """
 import argparse
 import json
@@ -35,12 +35,22 @@ def decide(recall: str, precision: str, correctness: str | None) -> Decision:
     return Decision("adopt", rule)
 
 
+def guard(recall: str, correctness: str | None) -> Decision:
+    """Step 3 RAG guard (rule 2): adopt only if neither Context Recall nor Answer Correctness is
+    significantly worse than baseline."""
+    if recall == "worse" or correctness == "worse":
+        return Decision("keep", "guard")
+    if correctness is None:
+        return Decision("needs_answers", "guard")
+    return Decision("adopt", "guard")
+
+
 def _load(run_dir: Path) -> list[dict]:
     text = (run_dir / "ragas.jsonl").read_text(encoding="utf-8")
     return [json.loads(l) for l in text.splitlines() if l.strip()]
 
 
-def compare(old_rows: list[dict], new_rows: list[dict]) -> dict:
+def compare(old_rows: list[dict], new_rows: list[dict], rule: str = "retrieval") -> dict:
     out = {"metrics": {}}
     for m in METRICS:
         old = {r["qid"]: r.get(m) for r in old_rows if m in r}
@@ -55,13 +65,18 @@ def compare(old_rows: list[dict], new_rows: list[dict]) -> dict:
                              "most_improved": [q for q, d in reversed(diffs[-5:]) if d > 0],
                              "most_worsened": [q for q, d in diffs[:5] if d < 0]}
     v = {m: s["verdict"] for m, s in out["metrics"].items()}
-    out["decision"] = asdict(decide(v.get("context_recall", "same"), v.get("context_precision", "same"),
-                                    v.get("answer_correctness")))
+    if rule == "asr":
+        d = guard(v.get("context_recall", "same"), v.get("answer_correctness"))
+    else:
+        d = decide(v.get("context_recall", "same"), v.get("context_precision", "same"), v.get("answer_correctness"))
+    out["rule_set"] = rule
+    out["decision"] = asdict(d)
     return out
 
 
 def _markdown(old_dir: Path, new_dir: Path, report: dict) -> str:
-    lines = [f"# {old_dir.name} → {new_dir.name}", "",
+    prefix = "第 3 步 RAG 護欄：" if report.get("rule_set") == "asr" else ""
+    lines = [f"# {prefix}{old_dir.name} → {new_dir.name}", "",
              "| metric | mean diff (new − old) | 95% CI | CI width | n | verdict | dropped |",
              "|---|---|---|---|---|---|---|"]
     for m, s in report["metrics"].items():
@@ -73,7 +88,8 @@ def _markdown(old_dir: Path, new_dir: Path, report: dict) -> str:
         lines.append(f"- {m}: most improved {', '.join(s['most_improved']) or '-'}; "
                      f"most worsened {', '.join(s['most_worsened']) or '-'}")
     d = report["decision"]
-    lines += ["", f"**Decision: {d['action']}** (spec 5.2 rule {d['rule']}; rules fixed before the experiment)", ""]
+    basis = "step 3 RAG guard" if d["rule"] == "guard" else f"spec 5.2 rule {d['rule']}"
+    lines += ["", f"**Decision: {d['action']}** ({basis}; rules fixed before the experiment)", ""]
     return "\n".join(lines)
 
 
@@ -82,8 +98,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("old", type=Path)
     ap.add_argument("new", type=Path)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--rule", choices=("retrieval", "asr"), default="retrieval",
+                    help="retrieval: spec 5.2 rules (default); asr: step 3 RAG guard")
     a = ap.parse_args(argv)
-    report = compare(_load(a.old), _load(a.new))
+    report = compare(_load(a.old), _load(a.new), a.rule)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (a.out / "comparison.md").write_text(_markdown(a.old, a.new, report), encoding="utf-8")

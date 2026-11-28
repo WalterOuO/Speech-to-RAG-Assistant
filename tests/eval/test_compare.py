@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from eval.acqpod.compare import Decision, decide, main
+from eval.acqpod.compare import Decision, decide, guard, main
 
 
 @pytest.mark.parametrize("recall, precision, correctness, expected", [
@@ -35,3 +35,25 @@ def test_compare_cli_writes_report(tmp_path):
     assert recall["verdict"] == "better" and recall["dropped"] == ["q10"] and len(recall["ci"]) == 2
     assert "context_precision" in report["metrics"]
     assert (tmp_path / "cmp" / "comparison.md").exists()
+
+
+@pytest.mark.parametrize("recall, correctness, expected", [
+    ("same", "same", Decision("adopt", "guard")),
+    ("worse", "same", Decision("keep", "guard")),
+    ("same", "worse", Decision("keep", "guard")),
+    ("better", None, Decision("needs_answers", "guard")),
+])
+def test_guard_rule(recall, correctness, expected):
+    assert guard(recall, correctness) == expected
+
+
+def test_compare_cli_asr_rule_uses_guard(tmp_path):
+    old = [{"context_recall": 0.5, "answer_correctness": 0.5} for _ in range(10)]
+    new = [{"context_recall": 0.5, "answer_correctness": 0.5} for _ in range(10)]
+    _run(tmp_path / "old", old)
+    _run(tmp_path / "new", new)
+    out = tmp_path / "cmp"
+    assert main([str(tmp_path / "old"), str(tmp_path / "new"), "--out", str(out), "--rule", "asr"]) == 0
+    report = json.loads((out / "comparison.json").read_text(encoding="utf-8"))
+    assert report["decision"] == {"action": "adopt", "rule": "guard"}
+    assert "第 3 步 RAG 護欄" in (out / "comparison.md").read_text(encoding="utf-8")
