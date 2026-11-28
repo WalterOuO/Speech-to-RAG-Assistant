@@ -6,10 +6,12 @@ Source plan: Task 2 的 split/index 與 process_audio_task 部分；Review Focus
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `split_transcript` 用設定的 CHUNK_SIZE / CHUNK_OVERLAP，chunk_id 連續編號
-- [ ] `index_transcript` 寫入指定 collection 並回傳 chunk 數；`""`、`"   \n"` 回 0 且不呼叫 vector store
-- [ ] `process_audio_task` 改成呼叫 `index_transcript`；成功、靜音、失敗（`failed: <msg>` 並重新拋出）三種情況有測試
-- [ ] `DTEST tests/` 全部通過
-- [ ] commit
+另外先抽出 `transcribe(audio_path)`（仍是 Whisper），task 測試改 patch 它，04 只需換掉 `transcribe` 的內部。
+
+- [x] `split_transcript` 用設定的 CHUNK_SIZE / CHUNK_OVERLAP，chunk_id 連續編號
+- [x] `index_transcript` 寫入指定 collection 並回傳 chunk 數；`""`、`"   \n"` 回 0 且不呼叫 vector store
+- [x] `process_audio_task` 改成呼叫 `index_transcript`；成功、靜音、失敗（`failed: <msg>` 並重新拋出）三種情況有測試
+- [x] `DTEST tests/` 全部通過（66 passed）
+- [x] commit
