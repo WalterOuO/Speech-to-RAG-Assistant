@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 刪掉 span 評估；建好 RAGAS 評分（Groq `gpt-oss-120b` judge、三種快取、限流、分批、按 key 記額度）、成對 bootstrap 與採用規則；凍結題目排除名單；在 `acqpod_baseline` 上分批跑出第一份四指標 baseline。
+**Goal:** 刪掉 span 評估；建好 RAGAS 評分（Groq `gpt-oss-120b` judge、三種快取、限流、分批、按 key 記額度）、成對 bootstrap 與採用規則；凍結題目排除名單；在 `acqpod_baseline` 上試評 2 題、量出實際用量。完整的 baseline 是 spec 第 2 步，另有計畫。
 
 **Architecture:**
 - runner 用產品的 `retrieve` / `generate` 產生逐題的 contexts 和答案，寫成 `answers.jsonl`。
@@ -420,26 +420,3 @@
     - 合理的 `--batch-size`
 
   使用者決定要繼續、換 key 或升級付費之前，不往下做。
-
-### Task 11: 第 2 步：分批跑完 baseline，寫結論
-
-- [ ] **Step 1: 分批評分。** 重複執行 `.\eval\docker_eval.ps1 eval.acqpod.judge.score eval/results/01-setup/baseline_run1 --metrics all --batch-size <Task 10 定的值>`。
-  - exit code 3（額度不夠）時，把印出的已用和剩餘額度交給使用者，等使用者換 key 或等到隔天，再用同樣的指令續跑。
-  - 其他錯誤時，把訊息原文交給使用者。
-- [ ] **Step 1b: 移到第 2 步的目錄。** 評分跑完後，用 `git mv`（或還沒追蹤時直接移動）把 `eval/results/01-setup/baseline_run1` 移到 `eval/results/02-baseline/`（spec 第 2 步）。快取的 key 只看內容，不受路徑影響。以下步驟的路徑都改用新目錄，README 寫在 `eval/results/02-baseline/README.md`，1a–1c 的結論仍寫在 `eval/results/01-setup/README.md`。
-- [ ] **Step 2: 確認完整。** `ragas.json` 涵蓋所有沒被排除的題目；有失敗的話，列出 qid 和指標。
-- [ ] **Step 3: 寫 `eval/results/01-setup/README.md`。**
-  - 1a、1b 的結論：turbo 上線、27 集轉錄 49.5 分鐘、4445 個 chunk。
-  - 1c 的結論：
-    - 四個指標的 baseline 平均值和 n
-    - 排除名單和理由
-    - RAGAS 和 openai 的版本、judge 設定（model、temperature 0、`reasoning_effort`）、embedding、權重
-    - 這一輪實際花了多少 Groq 用量
-  - 已知限制（spec 5.2、5.4）：
-    - judge 沒有驗證、沒有做穩定性檢查（temperature 0 仍可能不完全一樣）
-    - 沒有保留測試集
-    - 索引只有 27 集
-- [ ] **Step 4: Commit。**
-  - `git add eval/results/01-setup/baseline_run1 eval/results/01-setup/README.md eval/results/eval_cache.json eval/results/groq_usage.json`
-  - 訊息 `feat(eval): RAGAS baseline on acqpod_baseline`
-  - 這些檔案含 Kaggle 的題目和逐字稿內容，push 到公開 remote 前要先問使用者。
