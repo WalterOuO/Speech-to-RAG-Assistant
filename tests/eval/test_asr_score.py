@@ -82,3 +82,17 @@ def test_draft_regions_finds_30_word_gap(tmp_path, monkeypatch, inserted, expect
 
     assert regions == {"ep_a": expected}
     assert "ep_a" in review
+
+
+def test_freeze_decisions_keeps_only_confirmed_regions_for_every_episode():
+    import pytest
+
+    from eval.acqpod.asr.freeze_regions import freeze_decisions
+
+    decisions = [{"episode": "ep_a", "ref": [10, 250], "exclude": True},
+                 {"episode": "ep_a", "ref": [900, 900], "exclude": True},
+                 {"episode": "ep_b", "ref": [5, 300], "exclude": False}]
+    assert freeze_decisions(decisions, ["ep_a", "ep_b", "ep_c"]) == {
+        "ep_a": [[10, 250], [900, 900]], "ep_b": [], "ep_c": []}
+    with pytest.raises(ValueError, match="ep_b"):
+        freeze_decisions([{"episode": "ep_b", "ref": [1, 2], "exclude": None}], ["ep_b"])

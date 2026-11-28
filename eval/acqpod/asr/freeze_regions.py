@@ -41,10 +41,36 @@ def draft_regions(baseline: Path, root: Path = DATA_ROOT) -> tuple[dict, str]:
     return regions, "\n".join(lines)
 
 
+def freeze_decisions(decisions: list[dict], episodes=EPISODES) -> dict[str, list[list[int]]]:
+    """The reviewed regions marked exclude: true, per episode (every episode present, [] if none).
+    Regions not in the decision list (the short ones) are not excluded."""
+    undecided = sorted({d["episode"] for d in decisions if not isinstance(d.get("exclude"), bool)})
+    if undecided:
+        raise ValueError(f"set exclude to true or false for every region in: {', '.join(undecided)}")
+    frozen = {ep: [] for ep in episodes}
+    for d in decisions:
+        if d["exclude"]:
+            frozen[d["episode"]].append(list(d["ref"]))
+    return {ep: sorted(r) for ep, r in frozen.items()}
+
+
 def main() -> None:
+    from eval.acqpod.asr.score import FROZEN_REGIONS
+
     ap = argparse.ArgumentParser()
-    ap.add_argument("--baseline", type=Path, required=True)
+    ap.add_argument("--baseline", type=Path, help="draft the regions from this transcript folder")
+    ap.add_argument("--freeze", type=Path, help="freeze the regions marked exclude: true in this decision file")
     args = ap.parse_args()
+    if args.freeze:
+        if FROZEN_REGIONS.exists():
+            raise SystemExit(f"{FROZEN_REGIONS} already exists; the regions are frozen and are not overwritten")
+        frozen = freeze_decisions(json.loads(args.freeze.read_text(encoding="utf-8")))
+        FROZEN_REGIONS.parent.mkdir(parents=True, exist_ok=True)
+        FROZEN_REGIONS.write_text(json.dumps(frozen, indent=1) + "\n", encoding="utf-8")
+        print(f"froze {sum(map(len, frozen.values()))} regions -> {FROZEN_REGIONS}")
+        return
+    if not args.baseline:
+        ap.error("give --baseline to draft or --freeze to freeze")
     regions, review = draft_regions(args.baseline)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "regions_draft.json").write_text(json.dumps(regions, indent=1), encoding="utf-8")
