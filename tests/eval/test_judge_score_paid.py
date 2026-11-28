@@ -1,6 +1,8 @@
 import json
 import threading
 
+import pytest
+
 from eval.acqpod.judge.budget import UsageLedger
 from eval.acqpod.judge.cache import EvalCache
 from eval.acqpod.judge.groq import PAID_KEY_ENV, load_api_keys, load_paid_key
@@ -74,6 +76,38 @@ def test_cache_is_shared_with_the_free_scorer(tmp_path):
     worker = FakeEvaluate()
     report = _paid(run, refs, [worker], tmp_path, cache=EvalCache(cache_path))
     assert worker.calls == [] and report.tokens == 0
+
+
+class _CachedEvaluate(FakeEvaluate):
+    """Also reports Groq prompt-cache usage: 800 prompt tokens per call, 600 of them cached."""
+
+    def __call__(self, sample, names):
+        out = super().__call__(sample, names)
+        return (*out, {"prompt_tokens": 800, "cached_tokens": 600})
+
+
+@pytest.mark.parametrize("scorer", ["free", "paid"])
+def test_groq_cached_tokens_are_recorded_per_group_and_run(tmp_path, scorer):
+    run = tmp_path / "run"
+    refs = _write_run(run, n=2)
+    cache = EvalCache(tmp_path / "cache.json")
+    common = dict(metrics="all", cache=cache, judge=J, excluded=frozenset(), references=refs, now=lambda: T0,
+                  embedding_model=EMB)
+    if scorer == "free":
+        report = score_run(run, evaluate_fn=_CachedEvaluate(), fp="fp", ledger=UsageLedger(tmp_path / "u.json"),
+                           **common)
+    else:
+        report = score_run_paid(run, evaluators=[_CachedEvaluate()], **common)
+    rows = _rows(run)
+    assert all(r["usage"][g]["prompt_tokens"] == 800 and r["usage"][g]["cached_tokens"] == 600
+               for r in rows for g in ("retrieval", "faithfulness", "answer_correctness"))
+    assert (report.prompt_tokens, report.cached_tokens) == (2 * 3 * 800, 2 * 3 * 600)
+    # a later cache hit replays the stored usage, including the Groq cache figures
+    if scorer == "paid":
+        again = score_run_paid(run, evaluators=[_CachedEvaluate()], **common)
+        assert again.cached_tokens == 0
+        assert all(r["usage"]["retrieval"]["cached_tokens"] == 600 and r["usage"]["retrieval"]["cached"]
+                   for r in _rows(run))
 
 
 def test_a_judge_error_fails_only_that_group_and_is_not_cached(tmp_path):

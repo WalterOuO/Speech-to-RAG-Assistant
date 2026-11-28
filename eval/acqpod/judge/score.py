@@ -30,8 +30,31 @@ RETRIEVAL = ("context_precision", "context_recall")
 GENERATION = ("faithfulness", "answer_correctness")
 ALL_METRICS = RETRIEVAL + GENERATION
 
-# (sample, metric names) -> (scores, tokens, requests, judge replies per metric)
-EvaluateFn = Callable[[dict, tuple[str, ...]], tuple[dict[str, float], int, int, dict[str, list]]]
+# (sample, metric names) -> (scores, tokens, requests, judge replies per metric[, groq prompt cache])
+# The optional fifth item is {"prompt_tokens": n, "cached_tokens": m} from Groq's usage.prompt_tokens_details.
+EvaluateFn = Callable[[dict, tuple[str, ...]], tuple]
+
+
+class GroupUsage:
+    """Accumulates one cache group's judge calls (a NaN is retried once, so a group can take two)."""
+
+    def __init__(self):
+        self.tokens, self.requests, self.replies = 0, 0, {}
+        self.prompt_tokens = self.cached_tokens = None  # None: the evaluator reported no Groq cache figures
+
+    def add(self, result) -> dict[str, float]:
+        got, tokens, requests, replies, *extra = result
+        self.tokens, self.requests, self.replies = self.tokens + tokens, self.requests + requests, replies
+        if extra:
+            self.prompt_tokens = (self.prompt_tokens or 0) + extra[0].get("prompt_tokens", 0)
+            self.cached_tokens = (self.cached_tokens or 0) + extra[0].get("cached_tokens", 0)
+        return got
+
+    def usage(self) -> dict:
+        out = {"tokens": self.tokens, "requests": self.requests}
+        if self.cached_tokens is not None:
+            out.update(prompt_tokens=self.prompt_tokens, cached_tokens=self.cached_tokens)
+        return out
 
 
 @dataclass
@@ -41,6 +64,8 @@ class ScoreReport:
     stopped_for_budget: bool = False
     tokens: int = 0
     requests: int = 0
+    prompt_tokens: int = 0  # Groq prompt caching, spent this run: input tokens, and how many hit the cache
+    cached_tokens: int = 0
     per_question_tokens: dict[str, int] = field(default_factory=dict)
     per_group_tokens: dict[str, int] = field(default_factory=dict)  # spent this run, per cache group
     keys_used: list[str] = field(default_factory=list)  # fingerprints, in the order they were used
@@ -171,21 +196,21 @@ def score_run(run_dir: Path, *, metrics: str, cache: EvalCache, ledger: UsageLed
                 usage[group] = {**details.get("usage", {"tokens": None, "requests": None}), "cached": True}
                 replies.update(details.get("judge_replies", {}))
             else:
-                got, g_tokens, g_requests, g_replies = {}, 0, 0, {}
+                got, g = {}, GroupUsage()
                 for _attempt in range(2):  # a NaN gets one retry
-                    got, tokens, requests, g_replies = call(sample, names, questions_left)
-                    g_tokens, g_requests = g_tokens + tokens, g_requests + requests
+                    got = g.add(call(sample, names, questions_left))
                     if not any(math.isnan(v) for v in got.values()):
                         break
-                q_tokens, q_requests = q_tokens + g_tokens, q_requests + g_requests
-                report.per_group_tokens[group] = report.per_group_tokens.get(group, 0) + g_tokens
-                usage[group] = {"tokens": g_tokens, "requests": g_requests, "cached": False}
-                replies.update(g_replies)
+                q_tokens, q_requests = q_tokens + g.tokens, q_requests + g.requests
+                report.per_group_tokens[group] = report.per_group_tokens.get(group, 0) + g.tokens
+                report.prompt_tokens += g.prompt_tokens or 0
+                report.cached_tokens += g.cached_tokens or 0
+                usage[group] = {**g.usage(), "cached": False}
+                replies.update(g.replies)
                 nan = [n for n in names if math.isnan(got.get(n, math.nan))]
                 report.failures += [(qid, n) for n in nan]
                 if not nan:
-                    cache.put(key, got, details={"usage": {"tokens": g_tokens, "requests": g_requests},
-                                                 "judge_replies": g_replies})
+                    cache.put(key, got, details={"usage": g.usage(), "judge_replies": g.replies})
             scores.update({n: (None if math.isnan(got.get(n, math.nan)) else got[n]) for n in names})
         if q_requests:
             measured["tokens"] += q_tokens
@@ -244,6 +269,12 @@ def summarize(run_dir: Path, excluded: frozenset[str]) -> dict:
     return summary
 
 
+def groq_cache_line(report: ScoreReport) -> str:
+    rate = f"{report.cached_tokens / report.prompt_tokens:.1%}" if report.prompt_tokens else "-"
+    return (f"Groq prompt cache this run: {report.cached_tokens} of {report.prompt_tokens} input tokens "
+            f"served from cache ({rate})")
+
+
 def _api_error(e: BaseException):
     """The openai/httpx error behind `e`, if any: instructor and tenacity wrap the original exception."""
     import httpx
@@ -299,9 +330,10 @@ def ragas_evaluate_fn(api_key: str, ledger: UsageLedger, fp: str, embeddings=Non
         return out, replies
 
     def evaluate(sample, names):
-        tokens, requests = meter.tokens, meter.requests
+        tokens, requests, prompt, cached = meter.tokens, meter.requests, meter.prompt_tokens, meter.cached_tokens
         out, replies = loop.run_until_complete(one(sample, names))
-        return out, meter.tokens - tokens, meter.requests - requests, replies
+        return (out, meter.tokens - tokens, meter.requests - requests, replies,
+                {"prompt_tokens": meter.prompt_tokens - prompt, "cached_tokens": meter.cached_tokens - cached})
 
     return evaluate
 
@@ -338,6 +370,7 @@ def main(argv: list[str]) -> int:
           f"{report.requests} requests ({per_q}); failures: {report.failures or 'none'}")
     print("tokens spent this run per group: "
           + (", ".join(f"{g}={t}" for g, t in report.per_group_tokens.items()) or "none (all cached)"))
+    print(groq_cache_line(report))
     today = datetime.now(timezone.utc)
     for i, (k_fp, _) in enumerate(evaluators, start=1):
         requests, tokens = ledger.used_today(k_fp, today)

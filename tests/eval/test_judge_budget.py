@@ -95,6 +95,36 @@ def test_meter_records_usage_through_client(tmp_path):
     assert led.asked == [0, 100]
 
 
+def test_meter_records_groq_cached_prompt_tokens(tmp_path):
+    led = _ledger(tmp_path)
+
+    async def no_sleep(seconds):
+        pass
+
+    meter = GroqMeter(led, "aaa", clock=lambda: T0, sleep=no_sleep)
+    usages = iter([{"prompt_tokens": 1000, "completion_tokens": 50, "total_tokens": 1050,
+                    "prompt_tokens_details": {"cached_tokens": 768}},
+                   {"prompt_tokens": 900, "completion_tokens": 40, "total_tokens": 940}])
+
+    def handler(request):
+        return httpx.Response(200, json={"id": "x", "object": "chat.completion", "created": 0, "model": "m",
+                                         "choices": [{"index": 0, "finish_reason": "stop",
+                                                      "message": {"role": "assistant", "content": "ok"}}],
+                                         "usage": next(usages)})
+
+    client = make_client("k", event_hooks=meter.hooks(), transport=httpx.MockTransport(handler))
+
+    async def two():
+        for _ in range(2):
+            await client.chat.completions.create(model="m", messages=[{"role": "user", "content": "hi"}])
+
+    asyncio.run(two())
+    assert (meter.tokens, meter.prompt_tokens, meter.cached_tokens) == (1990, 1900, 768)
+    assert led.used_today("aaa", T0) == (2, 1990)  # the daily budget still counts every token
+    assert led.cached_today("aaa", T0) == (1900, 768)
+    assert _ledger(tmp_path).cached_today("aaa", T0) == (1900, 768)
+
+
 def test_meter_keeps_each_judge_reply(tmp_path):
     led = _ledger(tmp_path)
 

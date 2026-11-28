@@ -27,7 +27,8 @@ from typing import Callable
 from .budget import Limits, UsageLedger
 from .cache import EvalCache, JudgeId
 from .refusal_fix import fix_row
-from .score import GENERATION, EvaluateFn, ScoreReport, ScorerLock, _groups, _write_rows, load_answers
+from .score import (GENERATION, EvaluateFn, GroupUsage, ScoreReport, ScorerLock, _groups, _write_rows,
+                    groq_cache_line, load_answers)
 
 PAID_USAGE_PATH = Path("eval/results/groq_usage_paid.json")
 
@@ -39,9 +40,9 @@ class LockedLedger(UsageLedger):
         super().__init__(*args, **kw)
         self._lock = threading.Lock()
 
-    def record(self, fp, tokens, now):
+    def record(self, fp, tokens, now, **kw):
         with self._lock:
-            super().record(fp, tokens, now)
+            super().record(fp, tokens, now, **kw)
 
     def wait_seconds(self, fp, now, next_tokens):
         with self._lock:
@@ -85,12 +86,11 @@ def score_run_paid(run_dir: Path, *, metrics: str, evaluators: list[EvaluateFn],
                 usage[group] = {**details.get("usage", {"tokens": None, "requests": None}), "cached": True}
                 replies.update(details.get("judge_replies", {}))
             else:
-                got, g_tokens, g_requests, g_replies, error = {}, 0, 0, {}, None
+                got, g, error = {}, GroupUsage(), None
                 fn = idle.get()
                 try:
                     for _attempt in range(2):  # a NaN gets one retry
-                        got, tokens, requests, g_replies = fn(sample, names)
-                        g_tokens, g_requests = g_tokens + tokens, g_requests + requests
+                        got = g.add(fn(sample, names))
                         if not any(math.isnan(v) for v in got.values()):
                             break
                 except Exception as e:  # still failing after the client's own retries: leave it for a rerun
@@ -98,19 +98,20 @@ def score_run_paid(run_dir: Path, *, metrics: str, evaluators: list[EvaluateFn],
                     print(f"  {qid} {group}: judge error ({error})", file=sys.stderr)
                 finally:
                     idle.put(fn)
-                q_tokens, q_requests = q_tokens + g_tokens, q_requests + g_requests
-                usage[group] = {"tokens": g_tokens, "requests": g_requests, "cached": False}
+                q_tokens, q_requests = q_tokens + g.tokens, q_requests + g.requests
+                usage[group] = {**g.usage(), "cached": False}
                 if error:
                     usage[group]["error"] = error
-                replies.update(g_replies)
+                replies.update(g.replies)
                 nan = [n for n in names if math.isnan(got.get(n, math.nan))]
                 failed += [(qid, n) for n in nan]
                 if not nan:
                     with lock:
-                        cache.put(key, got, details={"usage": {"tokens": g_tokens, "requests": g_requests},
-                                                     "judge_replies": g_replies})
+                        cache.put(key, got, details={"usage": g.usage(), "judge_replies": g.replies})
                 with lock:
-                    report.per_group_tokens[group] = report.per_group_tokens.get(group, 0) + g_tokens
+                    report.per_group_tokens[group] = report.per_group_tokens.get(group, 0) + g.tokens
+                    report.prompt_tokens += g.prompt_tokens or 0
+                    report.cached_tokens += g.cached_tokens or 0
             scores.update({n: (None if math.isnan(got.get(n, math.nan)) else got[n]) for n in names})
         with lock:
             report.failures += failed
@@ -185,12 +186,15 @@ def main(argv: list[str]) -> int:
                   f"{report.requests} requests; per group: "
                   + (", ".join(f"{g}={t}" for g, t in report.per_group_tokens.items()) or "none (all cached)")
                   + f"; failures: {report.failures or 'none'}")
+            print(groq_cache_line(report))
             summary = summarize(run_dir, excluded)
             print(json.dumps(summary["metrics"], indent=2))
             failed = failed or any(f not in [(q, n) for q in summary["empty_answers"] for n in GENERATION]
                                    for f in report.failures)
         requests, tokens = ledger.used_today(fp, datetime.now(timezone.utc))
-        print(f"paid key {fp} today (UTC): {requests} requests, {tokens} tokens")
+        prompt, cached = ledger.cached_today(fp, datetime.now(timezone.utc))
+        print(f"paid key {fp} today (UTC): {requests} requests, {tokens} tokens; "
+              f"Groq prompt cache {cached} of {prompt} input tokens")
     return 4 if failed else 0
 
 
