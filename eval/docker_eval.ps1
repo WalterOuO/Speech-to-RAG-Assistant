@@ -6,11 +6,12 @@
 # on the command line; the rest of .env (e.g. LANGSMITH_TRACING) stays out of the container.
 # Start the stack with `docker compose -p rag-demo up -d` first. Before -Gpu jobs free the GPU:
 # `ollama stop qwen3:8b` and `docker compose -p rag-demo stop worker`.
-param(
-    [switch]$Gpu,
-    [Parameter(Mandatory = $true, Position = 0)][string]$Module,
-    [Parameter(ValueFromRemainingArguments = $true)][string[]]$ModuleArgs
-)
+# A plain (non-advanced) param block: with [Parameter] attributes PowerShell adds common parameters such
+# as -OutVariable, and then a module flag like `--out` fails as an ambiguous abbreviation of them.
+param([switch]$Gpu)
+if ($args.Count -lt 1) { Write-Error "usage: .\eval\docker_eval.ps1 [-Gpu] <module> [args...]"; exit 2 }
+$Module = $args[0]
+$ModuleArgs = @($args | Select-Object -Skip 1)
 
 if (Test-Path .env) {
     $line = Get-Content .env | Where-Object { $_ -match '^\s*GROQ_API_KEY\s*=' } | Select-Object -Last 1
