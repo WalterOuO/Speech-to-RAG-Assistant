@@ -9,8 +9,9 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from app.celery_app import celery
 from app.config import settings
-from app.db.vector_store import get_vector_store
+from app.db.vector_store import get_llm, get_vector_store
 from app.services.chunking import build_header, sentence_chunks
+from app.services.summary import summarize_episode
 from app.db.status_db import update_status
 
 
@@ -51,11 +52,17 @@ def split_transcript(transcript: str, filename: str, summary: str | None = None)
     return docs
 
 
-def index_transcript(transcript: str, filename: str, collection_name: str | None = None) -> int:
-    """Write the transcript's chunks into the collection; returns the chunk count (0 for silent audio)."""
+def index_transcript(transcript: str, filename: str, collection_name: str | None = None,
+                     summary: str | None = None) -> int:
+    """Write the transcript's chunks into the collection; returns the chunk count (0 for silent audio).
+
+    With EPISODE_HEADER and EPISODE_SUMMARY on, a missing `summary` is written by the LLM first."""
     if not transcript.strip():
         return 0
-    chunks = split_transcript(transcript, filename)
+    if settings.EPISODE_HEADER and settings.EPISODE_SUMMARY and summary is None:
+        llm = get_llm()
+        summary = summarize_episode(transcript, lambda prompt: str(llm.invoke(prompt)))
+    chunks = split_transcript(transcript, filename, summary)
     get_vector_store(collection_name).add_documents(chunks)
     return len(chunks)
 
