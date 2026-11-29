@@ -3,7 +3,37 @@ import random
 
 import pytest
 
-from eval.acqpod.stats import paired, paired_bootstrap, verdict
+from eval.acqpod.stats import episode_bootstrap, paired, paired_bootstrap, verdict
+
+
+def test_episode_bootstrap_mean_is_the_question_mean():
+    old, new = [0.0, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0]
+    mean, lo, hi = episode_bootstrap(old, new, ["a", "a", "b", "c"])
+    assert mean == pytest.approx(0.25)
+    assert lo <= mean <= hi
+
+
+def test_episode_bootstrap_constant_shift_has_no_spread():
+    mean, lo, hi = episode_bootstrap([0.2] * 6, [0.5] * 6, ["a", "a", "b", "b", "c", "c"])
+    assert (mean, lo, hi) == pytest.approx((0.3, 0.3, 0.3))
+
+
+def test_episode_bootstrap_is_wider_when_an_episode_moves_together():
+    # every question of an episode moves the same way: resampling questions treats them as independent
+    groups = [e for e in "abcdefghij" for _ in range(5)]
+    diffs = {e: (1.0 if i % 2 else -1.0) for i, e in enumerate("abcdefghij")}
+    old = [0.0] * len(groups)
+    new = [diffs[g] for g in groups]
+    _, q_lo, q_hi = paired_bootstrap(old, new)
+    _, e_lo, e_hi = episode_bootstrap(old, new, groups)
+    assert e_hi - e_lo > 1.5 * (q_hi - q_lo)
+
+
+def test_episode_bootstrap_deterministic_by_seed_and_checks_lengths():
+    args = ([0.1, 0.4, 0.3], [0.5, 0.2, 0.9], ["a", "b", "c"])
+    assert episode_bootstrap(*args, seed=3) == episode_bootstrap(*args, seed=3)
+    with pytest.raises(ValueError):
+        episode_bootstrap([0.1], [0.2, 0.3], ["a", "b"])
 
 
 def test_bootstrap_constant_shift():

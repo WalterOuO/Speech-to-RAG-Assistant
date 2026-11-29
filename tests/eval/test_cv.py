@@ -87,3 +87,16 @@ def test_cross_validate_scores_each_question_once_on_its_test_fold():
     assert abs(cr["mean_diff"] - (0 + 0 + (0 - 0.5)) / 4) < 1e-9  # only fold 2 changes: q4 0.5 -> 0
     assert out["full"]["choice"] == "data_opt"  # all four questions: v1 mean diff 0
     json.dumps(out)  # serialisable
+
+
+def test_cross_validate_adds_an_episode_level_interval_when_episodes_are_given():
+    runs = {"data_opt": rows([0.5] * 4, [0.5] * 4), "v1": rows([1, 1, 0, 0], [0.5] * 4)}
+    for v in ("v2", "v3", "v4"):
+        runs[v] = runs["v1"]
+    frozen = {"folds": [{"episodes": ["a"], "qids": ["q1"]}, {"episodes": ["b"], "qids": ["q2", "q3"]},
+                        {"episodes": ["c"], "qids": ["q4"]}]}
+    out = cross_validate(runs, frozen, episode_of={"q1": "a", "q2": "b", "q3": "b", "q4": "c"})
+    cr = out["pooled"]["context_recall"]
+    assert cr["ci_episode"][0] <= cr["mean_diff"] <= cr["ci_episode"][1]
+    assert cr["verdict_episode"] in ("better", "same", "worse")
+    assert "ci_episode" not in cross_validate(runs, frozen)["pooled"]["context_recall"]
