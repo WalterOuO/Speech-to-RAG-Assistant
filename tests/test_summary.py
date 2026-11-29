@@ -22,6 +22,13 @@ def test_one_call_per_segment_plus_one_merge():
     assert all(" ".join(["w"] * 10) in c for c in calls[:3])
 
 
+def test_summary_is_cut_to_the_word_limit_and_the_prompt_uses_it():
+    calls = []
+    out = summarize_episode("Costco sells hot dogs.", lambda p: calls.append(p) or " ".join(["word"] * 80))
+    assert len(out.split()) == MAX_SUMMARY_WORDS
+    assert f"at most {MAX_SUMMARY_WORDS} words" in calls[-1]
+
+
 def test_short_transcript_is_one_segment():
     calls = []
     summarize_episode("Costco sells hot dogs.", lambda p: calls.append(p) or "S.")

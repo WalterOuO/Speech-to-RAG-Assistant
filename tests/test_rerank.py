@@ -38,6 +38,7 @@ def test_retrieve_reranks_candidates(monkeypatch):
 def test_retrieve_reranks_before_windowing(monkeypatch):
     monkeypatch.setattr(settings, "RERANK_MODEL", "m")
     monkeypatch.setattr(settings, "RAG_WINDOW", 1)
+    monkeypatch.setattr(settings, "CHUNK_STRATEGY", "sentences")
     hits = [Document(page_content=str(i)) for i in range(3)]
     with patch("app.services.rag_service.get_vector_store") as gvs, \
          patch("app.services.rag_service.get_scorer", return_value=lambda p: [0, 2, 1]), \

@@ -19,6 +19,7 @@ def test_retrieve_uses_top_k_and_named_collection():
 def test_retrieve_with_window_asks_for_candidates(monkeypatch):
     from app.config import settings
     monkeypatch.setattr(settings, "RAG_WINDOW", 1)
+    monkeypatch.setattr(settings, "CHUNK_STRATEGY", "sentences")
     with patch("app.services.rag_service.get_vector_store") as gvs, \
          patch("app.services.rag_service.expand_windows", return_value=["w"]) as ew:
         assert rag_service.retrieve("q", collection_name="c") == ["w"]

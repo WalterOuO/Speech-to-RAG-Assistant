@@ -16,8 +16,8 @@ SEGMENT_PROMPT = (
     "discussed. Reply with the summary only.\n\n{text}"
 )
 MERGE_PROMPT = (
-    "Combine these partial summaries of one podcast episode into one summary of at most 50 words naming the "
-    "company and the main topics. Reply with the summary only.\n\n{text}"
+    f"Combine these partial summaries of one podcast episode into one summary of at most {MAX_SUMMARY_WORDS} "
+    "words naming the company and the main topics. Reply with the summary only.\n\n{text}"
 )
 _THINK = re.compile(r"<think>.*?</think>", re.S)
 
@@ -30,4 +30,6 @@ def summarize_episode(transcript: str, llm: Callable[[str], str]) -> str:
     words = transcript.split()
     segments = [" ".join(words[i:i + SEGMENT_WORDS]) for i in range(0, len(words), SEGMENT_WORDS)]
     partial = [_ask(llm, SEGMENT_PROMPT.format(text=s)) for s in segments]
-    return _ask(llm, MERGE_PROMPT.format(text="\n".join(f"- {p}" for p in partial)))
+    merged = _ask(llm, MERGE_PROMPT.format(text="\n".join(f"- {p}" for p in partial)))
+    # the header goes in front of every chunk of the episode, so a long reply must not swamp the chunks
+    return " ".join(merged.split()[:MAX_SUMMARY_WORDS])

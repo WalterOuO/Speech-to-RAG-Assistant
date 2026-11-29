@@ -1,3 +1,6 @@
+from unittest.mock import patch
+
+import pytest
 from langchain_core.documents import Document
 
 from app.services.rag_service import expand_windows
@@ -36,6 +39,17 @@ def test_overlapping_windows_are_skipped():
 def test_same_ids_in_other_episodes_do_not_overlap():
     out = expand_windows([_doc("e.mp3", 0), _doc("f.mp3", 0)], k=2, window=1, fetch=fetch)
     assert [d.metadata["source_audio"] for d in out] == ["e.mp3", "f.mp3"]
+
+
+@pytest.mark.parametrize("strategy, overlap", [("chars", 0), ("sentences", 1)])
+def test_window_refuses_chunks_that_overlap(monkeypatch, strategy, overlap):
+    from app.config import settings
+    from app.services import rag_service
+    monkeypatch.setattr(settings, "RAG_WINDOW", 1)
+    monkeypatch.setattr(settings, "CHUNK_STRATEGY", strategy)
+    monkeypatch.setattr(settings, "CHUNK_OVERLAP_SENTENCES", overlap)
+    with patch("app.services.rag_service.get_vector_store"), pytest.raises(ValueError, match="RAG_WINDOW"):
+        rag_service.retrieve("q")
 
 
 def test_chunks_without_header_metadata_use_page_content():

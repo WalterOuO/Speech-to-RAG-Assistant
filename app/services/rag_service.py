@@ -46,6 +46,10 @@ def retrieve(question: str, k: int | None = None, collection_name: str | None = 
     (if set), then returned as neighbour windows (if set) or cut to k."""
     k = k or settings.RAG_TOP_K
     windowed = settings.RAG_WINDOW > 0
+    if windowed and (settings.CHUNK_STRATEGY != "sentences" or settings.CHUNK_OVERLAP_SENTENCES):
+        # windows are stitched from chunk bodies, which only join back into the text when chunks are
+        # sentence-aligned and do not overlap; anything else would repeat or glue text together
+        raise ValueError("RAG_WINDOW needs CHUNK_STRATEGY='sentences' and CHUNK_OVERLAP_SENTENCES=0")
     wide = windowed or bool(settings.RERANK_MODEL)
     hits = get_vector_store(collection_name).similarity_search(
         question, k=settings.RAG_CANDIDATES if wide else k)
