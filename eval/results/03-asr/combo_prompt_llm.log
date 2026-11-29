@@ -1,0 +1,641 @@
+=== llm_correct 11-29 06:13:03
+[0;93m2026-11-28 22:13:25.209925953 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+27 episodes to correct -> eval/results/03-asr/transcripts/prompt_llm
+airbnb {"paragraphs": 91, "reverted": 0}
+amazon_web_services {"paragraphs": 91, "reverted": 0}
+amazoncom {"paragraphs": 146, "reverted": 4}
+arena_show_part_ii_brooks_running_with_ceo_jim_weber {"paragraphs": 41, "reverted": 13}
+berkshire_hathaway_part_i {"paragraphs": 103, "reverted": 10}
+bitcoin {"paragraphs": 110, "reverted": 1}
+costco {"paragraphs": 102, "reverted": 0}
+disney_plus {"paragraphs": 80, "reverted": 1}
+doordash {"paragraphs": 101, "reverted": 0}
+enron {"paragraphs": 121, "reverted": 5}
+ethereum_with_packy_mccormick {"paragraphs": 105, "reverted": 1}
+ftx_with_sam_bankmanfried_mario_gabriele {"paragraphs": 58, "reverted": 2}
+lvmh {"paragraphs": 115, "reverted": 6}
+nintendos_origins {"paragraphs": 115, "reverted": 2}
+nvidia_part_i_the_gpu_company_19932006 {"paragraphs": 66, "reverted": 1}
+nvidia_part_ii_the_machine_learning_company_20062022 {"paragraphs": 76, "reverted": 0}
+nvidia_part_iii_the_dawn_of_the_ai_era_20222023 {"paragraphs": 96, "reverted": 0}
+peloton {"paragraphs": 74, "reverted": 1}
+porsche_with_doug_demuro {"paragraphs": 121, "reverted": 5}
+qualcomm {"paragraphs": 83, "reverted": 0}
+renaissance_technologies {"paragraphs": 105, "reverted": 11}
+spacex {"paragraphs": 89, "reverted": 2}
+the_electronic_arts_ipo_with_trip_hawkins {"paragraphs": 76, "reverted": 2}
+the_nba {"paragraphs": 93, "reverted": 3}
+visa {"paragraphs": 126, "reverted": 3}
+walmart {"paragraphs": 101, "reverted": 2}
+whatsapp {"paragraphs": 66, "reverted": 3}
+=== asr score 11-29 10:31:58
+airbnb                                   WER 0.1985  PN 340/378  occ 1204/1293
+amazon_web_services                      WER 0.1310  PN 399/431  occ 1496/1562
+amazoncom                                WER 0.1399  PN 670/733  occ 2575/2800
+arena_show_part_ii_brooks_running_with_c WER 0.2465  PN 238/270  occ 472/528
+berkshire_hathaway_part_i                WER 0.1650  PN 398/431  occ 1476/1550
+bitcoin                                  WER 0.1841  PN 342/375  occ 1127/1184
+costco                                   WER 0.1315  PN 400/425  occ 1716/1853
+disney_plus                              WER 0.1646  PN 393/423  occ 1708/1780
+doordash                                 WER 0.1780  PN 374/410  occ 1248/1338
+enron                                    WER 0.1084  PN 405/451  occ 1675/1797
+ethereum_with_packy_mccormick            WER 0.1856  PN 418/457  occ 1462/1558
+ftx_with_sam_bankmanfried_mario_gabriele WER 0.2026  PN 208/239  occ 483/537
+lvmh                                     WER 0.1185  PN 464/514  occ 1858/2028
+nintendos_origins                        WER 0.1161  PN 470/497  occ 2083/2154
+nvidia_part_i_the_gpu_company_19932006   WER 0.1852  PN 265/316  occ 923/1017
+nvidia_part_ii_the_machine_learning_comp WER 0.1829  PN 308/356  occ 983/1091
+nvidia_part_iii_the_dawn_of_the_ai_era_2 WER 0.1100  PN 336/367  occ 1433/1527
+peloton                                  WER 0.1705  PN 276/309  occ 946/1016
+porsche_with_doug_demuro                 WER 0.1799  PN 481/521  occ 2137/2275
+qualcomm                                 WER 0.1691  PN 386/424  occ 1232/1335
+renaissance_technologies                 WER 0.1069  PN 365/395  occ 1308/1416
+spacex                                   WER 0.1963  PN 399/426  occ 1276/1346
+the_electronic_arts_ipo_with_trip_hawkin WER 0.1695  PN 369/400  occ 1233/1286
+the_nba                                  WER 0.1806  PN 519/564  occ 1739/1835
+visa                                     WER 0.1192  PN 353/386  occ 1567/1713
+walmart                                  WER 0.1180  PN 403/429  occ 1586/1663
+whatsapp                                 WER 0.1773  PN 317/349  occ 1049/1122
+TOTAL                                    WER 0.1544  PN 10296/11276  occ 37995/40604  KW asr 130/156  reference 131/156
+=== rule 1 report 11-29 10:34:52
+# ASR 比較：prompt_llm vs baseline
+
+## 27 集合計
+
+| 指標 | baseline | prompt_llm | 差 |
+|---|---|---|---|
+| WER | 15.43% | 15.44% | +0.01 點 |
+| 專有名詞 unique | 10258/11276 | 10296/11276 | +38 |
+| 專有名詞 occurrence | 37806/40604 (93.1%) | 37995/40604 (93.6%) | +189 |
+| 答案關鍵詞（ASR 稿） | 130/156 | 130/156 | +0 |
+| 答案關鍵詞（參考稿） | 131/156 | 131/156 | |
+
+## 逐集
+
+| 集 | WER baseline | WER prompt_llm | 專有名詞 baseline | 專有名詞 prompt_llm |
+|---|---|---|---|---|
+| airbnb | 20.42% | 19.85% | 341/378 | 340/378 |
+| amazon_web_services | 12.71% | 13.10% | 398/431 | 399/431 |
+| amazoncom | 13.75% | 13.99% | 665/733 | 670/733 |
+| arena_show_part_ii_brooks_running_with_ceo_jim_weber | 24.07% | 24.65% | 241/270 | 238/270 |
+| berkshire_hathaway_part_i | 16.16% | 16.50% | 398/431 | 398/431 |
+| bitcoin | 19.06% | 18.41% | 339/375 | 342/375 |
+| costco | 13.12% | 13.15% | 399/425 | 400/425 |
+| disney_plus | 16.87% | 16.46% | 393/423 | 393/423 |
+| doordash | 18.54% | 17.80% | 370/410 | 374/410 |
+| enron | 10.59% | 10.84% | 403/451 | 405/451 |
+| ethereum_with_packy_mccormick | 18.59% | 18.56% | 417/457 | 418/457 |
+| ftx_with_sam_bankmanfried_mario_gabriele | 20.55% | 20.26% | 210/239 | 208/239 |
+| lvmh | 11.49% | 11.85% | 463/514 | 464/514 |
+| nintendos_origins | 11.91% | 11.61% | 464/497 | 470/497 |
+| nvidia_part_i_the_gpu_company_19932006 | 18.14% | 18.52% | 265/316 | 265/316 |
+| nvidia_part_ii_the_machine_learning_company_20062022 | 17.92% | 18.29% | 306/356 | 308/356 |
+| nvidia_part_iii_the_dawn_of_the_ai_era_20222023 | 10.80% | 11.00% | 335/367 | 336/367 |
+| peloton | 17.78% | 17.05% | 275/309 | 276/309 |
+| porsche_with_doug_demuro | 17.70% | 17.99% | 481/521 | 481/521 |
+| qualcomm | 16.11% | 16.91% | 386/424 | 386/424 |
+| renaissance_technologies | 10.49% | 10.69% | 364/395 | 365/395 |
+| spacex | 20.81% | 19.63% | 389/426 | 399/426 |
+| the_electronic_arts_ipo_with_trip_hawkins | 16.40% | 16.95% | 363/400 | 369/400 |
+| the_nba | 18.25% | 18.06% | 520/564 | 519/564 |
+| visa | 11.67% | 11.92% | 357/386 | 353/386 |
+| walmart | 11.69% | 11.80% | 401/429 | 403/429 |
+| whatsapp | 17.76% | 17.73% | 315/349 | 317/349 |
+
+## 專有名詞變化
+
+| 集 | 多對 | 少對 |
+|---|---|---|
+| airbnb | — | doordashs |
+| amazon_web_services | ballmer, shel, workmail, yegge | faqs, pr, rosenthal |
+| amazoncom | alberg, bureau, cotton, earthsea, kilar, marc, omidyar, stewart | asins, mackenzies, millers |
+| arena_show_part_ii_brooks_running_with_ceo_jim_weber | — | brook, burke, coles |
+| berkshire_hathaway_part_i | lowensteins, xprize | thousand, valley |
+| bitcoin | defi, glen, softbank, winklevii | tor |
+| costco | carrefour, supercenter | sonicares |
+| disney_plus | comcasts, doctor, dvds | center, newman, robertson |
+| doordash | doorfooddash, khosla, lin, neumanns, pear, techcrunch, webvan | samberg, sv, w2 |
+| enron | andersen, bahamian, dynegy | pai |
+| ethereum_with_packy_mccormick | multicoin, slockit, stephenson | mac, os |
+| ftx_with_sam_bankmanfried_mario_gabriele | pm | spf, twenty, web |
+| lvmh | commerciales, etudes | marche |
+| nintendos_origins | babbages, dec, marc, pdp, quests, sakaguchi | — |
+| nvidia_part_i_the_gpu_company_19932006 | direct3d, directx, helmer, n64, opengl | da, jen, rr, vinci, web |
+| nvidia_part_ii_the_machine_learning_company_20062022 | adreno, cerebrus, krizhevsky, riva, sutskever, wordnet | confluent, gp, icera, pr |
+| nvidia_part_iii_the_dawn_of_the_ai_era_20222023 | ancients, sutskever, xor | okr, porsche |
+| peloton | g, nordictrack, wilmington | blockbusters, k |
+| porsche_with_doug_demuro | fuhrmann, marcus, vc | beatle, jaguars, karmann |
+| qualcomm | ericssons, gs, verge | darpanet, linkabits, solanas |
+| renaissance_technologies | ax, sutskever | shen |
+| spacex | bridenstine, dutch, everdream, gwynne, india, kwajalein, q, ressi, tel, thefundedcom, thiel | ii |
+| the_electronic_arts_ipo_with_trip_hawkins | alright, ayrton, dons, markkula, picassos, radioshack, tetris | shack |
+| the_nba | nats, podoloff | scotia, sonic, vinnie |
+| visa | fednow, stratechery | accentures, fidelities, hood, robin, stanleys, vanguards |
+| walmart | builders, sinegal, skus | morita |
+| whatsapp | koum, nfw, november, sonsini | blackberries, sequoias |
+
+## 規則 1 判定
+
+**採用**（採用標準事先固定：WER 下降 ≥ 0.3 個百分點或專有名詞 unique 多對 ≥ 2 個；而且 WER 上升 < 0.2 個百分點、專有名詞少對 ≤ 1 個、答案關鍵詞少對 0 個）
+
+- 專有名詞多對 38 個（≥ 2）
+
+ConvertFrom-Json : Invalid array passed in, ',' expected. (87): {
+ "name": "prompt_llm",
+ "adopt": true,
+ "reasons": [
+  "撠???憭? 38 ????2嚗?
+ ],
+ "baseline": "eval/results/03-asr/scores/baseline.json",
+ "candidate": "eval/results/03-asr/scores/prompt_llm.json",
+ "term_changes": {
+  "airbnb": {
+   "gained": [],
+   "lost": [
+    "doordashs"
+   ]
+  },
+  "amazon_web_services": {
+   "gained": [
+    "ballmer",
+    "shel",
+    "workmail",
+    "yegge"
+   ],
+   "lost": [
+    "faqs",
+    "pr",
+    "rosenthal"
+   ]
+  },
+  "amazoncom": {
+   "gained": [
+    "alberg",
+    "bureau",
+    "cotton",
+    "earthsea",
+    "kilar",
+    "marc",
+    "omidyar",
+    "stewart"
+   ],
+   "lost": [
+    "asins",
+    "mackenzies",
+    "millers"
+   ]
+  },
+  "arena_show_part_ii_brooks_running_with_ceo_jim_weber": {
+   "gained": [],
+   "lost": [
+    "brook",
+    "burke",
+    "coles"
+   ]
+  },
+  "berkshire_hathaway_part_i": {
+   "gained": [
+    "lowensteins",
+    "xprize"
+   ],
+   "lost": [
+    "thousand",
+    "valley"
+   ]
+  },
+  "bitcoin": {
+   "gained": [
+    "defi",
+    "glen",
+    "softbank",
+    "winklevii"
+   ],
+   "lost": [
+    "tor"
+   ]
+  },
+  "costco": {
+   "gained": [
+    "carrefour",
+    "supercenter"
+   ],
+   "lost": [
+    "sonicares"
+   ]
+  },
+  "disney_plus": {
+   "gained": [
+    "comcasts",
+    "doctor",
+    "dvds"
+   ],
+   "lost": [
+    "center",
+    "newman",
+    "robertson"
+   ]
+  },
+  "doordash": {
+   "gained": [
+    "doorfooddash",
+    "khosla",
+    "lin",
+    "neumanns",
+    "pear",
+    "techcrunch",
+    "webvan"
+   ],
+   "lost": [
+    "samberg",
+    "sv",
+    "w2"
+   ]
+  },
+  "enron": {
+   "gained": [
+    "andersen",
+    "bahamian",
+    "dynegy"
+   ],
+   "lost": [
+    "pai"
+   ]
+  },
+  "ethereum_with_packy_mccormick": {
+   "gained": [
+    "multicoin",
+    "slockit",
+    "stephenson"
+   ],
+   "lost": [
+    "mac",
+    "os"
+   ]
+  },
+  "ftx_with_sam_bankmanfried_mario_gabriele": {
+   "gained": [
+    "pm"
+   ],
+   "lost": [
+    "spf",
+    "twenty",
+    "web"
+   ]
+  },
+  "lvmh": {
+   "gained": [
+    "commerciales",
+    "etudes"
+   ],
+   "lost": [
+    "marche"
+   ]
+  },
+  "nintendos_origins": {
+   "gained": [
+    "babbages",
+    "dec",
+    "marc",
+    "pdp",
+    "quests",
+    "sakaguchi"
+   ],
+   "lost": []
+  },
+  "nvidia_part_i_the_gpu_company_19932006": {
+   "gained": [
+    "direct3d",
+    "directx",
+    "helmer",
+    "n64",
+    "opengl"
+   ],
+   "lost": [
+    "da",
+    "jen",
+    "rr",
+    "vinci",
+    "web"
+   ]
+  },
+  "nvidia_part_ii_the_machine_learning_company_20062022": {
+   "gained": [
+    "adreno",
+    "cerebrus",
+    "krizhevsky",
+    "riva",
+    "sutskever",
+    "wordnet"
+   ],
+   "lost": [
+    "confluent",
+    "gp",
+    "icera",
+    "pr"
+   ]
+  },
+  "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": {
+   "gained": [
+    "ancients",
+    "sutskever",
+    "xor"
+   ],
+   "lost": [
+    "okr",
+    "porsche"
+   ]
+  },
+  "peloton": {
+   "gained": [
+    "g",
+    "nordictrack",
+    "wilmington"
+   ],
+   "lost": [
+    "blockbusters",
+    "k"
+   ]
+  },
+  "porsche_with_doug_demuro": {
+   "gained": [
+    "fuhrmann",
+    "marcus",
+    "vc"
+   ],
+   "lost": [
+    "beatle",
+    "jaguars",
+    "karmann"
+   ]
+  },
+  "qualcomm": {
+   "gained": [
+    "ericssons",
+    "gs",
+    "verge"
+   ],
+   "lost": [
+    "darpanet",
+    "linkabits",
+    "solanas"
+   ]
+  },
+  "renaissance_technologies": {
+   "gained": [
+    "ax",
+    "sutskever"
+   ],
+   "lost": [
+    "shen"
+   ]
+  },
+  "spacex": {
+   "gained": [
+    "bridenstine",
+    "dutch",
+    "everdream",
+    "gwynne",
+    "india",
+    "kwajalein",
+    "q",
+    "ressi",
+    "tel",
+    "thefundedcom",
+    "thiel"
+   ],
+   "lost": [
+    "ii"
+   ]
+  },
+  "the_electronic_arts_ipo_with_trip_hawkins": {
+   "gained": [
+    "alright",
+    "ayrton",
+    "dons",
+    "markkula",
+    "picassos",
+    "radioshack",
+    "tetris"
+   ],
+   "lost": [
+    "shack"
+   ]
+  },
+  "the_nba": {
+   "gained": [
+    "nats",
+    "podoloff"
+   ],
+   "lost": [
+    "scotia",
+    "sonic",
+    "vinnie"
+   ]
+  },
+  "visa": {
+   "gained": [
+    "fednow",
+    "stratechery"
+   ],
+   "lost": [
+    "accentures",
+    "fidelities",
+    "hood",
+    "robin",
+    "stanleys",
+    "vanguards"
+   ]
+  },
+  "walmart": {
+   "gained": [
+    "builders",
+    "sinegal",
+    "skus"
+   ],
+   "lost": [
+    "morita"
+   ]
+  },
+  "whatsapp": {
+   "gained": [
+    "koum",
+    "nfw",
+    "november",
+    "sonsini"
+   ],
+   "lost": [
+    "blackberries",
+    "sequoias"
+   ]
+  }
+ }
+}
+At C:\Users\User\rag-demo\.claude\worktrees\speech-rag-start-plan\.superpowers\sdd\2026-11-28-acqpod-step1c-ragas\combo
+.ps1:12 char:68
++ ...  "eval/results/03-asr/reports/$v.json" -Raw | ConvertFrom-Json).adopt
++                                                   ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [ConvertFrom-Json], ArgumentException
+    + FullyQualifiedErrorId : System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+ 
+=== skip llm_correct
+=== skip asr score
+=== skip rule 1 report
+rule 1 adopt=True
+=== index 11-29 10:36:14
+[0;93m2026-11-29 02:36:35.676568252 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  45%|████▍     | 89/199 [00:00<00:00, 886.32it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1303.01it/s]
+airbnb 158
+amazon_web_services 160
+amazoncom 255
+arena_show_part_ii_brooks_running_with_ceo_jim_weber 69
+berkshire_hathaway_part_i 180
+bitcoin 193
+costco 178
+disney_plus 139
+doordash 175
+enron 213
+ethereum_with_packy_mccormick 184
+ftx_with_sam_bankmanfried_mario_gabriele 99
+lvmh 204
+nintendos_origins 200
+nvidia_part_i_the_gpu_company_19932006 116
+nvidia_part_ii_the_machine_learning_company_20062022 133
+nvidia_part_iii_the_dawn_of_the_ai_era_20222023 170
+peloton 129
+porsche_with_doug_demuro 209
+qualcomm 148
+renaissance_technologies 184
+spacex 156
+the_electronic_arts_ipo_with_trip_hawkins 129
+the_nba 162
+visa 222
+walmart 176
+whatsapp 114
+4455 chunks -> acqpod_prompt_llm; eval/results/01-setup/index_acqpod_prompt_llm.json
+=== answers 11-29 10:40:01
+[0;93m2026-11-29 02:40:21.640578041 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  71%|███████▏  | 142/199 [00:00<00:00, 1416.38it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1954.40it/s]
+q01 5 contexts 8 chars
+q02 5 contexts 263 chars
+q03 5 contexts 305 chars
+q04 5 contexts 11 chars
+q05 5 contexts 10 chars
+q06 5 contexts 44 chars
+q07 5 contexts 389 chars
+q08 5 contexts 44 chars
+q09 5 contexts 142 chars
+q10 5 contexts 416 chars
+q11 5 contexts 577 chars
+q12 5 contexts 44 chars
+q13 5 contexts 18 chars
+q14 5 contexts 110 chars
+q15 5 contexts 25 chars
+q16 5 contexts 10 chars
+q17 5 contexts 4 chars
+q18 5 contexts 12 chars
+q19 5 contexts 54 chars
+q20 5 contexts 13 chars
+q21 5 contexts 97 chars
+q22 5 contexts 632 chars
+q23 5 contexts 155 chars
+q24 5 contexts 73 chars
+q25 5 contexts 16 chars
+q26 5 contexts 4 chars
+q27 5 contexts 10 chars
+q28 5 contexts 44 chars
+q29 5 contexts 242 chars
+q30 5 contexts 273 chars
+q31 5 contexts 14 chars
+q32 5 contexts 379 chars
+q33 5 contexts 328 chars
+q34 5 contexts 44 chars
+q35 5 contexts 173 chars
+q36 5 contexts 429 chars
+q37 5 contexts 121 chars
+q38 5 contexts 241 chars
+q39 5 contexts 241 chars
+q40 5 contexts 71 chars
+q41 5 contexts 68 chars
+q42 5 contexts 59 chars
+q43 5 contexts 2 chars
+q44 5 contexts 3 chars
+q45 5 contexts 295 chars
+q46 5 contexts 7 chars
+q47 5 contexts 92 chars
+q48 5 contexts 6 chars
+q49 5 contexts 43 chars
+q50 5 contexts 3 chars
+q51 5 contexts 140 chars
+q52 5 contexts 418 chars
+q53 5 contexts 89 chars
+q54 5 contexts 44 chars
+q55 5 contexts 366 chars
+q56 5 contexts 1 chars
+q57 5 contexts 338 chars
+q58 5 contexts 139 chars
+q59 5 contexts 238 chars
+q60 5 contexts 26 chars
+q61 5 contexts 599 chars
+q62 5 contexts 44 chars
+q63 5 contexts 495 chars
+q64 5 contexts 18 chars
+q65 5 contexts 8 chars
+q66 5 contexts 33 chars
+q67 5 contexts 9 chars
+q68 5 contexts 6 chars
+q69 5 contexts 126 chars
+q70 5 contexts 8 chars
+q71 5 contexts 176 chars
+q72 5 contexts 46 chars
+q73 5 contexts 19 chars
+q74 5 contexts 31 chars
+q75 5 contexts 123 chars
+q76 5 contexts 349 chars
+q77 5 contexts 3 chars
+q78 5 contexts 208 chars
+q79 5 contexts 4 chars
+q80 5 contexts 44 chars
+80 questions -> eval/results/03-asr/rag/prompt_llm
+=== score_paid 11-29 10:41:47
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  78%|███████▊  | 156/199 [00:00<00:00, 1555.70it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1926.50it/s]
+eval/results/03-asr/rag/prompt_llm: scored 70 questions in 258s; 1109351 tokens in 677 requests; per group: retrieval=738272, faithfulness=225986, answer_correctness=145093; failures: [('q08', 'faithfulness'), ('q80', 'faithfulness')]
+tokens this run: total 1109351 = input 999227 + output 110124; Groq prompt cache served 590592 input tokens (59.1%)
+{
+  "context_precision": {
+    "mean": 0.5918253967794348,
+    "n": 70
+  },
+  "context_recall": {
+    "mean": 0.7666666666666666,
+    "n": 70
+  },
+  "faithfulness": {
+    "mean": 0.8469187675070028,
+    "n": 68
+  },
+  "answer_correctness": {
+    "mean": 0.5746303971922365,
+    "n": 70
+  }
+}
+paid key dfafcfe3fc7b today (UTC): 677 requests, 1109351 tokens (input 999227, output 110124, Groq-cached input 590592)
+=== guard 11-29 10:46:44
+# 第 3 步 RAG 護欄：02-baseline → prompt_llm
+
+| metric | mean diff (new − old) | 95% CI | CI width | n | verdict | dropped |
+|---|---|---|---|---|---|---|
+| context_recall | -0.0500 | [-0.1429, +0.0357] | 0.1786 | 70 | same | - |
+| context_precision | -0.0539 | [-0.1341, +0.0275] | 0.1616 | 70 | same | - |
+| answer_correctness | -0.0158 | [-0.1028, +0.0699] | 0.1726 | 70 | same | - |
+| faithfulness | +0.0484 | [-0.0443, +0.1457] | 0.1900 | 66 | same | q08, q28, q40, q80 |
+
+- context_recall: most improved q40, q34, q06, q41; most worsened q01, q08, q14, q23, q31
+- context_precision: most improved q34, q33, q20, q44, q66; most worsened q01, q73, q68, q29, q02
+- answer_correctness: most improved q43, q06, q40, q41, q49; most worsened q67, q16, q08, q53, q27
+- faithfulness: most improved q77, q67, q49, q43, q06; most worsened q31, q70, q79, q23, q09
+
+**Decision: adopt** (step 3 RAG guard; rules fixed before the experiment)
+
+=== done 11-29 10:47:02

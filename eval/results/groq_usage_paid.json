@@ -3,6 +3,13 @@
   "2026-11-28": {
    "requests": 1352,
    "tokens": 2213603
+  },
+  "2026-11-29": {
+   "cached_tokens": 590592,
+   "completion_tokens": 110124,
+   "prompt_tokens": 999227,
+   "requests": 677,
+   "tokens": 1109351
   }
  }
 }

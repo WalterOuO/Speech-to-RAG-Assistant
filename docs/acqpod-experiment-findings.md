@@ -73,6 +73,7 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
 | 實驗 1 `hotwords` | 同樣的內容改用 `hotwords` 給 | 15.43% | +22 | +128 | 130（±0） | ✅ |
 | 實驗 2 `dict` | 轉錄後用字典校正，39 處替換 | 15.42% | +3 | +8 | 130（±0） | ✅ |
 | 實驗 3 `llm` | 轉錄後用 qwen3:8b 看上下文校正，2,503 段裡退回 67 段 | 15.43% | +24 | +102 | 131（+1） | ✅ |
+| 規則 3 `prompt_llm` | 在 `prompt` 的逐字稿上再做 `llm` 校正 | 15.44% | +38 | +189 | 130（±0） | ✅ |
 
 **觀察**
 - 全部都是靠專有名詞通過的，WER 幾乎沒變（差距不到 0.01 個百分點）。
@@ -81,8 +82,9 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
   - 改對：Sinegal、Andersen
   - 改錯：LVMH→LVM、McKenzie→Bezos
 - `dict` 和 `hotwords` 通過了規則 1，但使用者決定不跑護欄。
+- `prompt_llm` 的專有名詞增加幅度（+38）大約是兩者單獨相加（+25、+24）扣掉重疊的部分，也是目前最多的。答案關鍵詞沒有因此再多對。
 
-### 規則 2（RAG 護欄）：`prompt` 和 `llm` 都通過
+### 規則 2（RAG 護欄）：`prompt`、`llm`、`prompt_llm` 都通過
 
 **各指標平均**（Answer Correctness 已套用拒答修正）
 
@@ -91,28 +93,33 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
 | baseline | 0.6457 | 0.8167 | 0.8119（n=67） | 0.5904 | 7 |
 | `prompt` | 0.6282 | 0.8060 | 0.8113（n=68） | 0.6110 | 6 |
 | `llm` | 0.6408 | 0.8095 | 0.8431（n=66） | 0.5634 | 7 |
+| `prompt_llm` | 0.5918 | 0.7667 | 0.8469（n=68） | 0.5746 | 4 |
 
 **和 baseline 的成對比較**（平均差，括號內是 95% 信賴區間）
 
-| 指標 | `prompt` | `llm` |
-|---|---|---|
-| Context Recall（護欄） | −0.0107（−0.0894, +0.0679） | −0.0071（−0.0214, +0.0000） |
-| Answer Correctness（護欄） | +0.0206（−0.0507, +0.0920） | −0.0270（−0.0720, +0.0111） |
-| Context Precision | −0.0175（−0.0910, +0.0555） | −0.0049（−0.0639, +0.0539） |
-| Faithfulness | −0.0034（−0.0910, +0.0841），n=67 | +0.0340（−0.0306, +0.1043），n=66 |
-| 判定 | ✅ 通過 | ✅ 通過 |
+| 指標 | `prompt` | `llm` | `prompt_llm` |
+|---|---|---|---|
+| Context Recall（護欄） | −0.0107（−0.0894, +0.0679） | −0.0071（−0.0214, +0.0000） | −0.0500（−0.1429, +0.0357） |
+| Answer Correctness（護欄） | +0.0206（−0.0507, +0.0920） | −0.0270（−0.0720, +0.0111） | −0.0158（−0.1028, +0.0699） |
+| Context Precision | −0.0175（−0.0910, +0.0555） | −0.0049（−0.0639, +0.0539） | −0.0539（−0.1341, +0.0275） |
+| Faithfulness | −0.0034（−0.0910, +0.0841），n=67 | +0.0340（−0.0306, +0.1043），n=66 | +0.0484（−0.0443, +0.1457），n=66 |
+| 判定 | ✅ 通過 | ✅ 通過 | ✅ 通過 |
 
-- 所有指標都沒有顯著差異，所以兩個都通過護欄。
+- 所有指標都沒有顯著差異，所以三個都通過護欄。
+- **`prompt_llm`**：
+  - 拒答最少（4 題），救回 q06、q40、q43、q49，但新增了 q08 的拒答。
+  - Context Recall 和 Context Precision 的平均在三個變體裡掉最多（各約 −0.05）。檢索變差最多的是 q01、q08、q14、q23、q31。
+  - 規則 1 上專有名詞改對最多，但在 RAG 上沒有換來更好的檢索。
 - 「不顯著」不代表沒有效果：信賴區間很寬，例如 `prompt` 的 CR 和 AC 寬度約 0.14–0.16。
 - **`prompt`**：Answer Correctness 進步最多的是 q06、q40、q49，正是它救回的三題拒答。
 - **`llm`**：
   - Context Recall 只有 q41 一題變差，信賴區間上限剛好是 0。依規則「上限 < 0 才算顯著變差」，所以算通過，但已經在邊界上。
   - Answer Correctness 平均略降。
-- Faithfulness 少掉的題目，是兩邊有任一邊為 NaN 的題：`prompt` 不計 q28、q40、q80；`llm` 不計 q28、q40、q68、q80。`llm` 的 q68 回答是「woo woo w zero zero…」，拆不出陳述。
+- Faithfulness 少掉的題目，是兩邊有任一邊為 NaN 的題：`prompt` 不計 q28、q40、q80；`llm` 不計 q28、q40、q68、q80；`prompt_llm` 不計 q08、q28、q40、q80。`llm` 的 q68 回答是「woo woo w zero zero…」，拆不出陳述。
 - 結果檔：
   - 分數：`eval/results/03-asr/rag/<變體>/`
   - 比較報告：`eval/results/03-asr/reports/<變體>-guard/`
-- 評分用付費評分器，兩個變體共約 221 萬 tokens，每個變體約 5 分鐘。
+- 評分用付費評分器，每個變體約 110 萬 tokens、4～5 分鐘。`prompt_llm` 是 1,109,351 tokens（輸入 999,227、輸出 110,124），677 次請求，258 秒。
 
 ### 評分快取
 
@@ -137,7 +144,7 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
   - 評分器結束時會印出這次的命中率。
   - 每天的總計記在用量 ledger。
   - 每日額度和限速仍然把所有 token 都算進去。
-- `prompt`、`llm` 是在加入這項記錄之前評的，所以沒有實測的命中率。上面的命中情況是依 prompt 結構推斷的。第一份實測數字會來自組合實驗 `prompt_llm` 的評分。
+- **實測命中率**（`prompt_llm`）：999,227 個輸入 token 裡，有 590,592 個由 Groq 快取提供，**命中率 59.1%**。`prompt`、`llm` 是在加入這項記錄之前評的，沒有實測數字。
 
 **2. 本機雜湊快取（`eval/results/eval_cache.json`，spec 5.4）**
 
@@ -175,17 +182,18 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
 
 只列計分的 70 題。「答案在不在前 5 名」是用答案關鍵詞比對檢索到的 5 個 chunk，並參考 Context Recall（CR）。這是事後診斷，不能拿來優化。
 
-| 題目 | baseline | prompt | llm | 答案在不在前 5 個 chunk 裡 |
-|---|---|---|---|---|
-| q06 Costco 多久賺到 10 億 | 拒答 | **有答** | 拒答 | baseline、llm 不在；prompt 在 |
-| q28 SpaceX 員工數 | 拒答 | 拒答 | 拒答 | 三個都不在 |
-| q40 啟發 DoorDash 的店主 | 拒答 | **有答** | 拒答 | baseline、llm 不在；prompt 在 |
-| q80 Trip Hawkins 最喜歡的遊戲 | 拒答 | 拒答 | 拒答 | 三個都不在（前 5 名被 Nintendo 那集佔走） |
-| q34 Hedy 的專利 | 拒答 | 拒答 | 拒答 | 只找到部分；prompt 的 CR = 1 |
-| q43 Ben Franklin 店的租金比例 | 拒答 | 拒答 | 拒答 | baseline、llm 在；prompt 不在 |
-| q49 John Foley 的持股 | 拒答 | **有答** | 拒答 | 三個都在 |
-| q10 資訊理論 | 有答 | 拒答 | 有答 | CR = 1 |
-| q14 Werner Vogels 的 Quora 文 | 有答 | 拒答 | 有答 | baseline、llm 在；prompt 只找到部分 |
+| 題目 | baseline | prompt | llm | prompt_llm | 答案在不在前 5 個 chunk 裡 |
+|---|---|---|---|---|---|
+| q06 Costco 多久賺到 10 億 | 拒答 | **有答** | 拒答 | **有答** | baseline、llm 不在；prompt、prompt_llm 在 |
+| q28 SpaceX 員工數 | 拒答 | 拒答 | 拒答 | 拒答 | 四個都不在 |
+| q40 啟發 DoorDash 的店主 | 拒答 | **有答** | 拒答 | **有答** | baseline、llm 不在；prompt、prompt_llm 在 |
+| q80 Trip Hawkins 最喜歡的遊戲 | 拒答 | 拒答 | 拒答 | 拒答 | 四個都不在（前 5 名被 Nintendo 那集佔走） |
+| q34 Hedy 的專利 | 拒答 | 拒答 | 拒答 | 拒答 | 只找到部分；prompt、prompt_llm 的 CR = 1 |
+| q43 Ben Franklin 店的租金比例 | 拒答 | 拒答 | 拒答 | **有答**（AC = 1） | baseline、llm、prompt_llm 在；prompt 不在 |
+| q49 John Foley 的持股 | 拒答 | **有答** | 拒答 | **有答** | 四個都在 |
+| q10 資訊理論 | 有答 | 拒答 | 有答 | 有答 | CR = 1 |
+| q14 Werner Vogels 的 Quora 文 | 有答 | 拒答 | 有答 | 有答 | baseline、llm 在；prompt 只找到部分；prompt_llm 不在 |
+| q08 Arnault 家族出資收購 Boussac 的金額 | 有答 | 有答 | 有答 | 拒答 | baseline、prompt、llm 在；prompt_llm 不在 |
 
 `llm` 拒答的題目和 baseline 完全相同。
 
@@ -198,6 +206,7 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
 - 逐字稿的小改動會讓 chunk 的邊界和文字跟著變，排名也會變：
   - `prompt` 讓 q06、q40 的正確 chunk 進了前 5 名，CR 從 0 變成 1，qwen 也答對了。
   - q43 則相反，`prompt` 把正確的 chunk 擠出了前 5 名。
+  - `prompt_llm` 的 q08：答案句「The Arno family puts up $15 million」在四份逐字稿裡一字不差，不是校正改錯字。是其他地方的改動讓 chunk 邊界和排名變了，含這句的 chunk 掉出前 5 名，CR 從 1 變成 0。
 
 **2. 答案在 chunk 裡，qwen 太保守**
 - **q49**：chunk 寫的是「he controls 39.6, so right around 40% of the voting power of Peloton's stock」。題目問的是「持股」，chunk 講的是「投票權」，qwen 判斷兩者不一樣，所以拒答。`prompt` 檢索到的 chunk 幾乎相同，前 3 名都一樣，qwen 卻答了。可見 qwen 對 chunk 裡很小的文字差異很敏感。
@@ -267,8 +276,7 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
 - **Vanta 的網址句留了一句**：「That's V-A-N-T-A dot com slash acquired」。它在音檔裡被拼接到別的位置，不在口播區段內。
 
 ### 待辦
-- 實驗 4：使用者確認第 3 版後，等組合實驗跑完，再啟動全量流程。
-- 規則 3：`prompt` 和 `llm` 的組合（`prompt_llm`）正在背景跑。
+- 實驗 4 `adcut`：組合實驗已跑完，全量流程正在背景跑。
 - 選出 data_opt。
 - 如果採用 `prompt`：先問使用者，產品上傳時集數標題從哪裡來。
 - 寫 `eval/results/03-asr/README.md`。

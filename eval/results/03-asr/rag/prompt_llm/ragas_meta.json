@@ -1,0 +1,15 @@
+{
+  "judge": {
+    "model": "openai/gpt-oss-120b",
+    "ragas_version": "0.4.4",
+    "temperature": 0.0,
+    "reasoning_effort": "low"
+  },
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "answer_correctness_weights": [
+    0.75,
+    0.25
+  ],
+  "metric_set": "all",
+  "scored_at": "2026-11-29T02:42:25.210407+00:00"
+}
