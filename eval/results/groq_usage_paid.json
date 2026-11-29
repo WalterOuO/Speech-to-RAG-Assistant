@@ -5,11 +5,11 @@
    "tokens": 2213603
   },
   "2026-11-29": {
-   "cached_tokens": 3609088,
-   "completion_tokens": 642317,
-   "prompt_tokens": 6088274,
-   "requests": 3987,
-   "tokens": 6730591
+   "cached_tokens": 4846080,
+   "completion_tokens": 789349,
+   "prompt_tokens": 7953730,
+   "requests": 5115,
+   "tokens": 8743079
   }
  }
 }
