@@ -1,0 +1,118 @@
+{
+  "metrics": {
+    "context_recall": {
+      "mean_diff": 0.11666666666666665,
+      "ci": [
+        0.019047619047619042,
+        0.21666666666666665
+      ],
+      "ci_width": 0.1976190476190476,
+      "n": 70,
+      "verdict": "better",
+      "dropped": [],
+      "most_improved": [
+        "q67",
+        "q60",
+        "q49",
+        "q48",
+        "q45"
+      ],
+      "most_worsened": [
+        "q02",
+        "q25",
+        "q22",
+        "q52",
+        "q24"
+      ]
+    },
+    "context_precision": {
+      "mean_diff": 0.015595238088359133,
+      "ci": [
+        -0.0779761904777726,
+        0.11047619046080458
+      ],
+      "ci_width": 0.1884523809385772,
+      "n": 70,
+      "verdict": "same",
+      "dropped": [],
+      "most_improved": [
+        "q60",
+        "q31",
+        "q28",
+        "q16",
+        "q11"
+      ],
+      "most_worsened": [
+        "q25",
+        "q45",
+        "q34",
+        "q40",
+        "q73"
+      ]
+    },
+    "answer_correctness": {
+      "mean_diff": 0.04321232168350047,
+      "ci": [
+        -0.03171651922288411,
+        0.12128517512842107
+      ],
+      "ci_width": 0.15300169435130517,
+      "n": 70,
+      "verdict": "same",
+      "dropped": [],
+      "most_improved": [
+        "q16",
+        "q43",
+        "q28",
+        "q60",
+        "q31"
+      ],
+      "most_worsened": [
+        "q67",
+        "q25",
+        "q29",
+        "q23",
+        "q30"
+      ]
+    },
+    "faithfulness": {
+      "mean_diff": 0.05831443688586546,
+      "ci": [
+        -0.04501133786848072,
+        0.16266156462585032
+      ],
+      "ci_width": 0.20767290249433104,
+      "n": 63,
+      "verdict": "same",
+      "dropped": [
+        "q09",
+        "q16",
+        "q25",
+        "q34",
+        "q49",
+        "q60",
+        "q68"
+      ],
+      "most_improved": [
+        "q67",
+        "q58",
+        "q51",
+        "q43",
+        "q28"
+      ],
+      "most_worsened": [
+        "q05",
+        "q31",
+        "q50",
+        "q30",
+        "q53"
+      ]
+    }
+  },
+  "subset": null,
+  "rule_set": "step4",
+  "decision": {
+    "action": "adopt",
+    "rule": "step4"
+  }
+}

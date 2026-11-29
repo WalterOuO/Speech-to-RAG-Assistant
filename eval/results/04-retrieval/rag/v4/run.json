@@ -1,0 +1,27 @@
+{
+  "collection": "acqpod_r4_v4",
+  "points": 12752,
+  "k": 5,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "llm": "qwen3:8b",
+  "sampling": {
+    "temperature": 0.0,
+    "seed": 42
+  },
+  "num_ctx": 8192,
+  "chunk_size": 400,
+  "chunk_overlap": 20,
+  "variant": "v4",
+  "settings": {
+    "CHUNK_STRATEGY": "sentences",
+    "CHUNK_SIZE": 400,
+    "CHUNK_OVERLAP_SENTENCES": 0,
+    "EPISODE_HEADER": true,
+    "RAG_WINDOW": 1,
+    "RERANK_MODEL": "BAAI/bge-reranker-base",
+    "EPISODE_SUMMARY": true
+  },
+  "questions": 80,
+  "started_utc": "2026-11-29T12:31:38.928183+00:00",
+  "git_head": null
+}

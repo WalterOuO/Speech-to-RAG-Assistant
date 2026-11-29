@@ -1,0 +1,112 @@
+{
+  "metrics": {
+    "context_recall": {
+      "mean_diff": 0.08571428571428572,
+      "ci": [
+        0.007142857142857143,
+        0.16428571428571428
+      ],
+      "ci_width": 0.15714285714285714,
+      "n": 70,
+      "verdict": "better",
+      "dropped": [],
+      "most_improved": [
+        "q71",
+        "q60",
+        "q48",
+        "q46",
+        "q43"
+      ],
+      "most_worsened": [
+        "q02",
+        "q13"
+      ]
+    },
+    "context_precision": {
+      "mean_diff": 0.029166666662468272,
+      "ci": [
+        -0.049404761902830996,
+        0.11023908729541798
+      ],
+      "ci_width": 0.15964384919824898,
+      "n": 70,
+      "verdict": "same",
+      "dropped": [],
+      "most_improved": [
+        "q71",
+        "q28",
+        "q11",
+        "q16",
+        "q18"
+      ],
+      "most_worsened": [
+        "q73",
+        "q40",
+        "q75",
+        "q02",
+        "q52"
+      ]
+    },
+    "answer_correctness": {
+      "mean_diff": 0.027611723292872644,
+      "ci": [
+        -0.03909657397030939,
+        0.09754713454941745
+      ],
+      "ci_width": 0.13664370851972685,
+      "n": 70,
+      "verdict": "same",
+      "dropped": [],
+      "most_improved": [
+        "q43",
+        "q14",
+        "q01",
+        "q28",
+        "q49"
+      ],
+      "most_worsened": [
+        "q67",
+        "q50",
+        "q29",
+        "q34",
+        "q19"
+      ]
+    },
+    "faithfulness": {
+      "mean_diff": 0.00010822510822510785,
+      "ci": [
+        -0.08614718614718615,
+        0.08546446608946603
+      ],
+      "ci_width": 0.1716116522366522,
+      "n": 66,
+      "verdict": "same",
+      "dropped": [
+        "q09",
+        "q25",
+        "q34",
+        "q49"
+      ],
+      "most_improved": [
+        "q67",
+        "q43",
+        "q28",
+        "q14",
+        "q01"
+      ],
+      "most_worsened": [
+        "q31",
+        "q50",
+        "q30",
+        "q71",
+        "q53"
+      ]
+    }
+  },
+  "subset": null,
+  "rule_set": "step4",
+  "decision": {
+    "action": "adopt",
+    "rule": "step4"
+  }
+}

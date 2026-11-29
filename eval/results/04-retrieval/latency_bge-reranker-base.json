@@ -1,0 +1,7 @@
+{
+  "model": "BAAI/bge-reranker-base",
+  "mean_s": 1.3166728625259565,
+  "p90_s": 1.4667962220264599,
+  "n": 80,
+  "max_mean_s": 2.0
+}
