@@ -2,7 +2,8 @@ import json
 
 import pytest
 
-from eval.acqpod.asr.ad_cut import PROMPT_V2, cut_paragraph, cut_text, has_promo_marker, split_sentences
+from eval.acqpod.asr.ad_cut import (PROMPT_V2, cut_paragraph, cut_text, find_sponsor_blocks, has_promo_marker,
+                                    split_sentences)
 
 AD = ("All right, listeners, now is a great time to thank our longtime friend of the show, ServiceNow. "
       "Go to servicenow.com slash acquired. ")
@@ -92,15 +93,61 @@ def test_prompt_v2_rules_and_excerpt():
         assert rule in PROMPT_V2
 
 
-def test_cut_text_counts_per_episode():
-    text = (STORY * 40) + AD + (STORY * 40)  # long enough for several paragraphs; only one has a marker
+SPONSOR = ("All right, listeners, now is a great time to talk about one of our favorite companies, Lagora. "
+           "Most of you have dropped a contract into a chatbot by now. "
+           "Lagora's founders approached this the way that great founders do. "
+           "So if your legal team wants to check it out, go to lagora.com slash acquired and tell them that Ben "
+           "and David sent you. ")
+
+
+def test_sponsor_block_runs_from_the_cue_to_the_link():
+    text = STORY + SPONSOR + STORY
+    blocks = find_sponsor_blocks(text)
+    assert [text[a:b] for a, b in blocks] == [SPONSOR]
+
+
+def test_block_starts_at_the_cue_when_its_sentence_runs_on_from_the_story():
+    run_on = ("they built a good sustainable business at the same time like this was going to happen yep all right "
+              "listeners ")
+    text = STORY + run_on + SPONSOR[len("All right, listeners, "):] + STORY
+    [(a, b)] = find_sponsor_blocks(text)
+    assert text[:a] == STORY + run_on and text[a:].startswith("now is a great time")
+
+
+def test_cue_without_a_link_within_450_words_is_not_a_block():
+    far = STORY + SPONSOR.replace("lagora.com slash acquired", "their site") + STORY * 40 + \
+        "Go to vanta.com slash acquired. "
+    assert find_sponsor_blocks(far) == []
+
+
+def test_sponsor_blocks_are_cut_without_asking_the_model():
+    text = STORY * 20 + SPONSOR + STORY * 20
+    calls = []
+
+    def llm(prompt):
+        calls.append(prompt)
+        return "NONE"
+
+    out, stats, removed = cut_text(text, llm)
+    assert out == STORY * 40
+    assert stats["sponsor_blocks"] == 1 and stats["sentences_removed"] == 4
+    assert stats["words_removed"] == len(SPONSOR.split())
+    assert removed[0].startswith("All right, listeners") and calls == []
+
+
+LP = "If you love Acquired, join us as an Acquired limited partner. Go to acquired.fm slash LP for a free trial. "
+
+
+def test_cut_text_sends_self_promotion_to_the_model():
+    text = (STORY * 40) + LP + (STORY * 40)  # several paragraphs; only one has a marker, and no sponsor cue
 
     def llm(prompt):
         return ", ".join(line.split(". ", 1)[0] for line in prompt.splitlines()
-                         if "ServiceNow" in line or "slash acquired" in line)
+                         if "limited partner" in line or "acquired.fm" in line)
 
     out, stats, removed = cut_text(text, llm)
-    assert "ServiceNow" not in out and out.count("Costco opened") == 80
-    assert stats["sentences_removed"] == 2 and stats["words_removed"] == len(AD.split())
+    assert "limited partner" not in out and out.count("Costco opened") == 80
+    assert stats["sentences_removed"] == 2 and stats["words_removed"] == len(LP.split())
     assert stats["paragraphs_sent"] == 1 and stats["paragraphs"] >= 3 and stats["unparsed"] == 0
-    assert json.loads(json.dumps(removed))[0].startswith("All right, listeners")
+    assert stats["sponsor_blocks"] == 0
+    assert json.loads(json.dumps(removed))[0].startswith("If you love Acquired")

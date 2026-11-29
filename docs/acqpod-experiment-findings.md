@@ -238,28 +238,36 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
 - 照規則 1、2 跑。
 - 使用者決定：規則 1 沒過也照樣跑規則 2，最後兩個規則的結果一起呈現。重點是看 Context Precision 和 Context Recall 有沒有進步。
 
-**第 2 版的改版原因**（用 doordash 試跑後修訂）
+**偵測器的版本**（用 doordash 試跑後修訂）
 
-第 1 版是每一段都交給 qwen 判斷。doordash 刪了 81 句：
+偵測器屬於實驗本身、不是評分標準。下面的推銷用語、開頭和結尾句型，都是看了 ASR 稿和 doordash 的試跑結果才定的，所以註明為事後調整。
 
-| 類別 | 大約句數 | 例子 |
-|---|---|---|
-| ✅ 確實是廣告或自我推銷 | 約 35 | LP 會員推銷、ServiceNow 和 Vanta 的口播 |
-| ❌ 誤刪正文 | 約 25 | 故事開頭「So we start … on the Stanford campus in the fall of 2012」，以及「it costs about $6 for DoorDash to acquire a customer」 |
-| ⚠️ carve-outs（推薦影集、電影） | 約 17 | Palm Springs |
+| 版本 | 做法 | doordash 結果 | 問題 |
+|---|---|---|---|
+| 第 1 版 | 每一段都交給 qwen 逐句判斷 | 刪 81 句：廣告約 35 句、誤刪正文約 25 句、carve-outs 約 17 句 | 誤刪正文，例如故事開頭「So we start … on the Stanford campus in the fall of 2012」 |
+| 第 2 版 | 只有含推銷用語的段落才交給 qwen；prompt 明說大部分句子不是廣告、故事內容和 carve-outs 都不算；縮寫不斷句 | 94 段送出 15 段，刪 28 句：廣告 25 句、誤刪正文 1 句 | 漏刪：一段口播約 400 字、跨好幾段，中間的段落沒有推銷用語，所以留下來 |
+| **第 3 版（採用）** | 贊助口播用規則切，自我推銷仍交給 qwen（見下方） | Legora、Vanta、Statsig 整段刪除；LP、Slack、email、訂閱的宣傳也刪除 | 見下方「已知限制」 |
 
-第 2 版改了三處：
-1. **只把有推銷用語的段落交給 qwen**，例如 slash acquired、acquired.fm、friend of the show、limited partner、free trial、promo code、sponsor。其他段落一律不動。
-2. **prompt 明說三條規則**：
-   - 大部分句子都不是廣告。
-   - 講這集公司的內容一律不是廣告。
-   - carve-outs 不算廣告。
-3. **縮寫不斷句**，例如「St. Louis」「Mr.」。
+**第 3 版的做法**
 
-這些推銷用語是看了 doordash 的試跑結果才定的。偵測器屬於實驗本身、不是評分標準，所以這裡註明為事後調整。
+1. **贊助口播用規則切，不經過 qwen。**
+   - 從開頭句型「now is a great time to talk about / tell you about / thank …」，刪到結尾的「xxx.com slash acquired」。
+   - 兩者相距超過 450 字就不切。
+   - 開頭句型前面如果是一長串沒有標點的正文，就從句型本身開始切。
+2. **其餘的自我推銷**交給 qwen：口播切掉之後，剩下含推銷用語的段落，用第 2 版的方式逐句判斷。
+
+**ASR 稿裡的廣告是動態插入的，27 集都一樣**
+- 規則在 27 集共切出 99 段口播、31,388 字。
+- 每集大多是同樣 4 段，長度也幾乎固定：Statsig 約 164 字、ServiceNow 約 298 字、Legora 約 387 字、Vanta 約 420 字。
+- 也就是說，同一段廣告文字在索引裡重複了二十幾次，會在不同集之間互相干擾檢索。
+
+**已知限制**（doordash）
+- **ServiceNow 那段沒切到。** 它緊接在 LP 宣傳後面，ASR 稿裡沒有開頭句型，所以只有結尾的網址句被 qwen 刪掉，中間約 150 字的產品介紹留了下來。
+- **qwen 刪了 3 句介於兩者之間的內容**：推薦朋友做的 S1 Club 電子報。
+- **Vanta 的網址句留了一句**：「That's V-A-N-T-A dot com slash acquired」。它在音檔裡被拼接到別的位置，不在口播區段內。
 
 ### 待辦
-- 實驗 4：用第 2 版重跑 doordash，確認刪的都是廣告後，等組合實驗跑完再啟動全量流程。
+- 實驗 4：使用者確認第 3 版後，等組合實驗跑完，再啟動全量流程。
 - 規則 3：`prompt` 和 `llm` 的組合（`prompt_llm`）正在背景跑。
 - 選出 data_opt。
 - 如果採用 `prompt`：先問使用者，產品上傳時集數標題從哪裡來。

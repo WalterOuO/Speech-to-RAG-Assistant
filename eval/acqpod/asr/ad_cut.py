@@ -2,8 +2,10 @@
 
 .\\eval\\docker_eval.ps1 eval.acqpod.asr.ad_cut --source DIR --out DIR [--episodes a,b]
 
-Each transcript is cut into the same ~300-word paragraphs as experiment 3. Only paragraphs with a promo
-marker (PROMO_MARKERS) go to qwen3:8b, as numbered sentences, and the model lists the advertising ones. Those sentences are dropped; every other
+Sponsor reads are cut by rule: from the sentence with a SPONSOR_START cue to the sentence with the sponsor's
+link (SPONSOR_END), at most MAX_SPONSOR_WORDS words apart. The rest is cut into the same ~300-word
+paragraphs as experiment 3; only paragraphs with a promo marker (PROMO_MARKERS) go to qwen3:8b, as numbered
+sentences, and the model lists the advertising ones (mostly the show's self-promotion). Those sentences are dropped; every other
 sentence is kept verbatim (the model never rewrites text). An unparsable reply keeps the whole paragraph.
 The model sees only the transcript excerpt: no reference transcript, no frozen exclusion regions (those
 were found by diffing against the reference, so using them here would be peeking) and no human_answer.
@@ -40,10 +42,19 @@ PROMPT_V2 = (
 PROMO_MARKERS = re.compile(
     r"slash acquired|\.com/acquired|acquired\.fm|friends? of the show|limited partner|\bLP\b|free trial|"
     r"promo code|sponsor|brought to you by", re.I)
+# v2 kept most of each sponsor read: a read is ~415 words and spans paragraphs that have no marker. Reads
+# follow one script, from a cue to the sponsor's link (105 cues in the 27 ASR transcripts, most reads
+# 414-416 words), so v3 cuts them by rule and leaves only the show's self-promotion to the model.
+SPONSOR_START = re.compile(
+    r"now is (?:a|the) (?:great|good|perfect) time to (?:talk about|tell you about|thank|tell everyone about)", re.I)
+SPONSOR_END = re.compile(r"(?:\.com|dot com) slash acquired|\.com/acquired", re.I)
+MAX_SPONSOR_WORDS = 450
+MAX_LEAD_WORDS = 8  # a cue's sentence may start with "All right, listeners,"; a longer lead is story text
 _THINK = re.compile(r"<think>.*?</think>", re.S)
 _CUT = re.compile(r"[.?!][\"')\]]*\s+")
 _ABBREVIATIONS = {"mr", "mrs", "ms", "dr", "st", "jr", "sr", "vs", "mt", "ft"}
-STAT_KEYS = ("paragraphs", "paragraphs_sent", "sentences", "sentences_removed", "words_removed", "unparsed")
+STAT_KEYS = ("paragraphs", "paragraphs_sent", "sentences", "sponsor_blocks", "sentences_removed",
+             "words_removed", "unparsed")
 
 
 def has_promo_marker(text: str) -> bool:
@@ -63,6 +74,31 @@ def split_sentences(text: str) -> list[str]:
     cuts = [0] + [m.end() for m in _CUT.finditer(text)
                   if m.end() < len(text) and not _is_abbreviation(text, m.start())] + [len(text)]
     return [text[a:b] for a, b in zip(cuts, cuts[1:])]
+
+
+def find_sponsor_blocks(text: str) -> list[tuple[int, int]]:
+    """Character spans of sponsor reads: from the start of the sentence with a SPONSOR_START cue to the end
+    of the sentence with the next SPONSOR_END link, when the link comes within MAX_SPONSOR_WORDS words."""
+    bounds, pos = [], 0
+    for s in split_sentences(text):
+        bounds.append((pos, pos + len(s)))
+        pos += len(s)
+
+    def sentence_at(i: int) -> tuple[int, int]:
+        return next(b for b in bounds if b[0] <= i < b[1])
+
+    blocks = []
+    for cue in SPONSOR_START.finditer(text):
+        if blocks and cue.start() < blocks[-1][1]:
+            continue
+        link = SPONSOR_END.search(text, cue.end())
+        if link is None or len(text[cue.start():link.start()].split()) > MAX_SPONSOR_WORDS:
+            continue
+        start = sentence_at(cue.start())[0]
+        if len(text[start:cue.start()].split()) > MAX_LEAD_WORDS:  # unpunctuated run-on from the story
+            start = cue.start()
+        blocks.append((start, sentence_at(link.start())[1]))
+    return blocks
 
 
 def _parse(reply: str, n: int) -> set[int] | None:
@@ -89,16 +125,30 @@ def cut_paragraph(paragraph: str, llm: Callable[[str], str]) -> tuple[str, list[
 
 
 def cut_text(text: str, llm: Callable[[str], str]) -> tuple[str, dict, list[str]]:
-    out, removed, stats = [], [], dict.fromkeys(STAT_KEYS, 0)
-    for p in split_paragraphs(text):
+    """Sponsor reads are cut by rule first; the model then sees the rest, paragraph by paragraph."""
+    removed, stats = [], dict.fromkeys(STAT_KEYS, 0)
+    stats["sentences"] = sum(1 for s in split_sentences(text) if s.strip())
+
+    def drop(sentences: list[str]) -> None:
+        removed.extend(sentences)
+        stats["sentences_removed"] += len(sentences)
+        stats["words_removed"] += sum(len(s.split()) for s in sentences)
+
+    rest, last = [], 0
+    for a, b in find_sponsor_blocks(text):
+        rest.append(text[last:a])
+        drop([s.strip() for s in split_sentences(text[a:b]) if s.strip()])
+        stats["sponsor_blocks"] += 1
+        last = b
+    rest.append(text[last:])
+
+    out = []
+    for p in split_paragraphs("".join(rest)):
         kept, gone, ok = cut_paragraph(p, llm)
         out.append(kept)
-        removed += gone
+        drop(gone)
         stats["paragraphs"] += 1
         stats["paragraphs_sent"] += has_promo_marker(p)
-        stats["sentences"] += sum(1 for s in split_sentences(p) if s.strip())
-        stats["sentences_removed"] += len(gone)
-        stats["words_removed"] += sum(len(s.split()) for s in gone)
         stats["unparsed"] += not ok
     return "".join(out), stats, removed
 
