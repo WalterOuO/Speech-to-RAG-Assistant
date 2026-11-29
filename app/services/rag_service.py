@@ -10,6 +10,7 @@ from fastapi import HTTPException
 from langchain_core.documents import Document
 
 from .prompt import build_prompt
+from .rerank import get_scorer, rerank
 from app.config import settings
 from app.db.vector_store import fetch_chunks, get_llm, get_vector_store
 
@@ -41,15 +42,19 @@ def expand_windows(hits: list[Document], k: int, window: int,
 def retrieve(question: str, k: int | None = None, collection_name: str | None = None) -> list[Document]:
     """Top-k chunks by Qdrant hybrid search (dense + BM25 sparse, fused server-side with RRF).
 
-    With RAG_WINDOW, RAG_CANDIDATES hits are fetched and returned as neighbour windows."""
+    With RERANK_MODEL or RAG_WINDOW, RAG_CANDIDATES hits are fetched, reranked by the cross-encoder
+    (if set), then returned as neighbour windows (if set) or cut to k."""
     k = k or settings.RAG_TOP_K
     windowed = settings.RAG_WINDOW > 0
+    wide = windowed or bool(settings.RERANK_MODEL)
     hits = get_vector_store(collection_name).similarity_search(
-        question, k=settings.RAG_CANDIDATES if windowed else k)
+        question, k=settings.RAG_CANDIDATES if wide else k)
+    if settings.RERANK_MODEL:
+        hits = rerank(question, hits, get_scorer(settings.RERANK_MODEL))
     if windowed:
         return expand_windows(hits, k=k, window=settings.RAG_WINDOW,
                               fetch=partial(fetch_chunks, collection_name))
-    return hits
+    return hits[:k] if wide else hits
 
 
 def build_context(docs: list[Document]) -> str:
