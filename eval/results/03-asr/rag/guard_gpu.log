@@ -1,0 +1,233 @@
+=== prompt index 05:09:19
+[0;93m2026-11-28 21:09:42.461977423 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 143/199 [00:00<00:00, 1423.12it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1898.73it/s]
+airbnb 158
+amazon_web_services 160
+amazoncom 255
+arena_show_part_ii_brooks_running_with_ceo_jim_weber 69
+berkshire_hathaway_part_i 180
+bitcoin 193
+costco 178
+disney_plus 139
+doordash 175
+enron 213
+ethereum_with_packy_mccormick 184
+ftx_with_sam_bankmanfried_mario_gabriele 99
+lvmh 204
+nintendos_origins 200
+nvidia_part_i_the_gpu_company_19932006 116
+nvidia_part_ii_the_machine_learning_company_20062022 133
+nvidia_part_iii_the_dawn_of_the_ai_era_20222023 170
+peloton 129
+porsche_with_doug_demuro 209
+qualcomm 148
+renaissance_technologies 184
+spacex 156
+the_electronic_arts_ipo_with_trip_hawkins 128
+the_nba 162
+visa 222
+walmart 176
+whatsapp 114
+4454 chunks -> acqpod_prompt; eval/results/01-setup/index_acqpod_prompt.json
+=== prompt answers 05:13:09
+[0;93m2026-11-28 21:13:29.390168649 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  84%|████████▍ | 168/199 [00:00<00:00, 1679.79it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1974.43it/s]
+q01 5 contexts 8 chars
+q02 5 contexts 393 chars
+q03 5 contexts 245 chars
+q04 5 contexts 11 chars
+q05 5 contexts 10 chars
+q06 5 contexts 37 chars
+q07 5 contexts 518 chars
+q08 5 contexts 11 chars
+q09 5 contexts 228 chars
+q10 5 contexts 44 chars
+q11 5 contexts 854 chars
+q12 5 contexts 150 chars
+q13 5 contexts 18 chars
+q14 5 contexts 44 chars
+q15 5 contexts 25 chars
+q16 5 contexts 10 chars
+q17 5 contexts 4 chars
+q18 5 contexts 12 chars
+q19 5 contexts 69 chars
+q20 5 contexts 13 chars
+q21 5 contexts 97 chars
+q22 5 contexts 685 chars
+q23 5 contexts 91 chars
+q24 5 contexts 308 chars
+q25 5 contexts 16 chars
+q26 5 contexts 4 chars
+q27 5 contexts 10 chars
+q28 5 contexts 44 chars
+q29 5 contexts 216 chars
+q30 5 contexts 292 chars
+q31 5 contexts 12 chars
+q32 5 contexts 274 chars
+q33 5 contexts 311 chars
+q34 5 contexts 44 chars
+q35 5 contexts 308 chars
+q36 5 contexts 439 chars
+q37 5 contexts 124 chars
+q38 5 contexts 214 chars
+q39 5 contexts 209 chars
+q40 5 contexts 52 chars
+q41 5 contexts 68 chars
+q42 5 contexts 59 chars
+q43 5 contexts 44 chars
+q44 5 contexts 3 chars
+q45 5 contexts 462 chars
+q46 5 contexts 7 chars
+q47 5 contexts 183 chars
+q48 5 contexts 6 chars
+q49 5 contexts 90 chars
+q50 5 contexts 3 chars
+q51 5 contexts 150 chars
+q52 5 contexts 285 chars
+q53 5 contexts 161 chars
+q54 5 contexts 44 chars
+q55 5 contexts 364 chars
+q56 5 contexts 10 chars
+q57 5 contexts 320 chars
+q58 5 contexts 132 chars
+q59 5 contexts 347 chars
+q60 5 contexts 26 chars
+q61 5 contexts 369 chars
+q62 5 contexts 69 chars
+q63 5 contexts 421 chars
+q64 5 contexts 18 chars
+q65 5 contexts 8 chars
+q66 5 contexts 33 chars
+q67 5 contexts 7 chars
+q68 5 contexts 6 chars
+q69 5 contexts 168 chars
+q70 5 contexts 8 chars
+q71 5 contexts 108 chars
+q72 5 contexts 53 chars
+q73 5 contexts 17 chars
+q74 5 contexts 30 chars
+q75 5 contexts 22 chars
+q76 5 contexts 355 chars
+q77 5 contexts 3 chars
+q78 5 contexts 148 chars
+q79 5 contexts 4 chars
+q80 5 contexts 44 chars
+80 questions -> eval/results/03-asr/rag/prompt
+=== llm index 05:14:56
+[0;93m2026-11-28 21:15:18.884301745 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1996.45it/s]
+airbnb 158
+amazon_web_services 160
+amazoncom 253
+arena_show_part_ii_brooks_running_with_ceo_jim_weber 68
+berkshire_hathaway_part_i 180
+bitcoin 193
+costco 178
+disney_plus 139
+doordash 175
+enron 213
+ethereum_with_packy_mccormick 183
+ftx_with_sam_bankmanfried_mario_gabriele 99
+lvmh 204
+nintendos_origins 199
+nvidia_part_i_the_gpu_company_19932006 115
+nvidia_part_ii_the_machine_learning_company_20062022 133
+nvidia_part_iii_the_dawn_of_the_ai_era_20222023 171
+peloton 130
+porsche_with_doug_demuro 209
+qualcomm 146
+renaissance_technologies 184
+spacex 157
+the_electronic_arts_ipo_with_trip_hawkins 127
+the_nba 162
+visa 222
+walmart 176
+whatsapp 113
+4447 chunks -> acqpod_llm; eval/results/01-setup/index_acqpod_llm.json
+=== llm answers 05:18:56
+[0;93m2026-11-28 21:19:21.085940232 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  75%|███████▌  | 150/199 [00:00<00:00, 1498.33it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1943.84it/s]
+q01 5 contexts 37 chars
+q02 5 contexts 341 chars
+q03 5 contexts 222 chars
+q04 5 contexts 11 chars
+q05 5 contexts 10 chars
+q06 5 contexts 44 chars
+q07 5 contexts 682 chars
+q08 5 contexts 11 chars
+q09 5 contexts 264 chars
+q10 5 contexts 284 chars
+q11 5 contexts 659 chars
+q12 5 contexts 44 chars
+q13 5 contexts 18 chars
+q14 5 contexts 349 chars
+q15 5 contexts 25 chars
+q16 5 contexts 15 chars
+q17 5 contexts 4 chars
+q18 5 contexts 12 chars
+q19 5 contexts 68 chars
+q20 5 contexts 13 chars
+q21 5 contexts 97 chars
+q22 5 contexts 857 chars
+q23 5 contexts 37 chars
+q24 5 contexts 73 chars
+q25 5 contexts 16 chars
+q26 5 contexts 4 chars
+q27 5 contexts 11 chars
+q28 5 contexts 44 chars
+q29 5 contexts 191 chars
+q30 5 contexts 313 chars
+q31 5 contexts 65 chars
+q32 5 contexts 524 chars
+q33 5 contexts 208 chars
+q34 5 contexts 44 chars
+q35 5 contexts 141 chars
+q36 5 contexts 428 chars
+q37 5 contexts 117 chars
+q38 5 contexts 223 chars
+q39 5 contexts 278 chars
+q40 5 contexts 44 chars
+q41 5 contexts 141 chars
+q42 5 contexts 64 chars
+q43 5 contexts 44 chars
+q44 5 contexts 3 chars
+q45 5 contexts 336 chars
+q46 5 contexts 7 chars
+q47 5 contexts 218 chars
+q48 5 contexts 6 chars
+q49 5 contexts 44 chars
+q50 5 contexts 3 chars
+q51 5 contexts 180 chars
+q52 5 contexts 303 chars
+q53 5 contexts 265 chars
+q54 5 contexts 44 chars
+q55 5 contexts 416 chars
+q56 5 contexts 1 chars
+q57 5 contexts 368 chars
+q58 5 contexts 132 chars
+q59 5 contexts 248 chars
+q60 5 contexts 29 chars
+q61 5 contexts 397 chars
+q62 5 contexts 98 chars
+q63 5 contexts 315 chars
+q64 5 contexts 18 chars
+q65 5 contexts 8 chars
+q66 5 contexts 33 chars
+q67 5 contexts 7 chars
+q68 5 contexts 51 chars
+q69 5 contexts 103 chars
+q70 5 contexts 7 chars
+q71 5 contexts 188 chars
+q72 5 contexts 45 chars
+q73 5 contexts 17 chars
+q74 5 contexts 32 chars
+q75 5 contexts 85 chars
+q76 5 contexts 356 chars
+q77 5 contexts 3 chars
+q78 5 contexts 126 chars
+q79 5 contexts 71 chars
+q80 5 contexts 44 chars
+80 questions -> eval/results/03-asr/rag/llm
+=== done 05:20:46
