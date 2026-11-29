@@ -98,6 +98,23 @@ def get_llm(temperature: float | None = None, seed: int | None = None):
     )
 
 
+def fetch_chunks(collection_name: str | None, source_audio: str, chunk_ids: list[int],
+                 client: QdrantClient | None = None) -> dict:
+    """The stored chunks of one audio file with the given chunk ids, as {chunk_id: Document}."""
+    from langchain_core.documents import Document
+
+    client = client or get_client()
+    points, _ = client.scroll(
+        collection_name=collection_name or settings.QDRANT_COLLECTION,
+        scroll_filter=models.Filter(must=[
+            models.FieldCondition(key="metadata.source_audio", match=models.MatchValue(value=source_audio)),
+            models.FieldCondition(key="metadata.chunk_id", match=models.MatchAny(any=list(chunk_ids))),
+        ]),
+        limit=max(len(chunk_ids), 1), with_payload=True, with_vectors=False)
+    return {p.payload["metadata"]["chunk_id"]: Document(page_content=p.payload["page_content"],
+                                                        metadata=p.payload["metadata"]) for p in points}
+
+
 def has_source_audio(filename: str, client: QdrantClient | None = None,
                      collection_name: str | None = None) -> bool:
     """True if any chunk transcribed from `filename` is already indexed."""

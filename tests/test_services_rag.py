@@ -16,6 +16,16 @@ def test_retrieve_uses_top_k_and_named_collection():
         gvs.return_value.similarity_search.assert_called_with("q", k=3)
 
 
+def test_retrieve_with_window_asks_for_candidates(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "RAG_WINDOW", 1)
+    with patch("app.services.rag_service.get_vector_store") as gvs, \
+         patch("app.services.rag_service.expand_windows", return_value=["w"]) as ew:
+        assert rag_service.retrieve("q", collection_name="c") == ["w"]
+    gvs.return_value.similarity_search.assert_called_once_with("q", k=20)
+    assert ew.call_args.kwargs["k"] == 5 and ew.call_args.kwargs["window"] == 1
+
+
 class RecordingLLM:
     def __init__(self, answer="ok"):
         self.prompts, self.answer = [], answer

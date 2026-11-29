@@ -64,6 +64,14 @@ def test_has_source_audio_after_indexing(client, store):
     assert vs_module.has_source_audio("other.wav", client=client, collection_name="test_collection") is False
 
 
+def test_fetch_chunks_returns_the_asked_ids_of_one_episode(client, store):
+    store.add_documents([Document(page_content=f"{src} {i}", metadata={"source_audio": src, "chunk_id": i})
+                         for src in ("a.mp3", "b.mp3") for i in range(4)])
+    got = vs_module.fetch_chunks("test_collection", "a.mp3", [1, 2, 9], client=client)
+    assert sorted(got) == [1, 2]
+    assert got[2].page_content == "a.mp3 2" and got[2].metadata["source_audio"] == "a.mp3"
+
+
 def test_ensure_collection_tolerates_concurrent_creation(client, monkeypatch):
     # web and worker start together: both see "no collection", the other one creates it first
     vs_module.ensure_collection(client, "race_collection", DIM)

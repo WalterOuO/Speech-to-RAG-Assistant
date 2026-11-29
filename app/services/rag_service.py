@@ -3,17 +3,53 @@
 `retrieve` and `generate` are importable on their own so the evaluation can point them at another
 collection or a fixed-sampling LLM. Nothing connects to Qdrant or builds the LLM at import time.
 """
+from functools import partial
+from typing import Callable
+
 from fastapi import HTTPException
 from langchain_core.documents import Document
 
 from .prompt import build_prompt
 from app.config import settings
-from app.db.vector_store import get_vector_store, get_llm
+from app.db.vector_store import fetch_chunks, get_llm, get_vector_store
+
+
+def expand_windows(hits: list[Document], k: int, window: int,
+                   fetch: Callable[[str, list[int]], dict[int, Document]]) -> list[Document]:
+    """Each hit with `window` neighbouring chunks on each side, in rank order, until k windows.
+
+    A hit whose window overlaps an accepted window of the same audio is skipped, so no text repeats.
+    The window's text is the episode header once, then the chunks' bodies in order."""
+    out, taken = [], {}
+    for hit in hits:
+        if len(out) == k:
+            break
+        src, cid = hit.metadata.get("source_audio"), hit.metadata["chunk_id"]
+        lo, hi = max(0, cid - window), cid + window
+        if any(lo <= b and a <= hi for a, b in taken.get(src, [])):
+            continue
+        chunks = fetch(src, list(range(lo, hi + 1)))
+        ids = sorted(chunks)
+        lo, hi = ids[0], ids[-1]
+        header = hit.metadata.get("header", "")
+        text = header + "".join(chunks[i].metadata.get("body", chunks[i].page_content) for i in ids)
+        out.append(Document(page_content=text, metadata={**hit.metadata, "window": [lo, hi]}))
+        taken.setdefault(src, []).append((lo, hi))
+    return out
 
 
 def retrieve(question: str, k: int | None = None, collection_name: str | None = None) -> list[Document]:
-    """Top-k chunks by Qdrant hybrid search (dense + BM25 sparse, fused server-side with RRF)."""
-    return get_vector_store(collection_name).similarity_search(question, k=k or settings.RAG_TOP_K)
+    """Top-k chunks by Qdrant hybrid search (dense + BM25 sparse, fused server-side with RRF).
+
+    With RAG_WINDOW, RAG_CANDIDATES hits are fetched and returned as neighbour windows."""
+    k = k or settings.RAG_TOP_K
+    windowed = settings.RAG_WINDOW > 0
+    hits = get_vector_store(collection_name).similarity_search(
+        question, k=settings.RAG_CANDIDATES if windowed else k)
+    if windowed:
+        return expand_windows(hits, k=k, window=settings.RAG_WINDOW,
+                              fetch=partial(fetch_chunks, collection_name))
+    return hits
 
 
 def build_context(docs: list[Document]) -> str:
