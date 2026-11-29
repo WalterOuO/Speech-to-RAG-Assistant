@@ -67,8 +67,13 @@ def _load(run_dir: Path) -> list[dict]:
     return [json.loads(l) for l in text.splitlines() if l.strip()]
 
 
-def compare(old_rows: list[dict], new_rows: list[dict], rule: str = "retrieval") -> dict:
-    out = {"metrics": {}}
+def compare(old_rows: list[dict], new_rows: list[dict], rule: str = "retrieval",
+            only: set[str] | None = None) -> dict:
+    """`only`: compare just these qids (a cross-validation fold); None compares every question."""
+    if only is not None:
+        old_rows = [r for r in old_rows if r["qid"] in only]
+        new_rows = [r for r in new_rows if r["qid"] in only]
+    out = {"metrics": {}, "subset": None if only is None else sorted(only)}
     for m in METRICS:
         old = {r["qid"]: r.get(m) for r in old_rows if m in r}
         new = {r["qid"]: r.get(m) for r in new_rows if m in r}
@@ -123,8 +128,14 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--rule", choices=("retrieval", "asr", "step4"), default="retrieval",
                     help="retrieval: spec 5.2 rules (default); asr: step 3 RAG guard; step4: step 4 rule")
+    ap.add_argument("--fold", type=int, help="compare only a cross-validation fold (eval/acqpod/frozen/cv_folds.json)")
+    ap.add_argument("--part", choices=("dev", "test"), default="dev", help="with --fold: its dev or test questions")
     a = ap.parse_args(argv)
-    report = compare(_load(a.old), _load(a.new), a.rule)
+    only = None
+    if a.fold is not None:
+        from .retrieval import folds
+        only = folds.fold_qids(folds.load(), a.fold, a.part)
+    report = compare(_load(a.old), _load(a.new), a.rule, only)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (a.out / "comparison.md").write_text(_markdown(a.old, a.new, report), encoding="utf-8")
