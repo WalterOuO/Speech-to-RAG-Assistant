@@ -1,0 +1,296 @@
+{
+ "name": "adcut",
+ "adopt": false,
+ "reasons": [
+  "WER 變化 +0.17 個百分點、專有名詞 -150，未達採用門檻",
+  "專有名詞少對 150 個（需 ≤ 1）"
+ ],
+ "baseline": "eval/results/03-asr/scores/baseline.json",
+ "candidate": "eval/results/03-asr/scores/adcut.json",
+ "term_changes": {
+  "airbnb": {
+   "gained": [],
+   "lost": [
+    "club",
+    "fortune",
+    "lps"
+   ]
+  },
+  "amazon_web_services": {
+   "gained": [],
+   "lost": [
+    "fundrise",
+    "lp",
+    "nzs",
+    "pilot",
+    "talkback",
+    "vanta"
+   ]
+  },
+  "amazoncom": {
+   "gained": [],
+   "lost": [
+    "federa",
+    "lp",
+    "lps",
+    "pilot",
+    "slack"
+   ]
+  },
+  "arena_show_part_ii_brooks_running_with_ceo_jim_weber": {
+   "gained": [],
+   "lost": [
+    "soc",
+    "vanta",
+    "vantas"
+   ]
+  },
+  "berkshire_hathaway_part_i": {
+   "gained": [],
+   "lost": [
+    "clemente",
+    "josh",
+    "lps",
+    "monday",
+    "q",
+    "tiny"
+   ]
+  },
+  "bitcoin": {
+   "gained": [],
+   "lost": [
+    "ceo",
+    "ceos",
+    "slack",
+    "zoom"
+   ]
+  },
+  "costco": {
+   "gained": [],
+   "lost": [
+    "blinkist",
+    "lp",
+    "statsig"
+   ]
+  },
+  "disney_plus": {
+   "gained": [],
+   "lost": [
+    "benchmark",
+    "galaxy"
+   ]
+  },
+  "doordash": {
+   "gained": [],
+   "lost": [
+    "club",
+    "dm",
+    "slack",
+    "x"
+   ]
+  },
+  "enron": {
+   "gained": [],
+   "lost": [
+    "acq",
+    "benchmark",
+    "bezos",
+    "hr",
+    "lp",
+    "pilot",
+    "soc",
+    "vanta",
+    "vantas"
+   ]
+  },
+  "ethereum_with_packy_mccormick": {
+   "gained": [],
+   "lost": [
+    "austin",
+    "lp"
+   ]
+  },
+  "ftx_with_sam_bankmanfried_mario_gabriele": {
+   "gained": [],
+   "lost": [
+    "brady",
+    "heats",
+    "miami",
+    "pilot",
+    "slack",
+    "spf",
+    "tom"
+   ]
+  },
+  "lvmh": {
+   "gained": [],
+   "lost": [
+    "adam",
+    "assembled",
+    "benchmark",
+    "blake",
+    "gamecraft",
+    "hollywood",
+    "iso",
+    "lasky",
+    "lp",
+    "mitch",
+    "pilot",
+    "pritzker",
+    "raji",
+    "robbins",
+    "soc",
+    "vanta",
+    "youtuber"
+   ]
+  },
+  "nintendos_origins": {
+   "gained": [],
+   "lost": [
+    "acquireds",
+    "altimeter",
+    "ceo",
+    "iso",
+    "raji",
+    "reynolds",
+    "soc",
+    "statsig",
+    "vanta"
+   ]
+  },
+  "nvidia_part_i_the_gpu_company_19932006": {
+   "gained": [],
+   "lost": [
+    "lp",
+    "soc",
+    "softbank",
+    "spotify",
+    "vanta",
+    "vouch"
+   ]
+  },
+  "nvidia_part_ii_the_machine_learning_company_20062022": {
+   "gained": [],
+   "lost": [
+    "hr",
+    "lauren",
+    "lp",
+    "nick",
+    "soc",
+    "trovatrip",
+    "vanta",
+    "vantas"
+   ]
+  },
+  "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": {
+   "gained": [],
+   "lost": [
+    "acq",
+    "doug",
+    "dougs",
+    "lp",
+    "porsche",
+    "statsig",
+    "zoom"
+   ]
+  },
+  "peloton": {
+   "gained": [],
+   "lost": [
+    "bain",
+    "bill",
+    "christina",
+    "nzs",
+    "soc",
+    "vanta"
+   ]
+  },
+  "porsche_with_doug_demuro": {
+   "gained": [],
+   "lost": [
+    "iso",
+    "lp",
+    "soc",
+    "vanta",
+    "zoom"
+   ]
+  },
+  "qualcomm": {
+   "gained": [],
+   "lost": [
+    "brex",
+    "cfo",
+    "foundation",
+    "kindle",
+    "lp",
+    "pilot"
+   ]
+  },
+  "renaissance_technologies": {
+   "gained": [],
+   "lost": [
+    "acq2",
+    "bill",
+    "fortune",
+    "iso",
+    "liraglutide",
+    "mcdermott",
+    "ozempic",
+    "semaglutide",
+    "servicenow",
+    "soc",
+    "vanta",
+    "zoom"
+   ]
+  },
+  "spacex": {
+   "gained": [],
+   "lost": [
+    "campbell",
+    "lp",
+    "partner",
+    "patrick",
+    "profitwell"
+   ]
+  },
+  "the_electronic_arts_ipo_with_trip_hawkins": {
+   "gained": [],
+   "lost": [
+    "vcs"
+   ]
+  },
+  "the_nba": {
+   "gained": [],
+   "lost": [
+    "bloomberg",
+    "brotopia",
+    "thank",
+    "zoom"
+   ]
+  },
+  "visa": {
+   "gained": [],
+   "lost": [
+    "acq2",
+    "ai",
+    "emails",
+    "slack",
+    "statsig"
+   ]
+  },
+  "walmart": {
+   "gained": [],
+   "lost": [
+    "campbell",
+    "cfo",
+    "lp",
+    "lps",
+    "paddle"
+   ]
+  },
+  "whatsapp": {
+   "gained": [],
+   "lost": []
+  }
+ }
+}

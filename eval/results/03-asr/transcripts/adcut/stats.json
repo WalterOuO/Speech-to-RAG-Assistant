@@ -1,0 +1,256 @@
+{
+  "episodes": {
+    "airbnb": {
+      "paragraphs": 85,
+      "paragraphs_sent": 6,
+      "sentences": 1704,
+      "sponsor_blocks": 3,
+      "sentences_removed": 78,
+      "words_removed": 1244,
+      "unparsed": 0
+    },
+    "amazon_web_services": {
+      "paragraphs": 88,
+      "paragraphs_sent": 9,
+      "sentences": 2148,
+      "sponsor_blocks": 3,
+      "sentences_removed": 86,
+      "words_removed": 1346,
+      "unparsed": 0
+    },
+    "amazoncom": {
+      "paragraphs": 139,
+      "paragraphs_sent": 5,
+      "sentences": 3698,
+      "sponsor_blocks": 4,
+      "sentences_removed": 102,
+      "words_removed": 1528,
+      "unparsed": 0
+    },
+    "arena_show_part_ii_brooks_running_with_ceo_jim_weber": {
+      "paragraphs": 37,
+      "paragraphs_sent": 5,
+      "sentences": 1213,
+      "sponsor_blocks": 3,
+      "sentences_removed": 72,
+      "words_removed": 1069,
+      "unparsed": 0
+    },
+    "berkshire_hathaway_part_i": {
+      "paragraphs": 100,
+      "paragraphs_sent": 7,
+      "sentences": 2571,
+      "sponsor_blocks": 4,
+      "sentences_removed": 127,
+      "words_removed": 1687,
+      "unparsed": 0
+    },
+    "bitcoin": {
+      "paragraphs": 100,
+      "paragraphs_sent": 4,
+      "sentences": 1919,
+      "sponsor_blocks": 4,
+      "sentences_removed": 106,
+      "words_removed": 1634,
+      "unparsed": 0
+    },
+    "costco": {
+      "paragraphs": 98,
+      "paragraphs_sent": 7,
+      "sentences": 2676,
+      "sponsor_blocks": 4,
+      "sentences_removed": 116,
+      "words_removed": 1654,
+      "unparsed": 0
+    },
+    "disney_plus": {
+      "paragraphs": 73,
+      "paragraphs_sent": 7,
+      "sentences": 1410,
+      "sponsor_blocks": 3,
+      "sentences_removed": 94,
+      "words_removed": 1492,
+      "unparsed": 0
+    },
+    "doordash": {
+      "paragraphs": 91,
+      "paragraphs_sent": 12,
+      "sentences": 1718,
+      "sponsor_blocks": 3,
+      "sentences_removed": 89,
+      "words_removed": 1662,
+      "unparsed": 0
+    },
+    "enron": {
+      "paragraphs": 116,
+      "paragraphs_sent": 3,
+      "sentences": 3013,
+      "sponsor_blocks": 4,
+      "sentences_removed": 95,
+      "words_removed": 1375,
+      "unparsed": 0
+    },
+    "ethereum_with_packy_mccormick": {
+      "paragraphs": 97,
+      "paragraphs_sent": 4,
+      "sentences": 2342,
+      "sponsor_blocks": 4,
+      "sentences_removed": 112,
+      "words_removed": 1526,
+      "unparsed": 0
+    },
+    "ftx_with_sam_bankmanfried_mario_gabriele": {
+      "paragraphs": 53,
+      "paragraphs_sent": 4,
+      "sentences": 1367,
+      "sponsor_blocks": 4,
+      "sentences_removed": 95,
+      "words_removed": 1596,
+      "unparsed": 0
+    },
+    "lvmh": {
+      "paragraphs": 111,
+      "paragraphs_sent": 4,
+      "sentences": 2817,
+      "sponsor_blocks": 4,
+      "sentences_removed": 97,
+      "words_removed": 1598,
+      "unparsed": 0
+    },
+    "nintendos_origins": {
+      "paragraphs": 109,
+      "paragraphs_sent": 7,
+      "sentences": 2721,
+      "sponsor_blocks": 4,
+      "sentences_removed": 120,
+      "words_removed": 1608,
+      "unparsed": 0
+    },
+    "nvidia_part_i_the_gpu_company_19932006": {
+      "paragraphs": 63,
+      "paragraphs_sent": 4,
+      "sentences": 1419,
+      "sponsor_blocks": 2,
+      "sentences_removed": 71,
+      "words_removed": 849,
+      "unparsed": 0
+    },
+    "nvidia_part_ii_the_machine_learning_company_20062022": {
+      "paragraphs": 69,
+      "paragraphs_sent": 4,
+      "sentences": 1563,
+      "sponsor_blocks": 4,
+      "sentences_removed": 99,
+      "words_removed": 1390,
+      "unparsed": 0
+    },
+    "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": {
+      "paragraphs": 93,
+      "paragraphs_sent": 5,
+      "sentences": 2178,
+      "sponsor_blocks": 3,
+      "sentences_removed": 97,
+      "words_removed": 1268,
+      "unparsed": 0
+    },
+    "peloton": {
+      "paragraphs": 68,
+      "paragraphs_sent": 6,
+      "sentences": 1419,
+      "sponsor_blocks": 4,
+      "sentences_removed": 109,
+      "words_removed": 1540,
+      "unparsed": 0
+    },
+    "porsche_with_doug_demuro": {
+      "paragraphs": 117,
+      "paragraphs_sent": 3,
+      "sentences": 3235,
+      "sponsor_blocks": 4,
+      "sentences_removed": 99,
+      "words_removed": 1463,
+      "unparsed": 0
+    },
+    "qualcomm": {
+      "paragraphs": 78,
+      "paragraphs_sent": 4,
+      "sentences": 1923,
+      "sponsor_blocks": 4,
+      "sentences_removed": 104,
+      "words_removed": 1500,
+      "unparsed": 0
+    },
+    "renaissance_technologies": {
+      "paragraphs": 100,
+      "paragraphs_sent": 16,
+      "sentences": 2551,
+      "sponsor_blocks": 4,
+      "sentences_removed": 104,
+      "words_removed": 1571,
+      "unparsed": 0
+    },
+    "spacex": {
+      "paragraphs": 83,
+      "paragraphs_sent": 4,
+      "sentences": 1680,
+      "sponsor_blocks": 4,
+      "sentences_removed": 107,
+      "words_removed": 1611,
+      "unparsed": 0
+    },
+    "the_electronic_arts_ipo_with_trip_hawkins": {
+      "paragraphs": 71,
+      "paragraphs_sent": 3,
+      "sentences": 1977,
+      "sponsor_blocks": 4,
+      "sentences_removed": 95,
+      "words_removed": 1443,
+      "unparsed": 0
+    },
+    "the_nba": {
+      "paragraphs": 87,
+      "paragraphs_sent": 11,
+      "sentences": 1969,
+      "sponsor_blocks": 4,
+      "sentences_removed": 111,
+      "words_removed": 1756,
+      "unparsed": 0
+    },
+    "visa": {
+      "paragraphs": 121,
+      "paragraphs_sent": 10,
+      "sentences": 3127,
+      "sponsor_blocks": 4,
+      "sentences_removed": 114,
+      "words_removed": 1713,
+      "unparsed": 0
+    },
+    "walmart": {
+      "paragraphs": 97,
+      "paragraphs_sent": 5,
+      "sentences": 2353,
+      "sponsor_blocks": 4,
+      "sentences_removed": 102,
+      "words_removed": 1609,
+      "unparsed": 0
+    },
+    "whatsapp": {
+      "paragraphs": 60,
+      "paragraphs_sent": 6,
+      "sentences": 1385,
+      "sponsor_blocks": 3,
+      "sentences_removed": 84,
+      "words_removed": 1359,
+      "unparsed": 0
+    }
+  },
+  "total": {
+    "paragraphs": 2404,
+    "paragraphs_sent": 165,
+    "sentences": 58096,
+    "sponsor_blocks": 99,
+    "sentences_removed": 2685,
+    "words_removed": 40091,
+    "unparsed": 0
+  }
+}

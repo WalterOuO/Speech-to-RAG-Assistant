@@ -227,7 +227,7 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
 
 真正要修的是拒答被算成幾分，已經改成一律以事實分數 0 計算，見下方「評分規則的修正」。另外，每個變體的拒答題數，以及救回、新增了哪些題，都會另外列出來。這只用來說明，不進採用規則。
 
-### 實驗 4 `adcut`：刪除廣告（進行中）
+### 實驗 4 `adcut`：刪除廣告（規則 1 沒過、規則 2 通過）
 
 **為什麼要做**
 - 逐字稿和索引裡都還有贊助口播和節目自我推銷。
@@ -275,8 +275,55 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
 - **qwen 刪了 3 句介於兩者之間的內容**：推薦朋友做的 S1 Club 電子報。
 - **Vanta 的網址句留了一句**：「That's V-A-N-T-A dot com slash acquired」。它在音檔裡被拼接到別的位置，不在口播區段內。
 
+**全量結果：刪掉了什麼**
+- 27 集共刪 2,685 句、40,091 字，回覆全部解析成功。
+  - 規則切掉的口播：99 段、2,184 句、31,388 字。
+  - qwen 刪的自我推銷：501 句、8,703 字。165 段含推銷用語的段落送給 qwen。
+- 規則切的部分都是口播。
+- qwen 刪的部分大多是 LP、ACQ2、Slack、周邊商品、免責聲明、片尾「We'll see you next time」和片尾歌詞。
+- **qwen 誤刪了約 30～40 句正文**，約占它刪除量的 7%。例如：
+  - Berkshire：Geico 的故事，包括「Warren … loads up on Geico」。
+  - Visa：約 9 句 Apple Pay 手續費的分析。
+  - Disney+：訪談中「nobody eats lunch alone」那一段。
+  - FTX：「2021 上半年營收翻倍」「Tom Brady 和 Gisele 拍了 FTX 廣告」。
+  - NBA：球員經營個人品牌的策略。
+- 原因是這些段落裡剛好有推銷用語，例如「ad」「friends of the show」，qwen 就把同一段裡在講廣告或品牌的正文一起刪掉了。
+- 70 題裡沒有直接問到這些內容的題目。
+
+**規則 1：沒過**
+
+| 指標 | baseline | `adcut` | 差 |
+|---|---|---|---|
+| WER | 15.43% | 15.60% | +0.17 點 |
+| 專有名詞（不重複） | 10258 | 10108 | −150 |
+| 專有名詞（出現次數） | 37806 | 37328 | −478 |
+| 答案關鍵詞 | 130 | 130 | ±0 |
+
+- **參考稿裡也有口播和節目宣傳**，所以刪掉它們，在 ASR 指標上一定是扣分。
+- 少掉的詞大多是廣告和宣傳用語，例如 vanta、servicenow、statsig、pilot、lp、soc、iso、acq2，加上 qwen 誤刪的正文詞，例如 brady、geico 一帶。
+- 規則 1 衡量的是「和參考稿一樣」，不是「對檢索有沒有幫助」，所以這個實驗本來就預期過不了規則 1。照使用者的決定繼續跑規則 2。
+
+**規則 2：護欄通過**
+
+| 指標 | baseline | `adcut` | 平均差（95% 信賴區間） |
+|---|---|---|---|
+| Context Precision | 0.6457 | 0.6542 | +0.0085（−0.0684, +0.0853） |
+| Context Recall（護欄） | 0.8167 | 0.7833 | −0.0333（−0.1071, +0.0381） |
+| Answer Correctness（護欄） | 0.5904 | 0.5647 | −0.0257（−0.0851, +0.0309） |
+| Faithfulness | 0.8119（n=67） | 0.7963（n=67） | −0.0007（−0.1035, +0.1035），n=66 |
+
+- 四個指標都沒有顯著差異。
+- **Context Precision 是四個 data_opt 變體裡唯一平均上升的**，但幅度很小。Context Recall 平均下降。
+- 檢索變好最多的是 q45、q34、q22、q13：q34、q45 正是 baseline 前 5 名混入廣告 chunk 的題目。變差最多的是 q18、q43、q73、q11、q32。
+- Faithfulness 少掉的是 q28、q40、q75、q80。
+- 評分用了 1,104,592 tokens（輸入 994,448、輸出 110,144），Groq 快取命中 63.8%。
+- 結果檔：
+  - 刪除的句子：`eval/results/03-asr/transcripts/adcut/removed/`
+  - 統計：`eval/results/03-asr/transcripts/adcut/stats.json`
+  - 分數：`eval/results/03-asr/rag/adcut/`
+  - 比較報告：`eval/results/03-asr/reports/adcut-guard/`
+
 ### 待辦
-- 實驗 4 `adcut`：組合實驗已跑完，全量流程正在背景跑。
 - 選出 data_opt。
 - 如果採用 `prompt`：先問使用者，產品上傳時集數標題從哪裡來。
 - 寫 `eval/results/03-asr/README.md`。
