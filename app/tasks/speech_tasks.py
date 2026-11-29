@@ -10,6 +10,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from app.celery_app import celery
 from app.config import settings
 from app.db.vector_store import get_vector_store
+from app.services.chunking import build_header, sentence_chunks
 from app.db.status_db import update_status
 
 
@@ -29,13 +30,25 @@ def transcribe(audio_path: str, initial_prompt: str | None = None, hotwords: str
     return " ".join(s.text.strip() for s in segments).strip()
 
 
-def split_transcript(transcript: str, filename: str) -> list[Document]:
-    """Chunks of the transcript, numbered from 0, each tagged with the audio it came from."""
-    splitter = RecursiveCharacterTextSplitter(chunk_size=settings.CHUNK_SIZE, chunk_overlap=settings.CHUNK_OVERLAP)
-    chunks = splitter.split_documents([Document(page_content=transcript)])
-    for i, chunk in enumerate(chunks):
-        chunk.metadata = {"source_audio": filename, "chunk_id": i}
-    return chunks
+def split_transcript(transcript: str, filename: str, summary: str | None = None) -> list[Document]:
+    """Chunks of the transcript, numbered from 0, each tagged with the audio it came from.
+
+    With EPISODE_HEADER the episode header is prepended to every chunk and the metadata also keeps the
+    header and the chunk text without it ("body"), which neighbour windows are stitched from."""
+    if settings.CHUNK_STRATEGY == "sentences":
+        bodies = sentence_chunks(transcript, settings.CHUNK_SIZE, settings.CHUNK_OVERLAP_SENTENCES)
+    else:
+        splitter = RecursiveCharacterTextSplitter(chunk_size=settings.CHUNK_SIZE,
+                                                  chunk_overlap=settings.CHUNK_OVERLAP)
+        bodies = [d.page_content for d in splitter.split_documents([Document(page_content=transcript)])]
+    header = build_header(filename, summary if settings.EPISODE_SUMMARY else None) if settings.EPISODE_HEADER else ""
+    docs = []
+    for i, body in enumerate(bodies):
+        meta = {"source_audio": filename, "chunk_id": i}
+        if header:
+            meta |= {"header": header, "body": body}
+        docs.append(Document(page_content=header + body, metadata=meta))
+    return docs
 
 
 def index_transcript(transcript: str, filename: str, collection_name: str | None = None) -> int:

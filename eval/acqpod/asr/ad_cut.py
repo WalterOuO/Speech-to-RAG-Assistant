@@ -20,6 +20,7 @@ import re
 from pathlib import Path
 from typing import Callable
 
+from app.services.chunking import split_sentences  # noqa: F401  (re-exported for the tests)
 from eval.acqpod.asr.llm_correct import split_paragraphs
 from eval.acqpod.dataset import EPISODES
 
@@ -51,29 +52,12 @@ SPONSOR_END = re.compile(r"(?:\.com|dot com) slash acquired|\.com/acquired", re.
 MAX_SPONSOR_WORDS = 450
 MAX_LEAD_WORDS = 8  # a cue's sentence may start with "All right, listeners,"; a longer lead is story text
 _THINK = re.compile(r"<think>.*?</think>", re.S)
-_CUT = re.compile(r"[.?!][\"')\]]*\s+")
-_ABBREVIATIONS = {"mr", "mrs", "ms", "dr", "st", "jr", "sr", "vs", "mt", "ft"}
 STAT_KEYS = ("paragraphs", "paragraphs_sent", "sentences", "sponsor_blocks", "sentences_removed",
              "words_removed", "unparsed")
 
 
 def has_promo_marker(text: str) -> bool:
     return PROMO_MARKERS.search(text) is not None
-
-
-def _is_abbreviation(text: str, period: int) -> bool:
-    word = re.search(r"([A-Za-z]+)$", text[:period])
-    return text[period] == "." and word is not None and word.group(1).lower() in _ABBREVIATIONS
-
-
-def split_sentences(text: str) -> list[str]:
-    """Cut after each sentence end (.?! plus closing quotes) and the whitespace that follows it, except after
-    a title abbreviation such as "St." or "Mr.". "".join() == text."""
-    if not text:
-        return []
-    cuts = [0] + [m.end() for m in _CUT.finditer(text)
-                  if m.end() < len(text) and not _is_abbreviation(text, m.start())] + [len(text)]
-    return [text[a:b] for a, b in zip(cuts, cuts[1:])]
 
 
 def find_sponsor_blocks(text: str) -> list[tuple[int, int]]:

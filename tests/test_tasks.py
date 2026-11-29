@@ -58,6 +58,28 @@ def test_split_transcript_numbers_chunks_and_sets_source():
     assert [d.metadata for d in docs] == [{"source_audio": "ep.mp3", "chunk_id": i} for i in range(len(docs))]
 
 
+def test_split_transcript_sentences_with_header(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "CHUNK_STRATEGY", "sentences")
+    monkeypatch.setattr(settings, "CHUNK_SIZE", 30)
+    monkeypatch.setattr(settings, "EPISODE_HEADER", True)
+    docs = speech_tasks.split_transcript("One two three. Four five six. Seven eight nine.", "costco.mp3")
+    assert [d.page_content for d in docs] == ["Episode: costco\nOne two three. Four five six. ",
+                                              "Episode: costco\nSeven eight nine."]
+    assert docs[0].metadata == {"source_audio": "costco.mp3", "chunk_id": 0, "header": "Episode: costco\n",
+                                "body": "One two three. Four five six. "}
+
+
+def test_split_transcript_summary_needs_its_flag(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "EPISODE_HEADER", True)
+    docs = speech_tasks.split_transcript("Hello.", "a.mp3", summary="S.")
+    assert docs[0].metadata["header"] == "Episode: a\n"
+    monkeypatch.setattr(settings, "EPISODE_SUMMARY", True)
+    docs = speech_tasks.split_transcript("Hello.", "a.mp3", summary="S.")
+    assert docs[0].page_content == "Episode: a\nSummary: S.\nHello."
+
+
 def test_index_transcript_writes_to_the_named_collection():
     with patch("app.tasks.speech_tasks.get_vector_store") as gvs:
         n = speech_tasks.index_transcript("some text", "ep.mp3", "acqpod_baseline")
