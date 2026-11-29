@@ -55,12 +55,16 @@ def main() -> None:
     ap.add_argument("--collection", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--no-generate", action="store_true")
+    ap.add_argument("--variant", help="a step 4 retrieval variant (eval/acqpod/retrieval/variants.py)")
     a = ap.parse_args()
 
     from app.config import settings
     from app.db.vector_store import get_client, get_llm
     from app.services.rag_service import generate, retrieve
     from eval.acqpod.dataset import load_questions
+    from eval.acqpod.retrieval.variants import apply_variant
+
+    applied = apply_variant(a.variant, settings) if a.variant else {}
 
     points = require_collection(get_client(), a.collection)
     k = settings.RAG_TOP_K
@@ -74,7 +78,8 @@ def main() -> None:
            "llm": None if a.no_generate else settings.OLLAMA_MODEL,
            "sampling": None if a.no_generate else {"temperature": TEMPERATURE, "seed": SEED},
            "num_ctx": settings.OLLAMA_NUM_CTX, "chunk_size": settings.CHUNK_SIZE,
-           "chunk_overlap": settings.CHUNK_OVERLAP, "questions": len(rows),
+           "chunk_overlap": settings.CHUNK_OVERLAP, "variant": a.variant, "settings": applied,
+           "questions": len(rows),
            "started_utc": datetime.now(timezone.utc).isoformat(), "git_head": _git_head()}
     (a.out / "run.json").write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
     print(f"{len(rows)} questions -> {a.out}")

@@ -1,7 +1,19 @@
 import pytest
 from qdrant_client import QdrantClient, models
 
-from eval.acqpod.build_index import load_transcripts, prepare_collection
+from eval.acqpod.build_index import index_episodes, load_transcripts, prepare_collection
+
+
+def test_index_episodes_passes_each_episodes_summary():
+    calls = []
+
+    def index_fn(text, filename, collection, summary=None):
+        calls.append((text, filename, collection, summary))
+        return len(text)
+
+    counts = index_episodes({"a": "xx", "b": "yyy"}, "col", index_fn, summaries={"a": "S."})
+    assert counts == {"a": 2, "b": 3}
+    assert calls == [("xx", "a.mp3", "col", "S."), ("yyy", "b.mp3", "col", None)]
 
 
 @pytest.fixture
