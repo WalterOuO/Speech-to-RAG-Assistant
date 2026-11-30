@@ -7,6 +7,14 @@ def test_settings_defaults():
     assert "BGE" in settings.EMBEDDING_MODEL or "bge" in settings.EMBEDDING_MODEL
 
 
+def test_retrieval_defaults_are_retrieval_opt():
+    # retrieval_opt = V4 (step 4): the product runs exactly the settings that were evaluated
+    from app.config import Settings
+    from eval.acqpod.retrieval.variants import VARIANTS
+    s = Settings(_env_file=None)
+    assert {key: getattr(s, key) for key in VARIANTS["v4"]} == VARIANTS["v4"]
+
+
 def test_settings_env_override(monkeypatch):
     # We test the class itself since the singleton 'settings' is already instantiated
     from app.config import Settings

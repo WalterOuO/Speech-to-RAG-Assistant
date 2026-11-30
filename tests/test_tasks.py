@@ -52,7 +52,12 @@ def test_transcribe_passes_prompt_and_hotwords_only_when_given():
     assert second["hotwords"] == "H" and "initial_prompt" not in second
 
 
-def test_split_transcript_numbers_chunks_and_sets_source():
+def test_split_transcript_numbers_chunks_and_sets_source(monkeypatch):
+    # the pre-step-4 path: character chunks, no header (product defaults are V4 since Task 8)
+    from app.config import settings
+    monkeypatch.setattr(settings, "CHUNK_STRATEGY", "chars")
+    monkeypatch.setattr(settings, "CHUNK_SIZE", 1000)
+    monkeypatch.setattr(settings, "EPISODE_HEADER", False)
     docs = speech_tasks.split_transcript("word " * 600, "ep.mp3")  # 3000 chars -> >= 3 chunks
     assert len(docs) >= 3
     assert [d.metadata for d in docs] == [{"source_audio": "ep.mp3", "chunk_id": i} for i in range(len(docs))]
@@ -73,6 +78,7 @@ def test_split_transcript_sentences_with_header(monkeypatch):
 def test_split_transcript_summary_needs_its_flag(monkeypatch):
     from app.config import settings
     monkeypatch.setattr(settings, "EPISODE_HEADER", True)
+    monkeypatch.setattr(settings, "EPISODE_SUMMARY", False)
     docs = speech_tasks.split_transcript("Hello.", "a.mp3", summary="S.")
     assert docs[0].metadata["header"] == "Episode: a\n"
     monkeypatch.setattr(settings, "EPISODE_SUMMARY", True)

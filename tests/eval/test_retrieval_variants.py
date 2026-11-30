@@ -6,15 +6,38 @@ from app.config import Settings
 from eval.acqpod.retrieval.variants import VARIANTS, apply_variant, load_or_make_summaries
 
 
+# the product defaults before step 4 (baseline and data_opt were indexed and queried with these)
+BASELINE = {"CHUNK_STRATEGY": "chars", "CHUNK_SIZE": 1000, "CHUNK_OVERLAP": 20, "CHUNK_OVERLAP_SENTENCES": 0,
+            "EPISODE_HEADER": False, "EPISODE_SUMMARY": False, "RAG_WINDOW": 0, "RAG_CANDIDATES": 20,
+            "RERANK_MODEL": "", "RAG_TOP_K": 5}
+
+
+def test_baseline_is_the_original_product_settings():
+    assert VARIANTS["baseline"] == BASELINE
+
+
 def test_v1_is_sentences_header_window():
-    assert VARIANTS["v1"] == {"CHUNK_STRATEGY": "sentences", "CHUNK_SIZE": 400, "CHUNK_OVERLAP_SENTENCES": 0,
-                              "EPISODE_HEADER": True, "RAG_WINDOW": 1}
+    assert VARIANTS["v1"] == BASELINE | {"CHUNK_STRATEGY": "sentences", "CHUNK_SIZE": 400,
+                                         "EPISODE_HEADER": True, "RAG_WINDOW": 1}
+
+
+def test_every_variant_sets_every_retrieval_setting():
+    # product defaults change (Task 8), so a variant that left a setting out would silently pick it up
+    for name, overrides in VARIANTS.items():
+        assert set(overrides) == set(BASELINE), name
+
+
+def test_no_variant_means_baseline():
+    s = Settings(_env_file=None)
+    s.CHUNK_STRATEGY, s.RERANK_MODEL = "sentences", "m"
+    assert apply_variant(None, s) == BASELINE
+    assert s.CHUNK_STRATEGY == "chars" and s.RERANK_MODEL == ""
 
 
 def test_v2_v3_v4_add_their_strategies_to_v1():
     assert VARIANTS["v2"] == VARIANTS["v1"] | {"RERANK_MODEL": "BAAI/bge-reranker-base"}
     assert VARIANTS["v3"] == VARIANTS["v1"] | {"EPISODE_SUMMARY": True}
-    assert VARIANTS["v4"] == VARIANTS["v2"] | VARIANTS["v3"]
+    assert VARIANTS["v4"] == VARIANTS["v1"] | {"RERANK_MODEL": "BAAI/bge-reranker-base", "EPISODE_SUMMARY": True}
 
 
 def test_apply_variant_sets_and_reports():

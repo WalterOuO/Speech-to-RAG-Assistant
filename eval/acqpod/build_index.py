@@ -58,7 +58,7 @@ def main() -> None:
     from app.tasks.speech_tasks import index_transcript
     from eval.acqpod.retrieval.variants import SUMMARIES_PATH, apply_variant, load_or_make_summaries
 
-    applied = apply_variant(args.variant, settings) if args.variant else {}
+    applied = apply_variant(args.variant, settings)  # no --variant = baseline, not the product defaults
     transcripts = load_transcripts(args.transcripts)
     prepare_collection(get_client(), args.collection, args.recreate)
     summaries = None

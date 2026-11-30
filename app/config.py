@@ -17,17 +17,18 @@ class Settings(BaseSettings):
     # qwen3 thinking mode doesn't change the answer text but is much slower
     OLLAMA_REASONING: bool = False
     # Retrieval / chunking knobs, tunable from .env for evaluation sweeps
+    # Retrieval defaults = retrieval_opt (step 4 variant V4); the pre-step-4 values are
+    # eval/acqpod/retrieval/variants.py BASELINE. Changing chunking needs re-uploaded / re-indexed audio.
     RAG_TOP_K: int = 5
-    CHUNK_SIZE: int = 1000
-    CHUNK_OVERLAP: int = 20
-    # Step 4 retrieval strategies; the defaults keep the original behaviour
-    CHUNK_STRATEGY: str = "chars"        # "chars" (RecursiveCharacterTextSplitter) or "sentences"
+    CHUNK_SIZE: int = 400                # max characters per chunk
+    CHUNK_OVERLAP: int = 20              # with "chars" only
+    CHUNK_STRATEGY: str = "sentences"    # "sentences" or "chars" (RecursiveCharacterTextSplitter)
     CHUNK_OVERLAP_SENTENCES: int = 0     # with "sentences": sentences repeated at the start of the next chunk
-    EPISODE_HEADER: bool = False         # prepend "Episode: <name from the filename>" to every chunk
-    EPISODE_SUMMARY: bool = False        # with EPISODE_HEADER: also a per-episode "Summary: ..." line
-    RAG_WINDOW: int = 0                  # return each hit with this many neighbouring chunks on each side
+    EPISODE_HEADER: bool = True          # prepend "Episode: <name from the filename>" to every chunk
+    EPISODE_SUMMARY: bool = True         # with EPISODE_HEADER: also a per-episode "Summary: ..." line (LLM at upload)
+    RAG_WINDOW: int = 1                  # return each hit with this many neighbouring chunks on each side
     RAG_CANDIDATES: int = 20             # hits fetched before reranking / windowing
-    RERANK_MODEL: str = ""               # cross-encoder for reranking on CPU; "" = off
+    RERANK_MODEL: str = "BAAI/bge-reranker-base"  # cross-encoder for reranking on CPU; "" = off
     QDRANT_URL: str = "http://localhost:6333"
     QDRANT_COLLECTION: str = "speech_rag_collection"
     # faster-whisper ASR (worker needs a CUDA GPU with the defaults)

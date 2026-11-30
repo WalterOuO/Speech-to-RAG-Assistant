@@ -11,13 +11,18 @@ from typing import Callable
 
 SUMMARIES_PATH = Path("eval/results/04-retrieval/summaries.json")
 
-_V1 = {"CHUNK_STRATEGY": "sentences", "CHUNK_SIZE": 400, "CHUNK_OVERLAP_SENTENCES": 0,
-       "EPISODE_HEADER": True, "RAG_WINDOW": 1}
-# the first reranker candidate; Task 7 may switch it after the latency check (decisions D1)
+# The product defaults before step 4. Every variant starts from these and sets every retrieval setting,
+# so the product defaults (retrieval_opt = V4 since Task 8) never leak into an evaluation run.
+BASELINE = {"CHUNK_STRATEGY": "chars", "CHUNK_SIZE": 1000, "CHUNK_OVERLAP": 20, "CHUNK_OVERLAP_SENTENCES": 0,
+            "EPISODE_HEADER": False, "EPISODE_SUMMARY": False, "RAG_WINDOW": 0, "RAG_CANDIDATES": 20,
+            "RERANK_MODEL": "", "RAG_TOP_K": 5}
+_V1 = BASELINE | {"CHUNK_STRATEGY": "sentences", "CHUNK_SIZE": 400, "EPISODE_HEADER": True, "RAG_WINDOW": 1}
+# the reranker that passed the latency check in Task 7 (decisions D1)
 _RERANK = {"RERANK_MODEL": "BAAI/bge-reranker-base"}
 _SUMMARY = {"EPISODE_SUMMARY": True}
 
 VARIANTS: dict[str, dict] = {
+    "baseline": BASELINE,
     "v1": _V1,
     "v2": _V1 | _RERANK,
     "v3": _V1 | _SUMMARY,
@@ -25,9 +30,10 @@ VARIANTS: dict[str, dict] = {
 }
 
 
-def apply_variant(name: str, settings) -> dict:
-    """Write the variant's overrides onto `settings`; returns them, to be recorded with the results."""
-    overrides = VARIANTS[name]
+def apply_variant(name: str | None, settings) -> dict:
+    """Write the variant's overrides onto `settings` (no variant = baseline); returns them, to be
+    recorded with the results."""
+    overrides = VARIANTS[name or "baseline"]
     for key, value in overrides.items():
         setattr(settings, key, value)
     return dict(overrides)

@@ -5,7 +5,23 @@ from langchain_core.documents import Document
 from app.services import rag_service
 
 
-def test_retrieve_uses_top_k_and_named_collection():
+def test_retrieve_defaults_rerank_candidates_then_window():
+    with patch("app.services.rag_service.get_vector_store") as gvs, \
+         patch("app.services.rag_service.get_scorer") as scorer, \
+         patch("app.services.rag_service.rerank", return_value=["r"]) as rr, \
+         patch("app.services.rag_service.expand_windows", return_value=["w"]) as ew:
+        assert rag_service.retrieve("q", collection_name="c") == ["w"]
+    gvs.return_value.similarity_search.assert_called_once_with("q", k=20)
+    scorer.assert_called_once_with("BAAI/bge-reranker-base")
+    assert rr.call_args.args[1] is gvs.return_value.similarity_search.return_value
+    assert ew.call_args.args[0] == ["r"]
+    assert ew.call_args.kwargs["k"] == 5 and ew.call_args.kwargs["window"] == 1
+
+
+def test_retrieve_uses_top_k_and_named_collection(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "RERANK_MODEL", "")
+    monkeypatch.setattr(settings, "RAG_WINDOW", 0)
     with patch("app.services.rag_service.get_vector_store") as gvs:
         docs = rag_service.retrieve("q", collection_name="c")
         gvs.assert_called_once_with("c")

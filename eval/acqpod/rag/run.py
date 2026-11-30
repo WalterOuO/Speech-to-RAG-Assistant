@@ -64,7 +64,7 @@ def main() -> None:
     from eval.acqpod.dataset import load_questions
     from eval.acqpod.retrieval.variants import apply_variant
 
-    applied = apply_variant(a.variant, settings) if a.variant else {}
+    applied = apply_variant(a.variant, settings)  # no --variant = baseline, not the product defaults
 
     points = require_collection(get_client(), a.collection)
     k = settings.RAG_TOP_K

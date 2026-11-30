@@ -63,7 +63,8 @@ def test_summary_is_generated_when_missing(monkeypatch):
     assert docs[0].page_content.startswith("Episode: a\nSummary: Made.\n")
 
 
-def test_summary_flag_off_never_calls_the_llm():
+def test_summary_flag_off_never_calls_the_llm(monkeypatch):
+    monkeypatch.setattr(settings, "EPISODE_SUMMARY", False)
     with patch("app.tasks.speech_tasks.get_llm") as gl, patch("app.tasks.speech_tasks.get_vector_store"):
         index_transcript("Hello there.", "a.mp3")
     gl.assert_not_called()

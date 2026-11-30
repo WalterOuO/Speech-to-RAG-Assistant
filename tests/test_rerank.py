@@ -26,6 +26,7 @@ def test_rerank_of_nothing():
 
 def test_retrieve_reranks_candidates(monkeypatch):
     monkeypatch.setattr(settings, "RERANK_MODEL", "m")
+    monkeypatch.setattr(settings, "RAG_WINDOW", 0)
     with patch("app.services.rag_service.get_vector_store") as gvs, \
          patch("app.services.rag_service.get_scorer", return_value=lambda p: list(range(len(p)))) as gs:
         gvs.return_value.similarity_search.return_value = [Document(page_content=str(i)) for i in range(20)]

@@ -91,7 +91,9 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1.5G
+          # 提問時在 CPU 上載入 reranker（bge-reranker-base）。2026-11-30 實測：
+          # 1.5G 在 512 token 的重排時被 OOM 砍掉；高峰約 1.6 GB，3G 留給同時兩題和伺服器本身
+          memory: 3G
 
   # 5. Celery 背景 Worker 服務
   worker:

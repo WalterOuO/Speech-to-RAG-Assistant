@@ -126,6 +126,30 @@ Ports: backend `8002`, frontend `8501`, Qdrant REST + dashboard `6333` (`/dashbo
 Qdrant data lives in the `qdrant_data` volume; `docker compose down` keeps it, `docker compose down -v`
 deletes it (and the model cache).
 
+### Retrieval defaults (retrieval_opt = V4)
+Since 2026-11-30 the `app/config.py` defaults are the step 4 choice V4: `CHUNK_STRATEGY=sentences`,
+`CHUNK_SIZE=400`, `CHUNK_OVERLAP_SENTENCES=0`, `EPISODE_HEADER=true`, `EPISODE_SUMMARY=true`,
+`RAG_WINDOW=1`, `RAG_CANDIDATES=20`, `RERANK_MODEL=BAAI/bge-reranker-base`, `RAG_TOP_K=5`. The
+pre-step-4 values are `BASELINE` in `eval/acqpod/retrieval/variants.py`; set them in `.env` to go back.
+
+- **Re-index after a chunking change.** Points already in `speech_rag_collection` keep the chunking they
+  were uploaded with, and upload dedup ("Audio already uploaded and indexed.", which checks Qdrant for
+  points with that `source_audio`) stops a re-upload. Delete the collection (or that episode's points),
+  then upload again.
+- **Uploads call Ollama.** With `EPISODE_SUMMARY` the worker asks `OLLAMA_MODEL` for a one-paragraph
+  episode summary before indexing (one call per 2,500 words plus one merge). If that fails (Ollama down),
+  the upload ends `failed: ...` and nothing is indexed; upload it again once Ollama is up.
+- **The reranker runs in the `web` container on CPU**, loaded on the first question into the
+  `hf_cache` volume (about 1.1 GB download). Measured 2026-11-30 in a throwaway `rag-demo-web`
+  container loading embedding + BM25 + reranker, one question with 20 candidates:
+  - memory: limit 1.5G is OOM-killed (exit 137) on a 512-token rerank; with 2.5G or 3G the cgroup peak
+    is about 1.6 GB. Compose sets the web limit to **3G** (room for two questions at once).
+  - CPU time per question (6 threads): 1.5–1.8 s for typical ~1,200-character windows, about 5 s when
+    every candidate hits the 512-token cut.
+- **Evaluation never uses the product defaults.** `eval.acqpod.build_index` and `eval.acqpod.rag.run`
+  apply `--variant` (`baseline`, `v1`..`v4`), and no `--variant` means `baseline`; every variant sets
+  every retrieval setting, so the baseline and data_opt numbers stay reproducible.
+
 ### GPU in Docker
 Hardware: RTX 5060 8GB (Blackwell, compute capability 12.0), host driver 610.88 (CUDA 13.3). Docker
 has the `nvidia` runtime, so `docker run --gpus all ...` exposes the GPU (verified 2026-11-27).
@@ -161,8 +185,9 @@ has the `nvidia` runtime, so `docker run --gpus all ...` exposes the GPU (verifi
 
   Packages a job pip-installs live only in that container. The `rag-demo_hf_cache` volume also holds the
   app's models (`BAAI/bge-small-en-v1.5`, `Qdrant/bm25` under `fastembed/`), so never delete the whole
-  volume; delete only the `hub/models--*` folders you no longer need. As of 2026-11-28 it holds those two
-  plus `mobiuslabsgmbh/faster-whisper-large-v3-turbo`, the chosen ASR model.
+  volume; delete only the `hub/models--*` folders you no longer need. As of 2026-11-30 it holds those two
+  plus `mobiuslabsgmbh/faster-whisper-large-v3-turbo` (the chosen ASR model) and `BAAI/bge-reranker-base`
+  (the product reranker).
 
 ### Running the backend outside Docker
 Start only Qdrant (and Redis) in Docker, then run uvicorn/celery from `.venv`; `QDRANT_URL` defaults to
