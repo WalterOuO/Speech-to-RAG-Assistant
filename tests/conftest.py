@@ -47,6 +47,15 @@ def cleanup_tmp_dir():
     yield
     shutil.rmtree(tmp_dir, ignore_errors=True)
 
+@pytest.fixture(autouse=True)
+def no_real_reranker(monkeypatch):
+    """The product default reranks with a 1.1 GB cross-encoder; a test that reaches it without patching
+    get_scorer (or turning RERANK_MODEL off) would download and load it."""
+    def refuse(model):
+        raise AssertionError(f"test loaded the real reranker {model!r}; patch get_scorer or set RERANK_MODEL=''")
+    monkeypatch.setattr("app.services.rag_service.get_scorer", refuse)
+
+
 @pytest.fixture
 def client():
     """FastAPI TestClient fixture"""
