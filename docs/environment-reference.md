@@ -146,6 +146,23 @@ pre-step-4 values are `BASELINE` in `eval/acqpod/retrieval/variants.py`; set the
     is about 1.6 GB. Compose sets the web limit to **3G** (room for two questions at once).
   - CPU time per question (6 threads): 1.5–1.8 s for typical ~1,200-character windows, about 5 s when
     every candidate hits the 512-token cut.
+- **Worker RAM grows with audio length, not file size** (measured 2026-11-30, `transcribe()` only, no
+  summary): anon peak ≈ 0.2 GB + 1.06 GB per hour of audio (2 h → 2.3 GB, 6 h → 6.6 GB). The 6G worker limit
+  holds about 4 h with ~1.5 GB headroom; a 6 h file would be OOM-killed. The longest eval episode,
+  `amazoncom.mp3` (4.29 h), transcribed fine under a 7G limit (anon peak 5.1 GB). Recommended (not yet
+  applied): uploads ≤ 500 MB and ≤ 4.5 h, worker limit 7G.
+- **Questions during an upload get slow, but nothing crashes** (measured 2026-11-30, 4 runs, test
+  container doing turbo then summary, questions via `/rag/ask`): no OOM; Ollama always reports qwen 100% on
+  the GPU, yet Windows' `\GPU Adapter Memory(*)\Shared Usage` climbs from ~70 MB to 1.6-2.0 GB while
+  dedicated usage sits near 7.8 of 8.15 GB, i.e. the driver spills GPU memory into system RAM. A question
+  mid-transcription took 6.2 s in one run and 33.3 s in another (idle: 5.8 s cold, 3.3 s warm); a question
+  mid-summary took 24-33 s (it waits for the running summary call, 20-40 s each, then runs ~3x slower).
+  Summary calls take 20-40 s after a transcription vs 1-5 s with turbo merely loaded. Turbo holds ~2.3 GB
+  after transcribing. Watch both counters with
+  `Get-Counter '\GPU Adapter Memory(*)\Dedicated Usage','\GPU Adapter Memory(*)\Shared Usage'`. Ollama runs natively on Windows, so
+  its RAM (about 125 MB with qwen3:8b fully on the GPU, 5.77 GiB VRAM at `num_ctx=8192`) is not inside the
+  WSL2 VM, whose default cap is half the host RAM (~15.8 GB here; no `.wslconfig`). Details:
+  `docs/acqpod-experiment-findings.md`, 「記憶體實測：Ollama 和 worker」.
 - **Evaluation never uses the product defaults.** `eval.acqpod.build_index` and `eval.acqpod.rag.run`
   apply `--variant` (`baseline`, `v1`..`v4`), and no `--variant` means `baseline`; every variant sets
   every retrieval setting, so the baseline and data_opt numbers stay reproducible.

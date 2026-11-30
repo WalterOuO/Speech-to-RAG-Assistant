@@ -846,6 +846,60 @@ table(a6, 0.8, 1.3, 8.4, [
 footnote(a6, "單位 %，依序是第 1、2、3 組。組和組之間的差異，比變體之間的差異大很多。")
 notes(a6, "補充：data_opt 各變體在三組集數上的平均。")
 
+# ASR VAD segmentation (faster-whisper 1.2.1 batched defaults, read from its vad.py / transcribe.py)
+v1 = new_slide("ASR 模型選型：VAD 切段")
+text(v1, 0.8, 1.22, 8.4, 0.3, [
+    ([("使用基於深度學習的 Silero VAD v6", {"bold": True}), ("（faster-whisper 內建，CPU 執行）。16 kHz 音訊，每 512 samples（32 ms）一個 frame，前面接上前一段的 64 samples（4 ms）當上下文", {})], {}),
+], size=11)
+flow = [("36 ms 音訊", "32 ms + 前 4 ms"), ("STFT", "轉成頻譜"), ("CNN encoder", "抽頻譜特徵"),
+        ("LSTM", "有記憶，接前文"), ("語音機率", "0～1，每 32 ms")]
+for i, (h, b) in enumerate(flow):
+    x = 0.8 + i * 1.72
+    node(v1, x, 1.78, 1.5, 0.78, h, b, fill=YELLOW_SOFT if i == 4 else WHITE)
+    if i < len(flow) - 1:
+        arrow(v1, x + 1.52, 2.17, x + 1.7, 2.17)
+text(v1, 0.8, 2.72, 4.9, 0.3, [("CNN 從頻譜學出的人聲線索", {"bold": True, "size": 11, "color": DARK})])
+table(v1, 0.8, 3.0, 4.9, [
+    ["人聲的線索", "頻譜上看起來像"],
+    ["母音有基頻和諧波", "等間距的橫條紋"],
+    ["共振峰（formant）", "幾條較亮的能量帶"],
+    ["子音（s、f、t）", "高頻的雜訊塊"],
+    ["音節的節奏（每秒約 4～5 個）", "能量隨時間規律起伏"],
+    ["噪音、音樂", "平坦的雜訊，或很穩定的長音"],
+], col_w=[2.45, 2.45], row_h=0.3, size=10, head_size=10, left_cols=(0, 1))
+footnote(v1, "特徵是 CNN 自己學出來的，表格是幫助理解的對照；選型實測、產品、評估都用同一組參數")
+box(v1, 6.0, 2.72, 3.2, 1.85, fill=ROW_ALT, line=None)
+text(v1, 6.12, 2.8, 3.0, 1.75, [
+    ("機率 → 語音段落", {"bold": True, "size": 11, "color": DARK}),
+    ("機率 ≥ 0.5 才開始一段語音", {"bullet": True}),
+    ("進入語音後，要 < 0.35 才算靜音", {"bullet": True}),
+    ("靜音要連續 160 ms 才真的切開", {"bullet": True}),
+    ("每段最長 30 秒；相鄰段落合併後，每 16 段一批送進 Whisper", {"bullet": True}),
+], size=10, gap=4)
+notes(v1, """補充：ASR 前面的 VAD 怎麼切段。用的是 faster-whisper 內建的 Silero VAD v6，是一個基於深度學習的小模型，在 CPU 上跑。
+音訊是 16 kHz，每 512 個取樣點、也就是 32 毫秒算一個 frame，前面再接上前一段的 64 個取樣點、4 毫秒當上下文，所以每次送進模型的是 36 毫秒。
+這 36 毫秒先經過 STFT 轉成頻譜，再由 CNN encoder 抽出頻譜特徵。這些特徵是模型自己學出來的，左下的表格是幫助理解的對照，例如母音在頻譜上是等間距的諧波條紋、子音是高頻的雜訊塊。
+特徵再送進 LSTM。LSTM 有記憶，會參考前面聽到的內容，每 32 毫秒輸出一個 0 到 1 的語音機率。
+最後用兩個門檻把機率變成段落：機率到 0.5 才開始一段語音，進入語音後要低於 0.35 才算靜音，而且靜音要連續 160 毫秒才真的切開。每段最長 30 秒，剛好是 Whisper 一次能處理的長度。""")
+
+v2 = new_slide("ASR 模型選型：VAD 方法比較")
+table(v2, 0.8, 1.3, 8.4, [
+    ["VAD 方法", "原理", "優點", "缺點"],
+    ["Short-time energy", "每一小段音訊的能量超過門檻就算語音", "計算最簡單、即時", "背景音樂、雜音也有能量，容易誤判；門檻要依環境調"],
+    ["MFCC + GMM", "抽 MFCC 特徵，用「語音」和「非語音」兩個 GMM 比較哪個機率高", "傳統統計方法，比單一門檻穩", "特徵是人工設計的；遇到沒看過的噪音，泛化差"],
+    ["Silero VAD\n（本專案）", "CNN 從頻譜學特徵，LSTM 接前文，每 32 ms 輸出語音機率", "抗噪、跨語言；CPU 就能即時跑；faster-whisper 內建", "特徵不可解釋；門檻仍要設定"],
+    ["FSMN-VAD", "阿里巴巴 FunASR 的 VAD，用 FSMN（前饋序列記憶網路）建模時間序列", "神經網路、適合串流；中文場景成熟", "主要搭配 FunASR 使用；英文和 faster-whisper 的整合較少"],
+], col_w=[1.5, 2.8, 2.0, 2.1], row_h=0.66, size=10, head_size=11, left_cols=(0, 1, 2, 3), bold_cols=(0,), highlight={3})
+v2.shapes[-1].table.rows[0].height = Inches(0.4)
+text(v2, 0.8, 4.5, 8.4, 0.5, [
+    ([("選 Silero 的原因：", {"bold": True}), ("podcast 有片頭音樂、廣告和背景音，需要抗噪；faster-whisper 內建，不用另外整合，ASR 選型的三個模型也能吃同一批段落", {})], {}),
+], size=11)
+notes(v2, """補充：幾種 VAD 方法的比較。
+最簡單的是短時能量：一小段音訊的能量超過門檻就算語音，但背景音樂和雜音也有能量，很容易誤判。
+傳統的統計方法是 MFCC 加 GMM：先抽人工設計的 MFCC 特徵，再用語音和非語音兩個 GMM 比機率，比單一門檻穩，但遇到沒看過的噪音就不準。
+Silero 和 FSMN 都是神經網路。Silero 用 CNN 加 LSTM，抗噪而且跨語言；FSMN-VAD 是阿里巴巴 FunASR 的，用前饋序列記憶網路，中文場景很成熟。
+我們選 Silero，因為 podcast 有片頭音樂、廣告和背景音，需要抗噪；而且 faster-whisper 內建，不用另外整合，ASR 選型時三個模型也能吃同一批段落，比較才公平。""")
+
 # live system test with the V4 defaults (findings: 「產品實測：V4 成為預設值之後」)
 t1 = new_slide("系統實測：上傳與提問的時間")
 stat(t1, 0.8, 1.25, 2.6, "96 分鐘", "FTX 那一集（27 集裡倒數第二短）", vsize=24)
@@ -1005,4 +1059,4 @@ notes(m5, """最後要強調一點：CR、Faithfulness 和 AC 的事實 F1，第
 就算輸入完全一樣，temperature 0，9 次執行裡也有 9 題句數不一致，例如 q11 有時 6 條、有時 8 條。同一個回答用同一個 prompt 拆兩次，也有 11% 句數不同。
 句數會直接改變分母。所以我們固定 judge、快取回覆，而且所有版本用成對比較，不拿不同 judge 的分數互比。""")
 
-appendix = [t1, m1, m2, m3, m4, m5, a1, a2, a3, a4, a5, a6]
+appendix = [v1, v2, t1, m1, m2, m3, m4, m5, a1, a2, a3, a4, a5, a6]

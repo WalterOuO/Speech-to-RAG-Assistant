@@ -7,7 +7,7 @@
 | 檔案 | 用途 |
 |---|---|
 | `build.py` | 只用前 404 行：共用工具函式（標題、文字、表格、卡片、分隔頁、長條圖、統一樣式 `restyle`）和資料載入。後面是舊版（retrieval_opt = V2）的投影片，已不使用 |
-| `slides3.py` | 第 2 頁「個人專案」第一點、專案段落（第 3–35 頁，第 12–13 頁是 RAG 元件選型和架構設計的考量）和 Thank You（第 74 頁）之後的 12 頁補充（第 75–86 頁：系統實測、RAGAS 四個指標各一頁、陳述拆分的變動，再接原本的 6 頁） |
+| `slides3.py` | 第 2 頁「個人專案」第一點、專案段落（第 3–35 頁，第 12–13 頁是 RAG 元件選型和架構設計的考量）和 Thank You（第 74 頁）之後的 14 頁補充（第 75–88 頁：VAD 切段、VAD 方法比較、系統實測、RAGAS 四個指標各一頁、陳述拆分的變動，再接原本的 6 頁） |
 | `assemble3.py` | 重做分隔頁、統一其他頁的樣式和白底、排定頁序、存檔 |
 | `build3.py` | 組合好的產生器：`build.py` 前 404 行 + `slides3.py` + `assemble3.py` |
 | `grid.py` | 把渲染出的頁面圖片拼成縮圖總表 |
@@ -36,6 +36,28 @@ MSYS_NO_PATHCONV=1 docker run --rm -v "$W:/w" \
 - 確認無誤後，把 `out3.pptx` 複製成 `C:\Users\User\rag-demo\docs\phison_interview_v2.pptx`。
 - 在 Git Bash 下，`-v` 要寫 Windows 路徑（`C:/Users/...`）並加 `MSYS_NO_PATHCONV=1`；用 `$PWD` 會變成 `/c/...` 而失敗。
 - 輸出檔（`original.pptx`、`out3.pptx`、PDF、圖片）不要放進這個資料夾，以免進 git。
+
+## v4：在使用者手改的 v3 上修改
+
+`docs/phison_interview_v3.pptx` 有使用者手動的修改，不能再從原始簡報重建。改用 `v3_head.py`、build3.py 的版面函式、`v3_edit.py` 組成 `build_v4.py`，直接修改 v3：第 13 頁換成 4 頁「系統架構設計」、重寫第 15 頁的 RAGAS 指標表、刪掉第 16 頁。
+
+```bash
+cat v3_head.py > build_v4.py
+sed -n 50,367p build3.py | sed 's/== "Evaluation"/== TITLE0/' >> build_v4.py
+cat v3_edit.py >> build_v4.py
+# 在 deck-tools 裡：python build_v4.py v3.pptx v4.pptx，輸出複製成 docs/phison_interview_v4.pptx
+```
+
+## v5：在 v4 上處理審閱意見
+
+`v4_edit.py` 接在同一份表頭和版面函式後面，組成 `build_v5.py`，輸入 v4、輸出 v5（`docs/phison_interview_v5.pptx`）。內容：data_opt 全面改稱 ASR_opt、第 9 頁資料集概況、規則 1 加 baseline、新增拒答頁、分數頁（含交叉驗證 3 組）與成對比較頁、交叉驗證移到評估指標後、ASR_opt 與 retrieval_opt 結論頁重做、2×2 驗證和上傳期間提問的實測移到補充頁。開頭的 `expect` 檢查 v4 的頁碼和標題，對不上就停下。
+
+```bash
+cat v3_head.py > build_v5.py
+sed -n 50,367p build3.py | sed 's/== "Evaluation"/== TITLE0/' >> build_v5.py
+cat v4_edit.py >> build_v5.py
+# 在 deck-tools 裡：python build_v4.py v3.pptx v4.pptx && python build_v5.py v4.pptx v5.pptx
+```
 
 ## 規則
 

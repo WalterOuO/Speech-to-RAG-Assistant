@@ -1,0 +1,171 @@
+
+# ---------------------------------------------------------------- v4 edits on top of the user's v3
+
+
+def label(s, x, y, num, t, w=8.0):
+    badge(s, x, y, num, d=0.3, size=11)
+    text(s, x + 0.4, y - 0.02, w, 0.34, [(t, {"bold": True, "size": 13, "color": DARK})], anchor=MSO_ANCHOR.MIDDLE)
+
+
+def head_h(t, h=0.32):
+    t.rows[0].height = Inches(h)
+
+
+assert any(sh.has_text_frame and "架構設計的考量" in sh.text_frame.text for sh in slides[12].shapes)
+assert any(sh.has_text_frame and "評估指標 2：RAGAS" in sh.text_frame.text for sh in slides[14].shapes)
+assert any(sh.has_text_frame and "RAGAS 怎麼算：Context Precision" in sh.text_frame.text for sh in slides[15].shapes)
+
+arch = []
+
+# ---- 1. requirements + hardware budget
+s = new_slide("系統架構設計 1：需求與硬體預算")
+label(s, 0.8, 1.3, "1", "需求分析：延遲的優先順序")
+t = table(s, 0.8, 1.68, 8.4, [
+    ["問題", "這個專案的答案", "影響設計"],
+    ["哪條路徑有人在等？", "提問：使用者盯著畫面", "提問要優先，延遲要可預測"],
+    ["哪條路徑可以慢？", "上傳：背景處理，晚幾分鐘沒關係", "重的工作都往上傳放"],
+    ["輸入最大多少？", "最長一集 4.29 小時", "決定時長上限"],
+    ["資料能不能出本機？", "不能，產品全部地端", "模型只能在本機跑，硬體預算固定"],
+], col_w=[2.0, 3.1, 3.3], row_h=0.28, size=10, head_size=10, left_cols=(0, 1, 2), bold_cols=(0,))
+label(s, 0.8, 3.25, "2", "硬體資源盤點與平台限制")
+table(s, 0.8, 3.63, 8.4, [
+    ["資源", "帳面上", "實際能用"],
+    ["GPU 顯存", "8 GB（RTX 5060）", "約 7.4–7.8 GB：Windows 本身用掉 0.3–0.7 GB"],
+    ["RAM", "32 GB", "Docker 只能用約 15.8 GB：WSL2 預設只分到主機的一半"],
+    ["平台規則", "—", "顯存不夠時，NVIDIA 驅動把資料溢出到系統 RAM：不 OOM，但變慢；Ollama 跑在 Windows 上，不佔 WSL2 額度"],
+], col_w=[1.2, 1.7, 5.5], row_h=0.32, size=10, head_size=10, left_cols=(0, 1, 2), bold_cols=(0,))
+notes(s, """系統架構設計我分成幾步，每一步都從約束推出設定。
+第一步先定需求，決定誰不能等。提問時使用者盯著畫面，所以提問要優先、延遲要可預測；上傳是背景處理，晚幾分鐘沒關係，所以重的工作都往上傳放。最長的一集是 4.29 小時，決定了時長上限。資料不能出本機，所以模型只能在本機跑，硬體預算是固定的。
+第二步盤點硬體預算，而且要包括平台的隱藏規則。8 GB 顯卡扣掉 Windows 本身，實際約 7.4 到 7.8 GB。32 GB 的 RAM，Docker 只能用一半左右，因為 WSL2 預設只分到主機的一半。最容易忽略的是平台規則：顯存不夠時，NVIDIA 驅動會把資料溢出到系統 RAM，不會 OOM，但會變慢。另外 Ollama 跑在 Windows 上，不佔 WSL2 的額度。""")
+arch.append(s)
+
+# ---- 2. measure first, then place
+s = new_slide("系統架構設計 2：先實測，再決定放哪裡")
+label(s, 0.8, 1.3, "3", "資源實測與裝置配置")
+t = table(s, 0.8, 1.68, 8.4, [
+    ["元件", "實測高峰", "隨輸入成長？", "放哪裡", "理由"],
+    ["qwen3:8b（Q4）", "顯存 5.77 GiB", "固定", "GPU", "最重，提問要快"],
+    ["turbo（ASR）", "顯存：常駐約 2.3 GB，轉錄中約 2.6–3.2 GB（推算）；RAM：0.2 GB + 每小時 1.06 GB",
+     ("RAM 隨音檔時長線性成長", RED), "GPU", "轉錄量大，放 CPU 太慢"],
+    ["reranker", "RAM 約 1.6 GB", "固定", "CPU", "每題 1.32 秒，在 2 秒門檻內，不和 qwen 搶 GPU"],
+    ["embedding、BM25", "不大", "固定", "CPU", "小模型，CPU 就夠"],
+], col_w=[1.5, 2.9, 1.35, 0.7, 1.95], row_h=0.42, size=10, head_size=10, left_cols=(0, 1, 2, 4), bold_cols=(0,))
+head_h(t)
+for x, h, body in [
+    (0.8, "GPU 加總放不下", [
+        ("turbo 2.6–3.2 GB + qwen 約 6.2 GB ≈ 8.8–9.4 GB，超過 8 GB", {"bullet": True}),
+        ("上傳和提問同時發生時，實測溢出 1.6–2.0 GB 到共享 GPU 記憶體：提問慢 5–7 倍，但沒有 OOM", {"bullet": True}),
+    ]),
+    (5.1, "一定要實測，不能推算", [
+        ("turbo 的 RAM：推算解碼後每小時 0.23 GB，實測每小時 1.06 GB，差 4 倍多", {"bullet": True}),
+        ("這個斜率決定了第 5 步的時長上限和 worker 記憶體上限", {"bullet": True}),
+    ]),
+]:
+    box(s, x, 3.88, 4.1, 1.15, fill=ROW_ALT)
+    text(s, x + 0.12, 3.93, 3.9, 0.3, [(h, {"bold": True, "size": 12, "color": DARK})])
+    text(s, x + 0.12, 4.25, 3.9, 0.75, body, size=10, gap=2)
+notes(s, """第三步，先實測每個元件，再決定它放 GPU 還是 CPU。每個元件要回答兩個問題：高峰用多少，用量是固定的還是會跟著輸入成長。
+qwen 量化後顯存 5.77 GiB，是固定的，而且提問要快，所以放 GPU。turbo 的顯存常駐約 2.3 GB，轉錄時約 2.6 到 3.2 GB，這是從同時跑的實驗推算的；它的 RAM 會隨音檔時長線性成長，每小時約 1.06 GB，這是最需要管的一項。reranker 和 embedding 放 CPU，reranker 每題 1.32 秒，在 2 秒門檻內，也不和 qwen 搶顯卡。
+把 GPU 上的兩個模型加起來，約 8.8 到 9.4 GB，超過 8 GB。實測上傳和提問同時發生時，會溢出 1.6 到 2.0 GB 到共享 GPU 記憶體，提問慢 5 到 7 倍，但不會 OOM。
+另外這一步一定要實測：我一開始推算 turbo 解碼後每小時只要 0.23 GB，實測是 1.06 GB，差了 4 倍多，而這個斜率決定了後面的上限。""")
+arch.append(s)
+
+# ---- 3. sync vs async
+s = new_slide("系統架構設計 3：切開同步和非同步路徑")
+label(s, 0.8, 1.3, "4", "架構元件與設計依據")
+for x, h, sub, fill in [
+    (0.8, "提問（同步）", "使用者在等 → 只做檢索、rerank、qwen 回答一次", YELLOW_SOFT),
+    (5.1, "上傳（非同步）", "背景處理 → 轉錄、切塊、寫摘要都放這裡", ROW_ALT),
+]:
+    box(s, x, 1.72, 4.1, 0.72, fill=fill)
+    text(s, x + 0.12, 1.76, 3.9, 0.3, [(h, {"bold": True, "size": 12, "color": DARK})])
+    text(s, x + 0.12, 2.06, 3.9, 0.35, [(sub, {"size": 10})])
+t = table(s, 0.8, 2.6, 8.4, [
+    ["設計", "從哪個約束推出來"],
+    ["Celery + Redis：上傳後馬上回 processing，前端輪詢 /status", "轉錄要好幾分鐘（96 分鐘的音檔約 5 分鐘），HTTP 不能一直等"],
+    ["worker concurrency = 1：多個上傳排隊", "8 GB 顯卡一次只承受一個 turbo"],
+    ["web 和 worker 分成兩個容器", "資源特性不同：worker 用 GPU、跑很久、RAM 隨音檔成長；web 要低延遲。記憶體上限要分開設"],
+    ["每集摘要在上傳時用 qwen 寫一次，存進索引", "提問時不必再多呼叫 LLM，提問延遲不會因為摘要變長"],
+], col_w=[3.6, 4.8], row_h=0.47, size=10, head_size=10, left_cols=(0, 1), bold_cols=(0,))
+head_h(t)
+notes(s, """第四步才輪到大家熟悉的架構元件，而它們都是從前面的約束推出來的。
+提問是同步路徑，使用者在等，所以只做檢索、rerank 和 qwen 回答一次。上傳是非同步路徑，重的工作都放這裡。
+轉錄要好幾分鐘，96 分鐘的音檔大約 5 分鐘，HTTP 不能一直等，所以用 Celery 加 Redis，上傳後馬上回 processing，前端再輪詢狀態。
+worker 的 concurrency 設 1，因為 8 GB 顯卡一次只承受一個 turbo，多個上傳就排隊。
+web 和 worker 分成兩個容器，因為兩者資源特性不同：worker 用 GPU、跑很久、RAM 會隨音檔成長；web 要低延遲。分開才能各自設記憶體上限。
+每集的摘要在上傳時就用 qwen 寫好存進索引，提問時不用再多呼叫 LLM，所以摘要不會讓提問變慢。""")
+arch.append(s)
+
+# ---- 4. input limits + docker-compose
+s = new_slide("系統架構設計 4：輸入與記憶體上限")
+label(s, 0.8, 1.3, "5", "輸入限制", w=4.0)
+t = table(s, 0.8, 1.68, 4.9, [
+    ["上限", "推導"],
+    ["時長 ≤ 4.5 小時", "涵蓋最長一集 4.29 小時；RAM 高峰 0.2 + 1.06 × 4.5 ≈ 5.0 GB"],
+    ["檔案 ≤ 500 MB", "前端擋；後端分段寫入磁碟，web 的 RAM 不隨檔案變大"],
+    ["兩個都要檢查", "只擋大小擋不住長音檔：500 MB 的 128 kbps mp3 約 8.7 小時"],
+], col_w=[1.35, 3.55], row_h=0.55, size=10, head_size=10, left_cols=(0, 1), bold_cols=(0,))
+head_h(t, 0.3)
+label(s, 5.95, 1.3, "6", "容器記憶體配置", w=3.0)
+t = table(s, 5.95, 1.68, 3.25, [
+    ["服務", "現在", "建議"],
+    ["redis", "512M", "512M"],
+    ["qdrant", "1G", "1G"],
+    ["web", "3G", "3G"],
+    ["worker", "6G", "7G"],
+    ["frontend", "未設", "2G"],
+    ["合計", "—", "13.5G"],
+], col_w=[1.25, 1.0, 1.0], row_h=0.3, size=10, head_size=10, left_cols=(0,), bold_cols=(0,), highlight=(4, 6))
+box(s, 0.8, 4.05, 8.4, 0.95, fill=ROW_ALT)
+text(s, 0.92, 4.1, 8.2, 0.88, [
+    ([("worker 7G：", {"bold": True}), ("最長一集 amazoncom 實測 RAM 高峰 5.1 GB，再留約 2 GB 餘裕；現在的 6G 只撐約 5 小時，而且幾乎沒有餘裕。", {})], {"bullet": True}),
+    ([("合計 13.5G：", {"bold": True}), ("放進 WSL2 約 15.8 GB 的額度，留約 15%；放不下就回頭降低上限，或調整 .wslconfig。", {})], {"bullet": True}),
+], size=10, gap=3)
+footnote(s, "輸入上限和「建議」欄是依實測推導的建議值，尚未套用到程式。")
+notes(s, """第五步，從資源特性反推輸入上限，把會跟著輸入成長的東西關起來。時長上限 4.5 小時，涵蓋最長的 4.29 小時那集，RAM 高峰約 5.0 GB。檔案上限 500 MB，前端擋，後端改成分段寫入磁碟，web 的 RAM 就不會跟著檔案變大。時長和大小要同時檢查，因為只擋大小擋不住長音檔，500 MB 的 128 kbps mp3 約 8.7 小時。
+第六步把上限寫進 docker-compose，再加總對照平台額度。worker 從 6G 調到 7G：最長那集實測高峰 5.1 GB，再留約 2 GB 餘裕；現在的 6G 只撐約 5 小時，幾乎沒有餘裕。frontend 現在沒設上限，建議 2G。合計 13.5G，放進 WSL2 約 15.8 GB 的額度，還有約 15% 的餘裕。
+要說明的是，這頁的輸入上限和建議欄是依實測推導的建議，還沒有套用到程式。""")
+arch.append(s)
+
+# ---- slide 15: RAGAS table -> meaning + how it is computed
+s15 = slides[14]
+old_tbl = next(sh for sh in s15.shapes if sh.has_table)
+tx, ty = old_tbl.left / 914400, old_tbl.top / 914400
+old_tbl._element.getparent().remove(old_tbl._element)
+t = table(s15, tx, ty, 8.4, [
+    ["指標", "階段", "比對什麼", "意義", "怎麼算"],
+    ["Context Recall", "檢索", "標準答案 ↔ 5 個 chunk", "答案需要的資訊有沒有被找回來；沒找回來，後面的 LLM 再強也答不對",
+     "標準答案的陳述中，chunk 裡找得到依據的比例"],
+    ["Context Precision", "檢索", "標準答案 ↔ 每個 chunk", "有用的 chunk 有沒有排在前面，不被雜訊蓋過",
+     "每個有用 chunk 名次上的 Precision@k 取平均"],
+    ["Faithfulness", "生成", "qwen 回答 ↔ 5 個 chunk", "qwen 有沒有編造：說的話是否都有 chunk 當根據，不管答得對不對",
+     "回答的陳述中，能從 chunk 推得的比例"],
+    ["Answer Correctness", "生成", "qwen 回答 ↔ 標準答案", "最後的回答對不對、完不完整",
+     "0.75 × 事實 F1 + 0.25 × 語意相似度"],
+], col_w=[1.45, 0.55, 1.6, 2.75, 2.05], row_h=0.46, size=10, head_size=10, left_cols=(0, 2, 3, 4), bold_cols=(0,))
+head_h(t, 0.3)
+notes(s15, """RAG 的品質用 RAGAS 評估。它的做法是 LLM-as-a-judge：每個指標有固定的 prompt，請 judge 逐條判斷，再用 RAGAS 的公式算成分數，分數不是 judge 自己給的。
+四個指標可以從「比對什麼」來分。Context Recall 拿標準答案去比檢索到的 5 個 chunk，看答案需要的資訊有沒有被找回來；如果沒找回來，後面的 LLM 再強也答不對。Context Precision 一樣是標準答案對 chunk，但看的是有用的 chunk 有沒有排在前面。
+Faithfulness 比的是 qwen 自己的回答和 chunk，看 qwen 有沒有編造，它不管答案對不對，只管說的話有沒有根據。Answer Correctness 拿 qwen 的回答和標準答案比，看最後的回答對不對、完不完整。
+前兩個評檢索，只看題目、chunk 和標準答案，不看 qwen 的回答，所以拒答不影響它們。每個指標詳細的算法和實際例子放在補充頁。
+下面是評分的設定。judge 是 Groq 上的 gpt-oss-120b，和被評的 qwen 是不同的模型；temperature 設 0，讓判斷盡量固定；max_tokens 調到 4096，因為 gpt-oss 會先花 token 推理，RAGAS 預設的 1024 會被截斷。
+派發方面，用付費 key 開 16 個 worker 同時評，整體限速在每分鐘 25 萬 tokens 的額度內；遇到 429 依 retry-after 自動重試。一個版本 70 題、每題 11 次呼叫，約 110 萬 tokens，4 到 5 分鐘評完。""")
+
+# ---- reorder: arch slides replace slide 13; slide 16 dropped
+drop = [slides[12], slides[15]]
+sld_ids = prs.slides._sldIdLst
+by_id = {s.slide_id: el for el, s in zip(list(sld_ids), prs.slides)}
+order = slides[:12] + arch + slides[13:15] + slides[16:]
+order_ids = [sl.slide_id for sl in order]
+for el in list(sld_ids):
+    sld_ids.remove(el)
+for sid in order_ids:
+    sld_ids.append(by_id[sid])
+for sl in drop:
+    rid = next(r for r, rel in prs.part.rels.items() if rel.target_part is sl.part)
+    prs.part.drop_rel(rid)
+for sl in arch:
+    sl.background.fill.solid()
+    sl.background.fill.fore_color.rgb = WHITE
+prs.save(OUT)
+print(f"saved {OUT}: {len(order)} slides (was {len(slides)})")
