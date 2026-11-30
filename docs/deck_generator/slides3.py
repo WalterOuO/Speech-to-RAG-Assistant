@@ -764,4 +764,163 @@ table(a6, 0.8, 1.3, 8.4, [
 footnote(a6, "單位 %，依序是第 1、2、3 組。組和組之間的差異，比變體之間的差異大很多。")
 notes(a6, "補充：data_opt 各變體在三組集數上的平均。")
 
-appendix = [a1, a2, a3, a4, a5, a6]
+# live system test with the V4 defaults (findings: 「產品實測：V4 成為預設值之後」)
+t1 = new_slide("系統實測：上傳與提問的時間")
+stat(t1, 0.8, 1.25, 2.6, "96 分鐘", "FTX 那一集（27 集裡倒數第二短）", vsize=24)
+stat(t1, 3.7, 1.25, 2.6, "300 秒", "上傳到可以提問", vsize=24)
+stat(t1, 6.6, 1.25, 2.6, "9.8 秒", "一般提問的回應時間", vsize=24)
+text(t1, 0.8, 2.35, 4.6, 0.3, [("上傳階段", {"bold": True, "size": 12, "color": DARK})])
+table(t1, 0.8, 2.65, 4.6, [
+    ["步驟", "時間"],
+    ["載入 turbo、解碼音檔", "8.5 秒"],
+    ["ASR（VAD 加轉錄，GPU）", "55.0 秒"],
+    ["每集摘要（qwen 呼叫 9 次）", ("224.6 秒", RED)],
+    ["embedding、寫入 Qdrant", "12.0 秒"],
+    ["合計", "300.1 秒"],
+], col_w=[3.3, 1.3], row_h=0.33, size=11, highlight={5})
+text(t1, 5.7, 2.35, 3.5, 0.3, [("提問階段", {"bold": True, "size": 12, "color": DARK})])
+table(t1, 5.7, 2.65, 3.5, [
+    ["題目", "回應時間"],
+    ["第 1 題（含載入 reranker）", "23.0 秒"],
+    ["第 2 題", "9.8 秒"],
+], col_w=[2.4, 1.1], row_h=0.33, size=11)
+text(t1, 5.7, 3.75, 3.5, 1.3, [
+    ("280 個 chunk，內文 43–400 字元（平均 343）；加上 321 字元的集名和摘要", {"bullet": True}),
+    ("web 載入 reranker 後約 1.1 GiB（上限 3 GiB）", {"bullet": True}),
+], size=11, gap=4)
+footnote(t1, "RTX 5060 8GB；qwen3:8b 在主機的 Ollama；重啟後第一次上傳和提問。單次實測，不是評估。")
+notes(t1, """補充：retrieval_opt V4 改成產品預設值之後，在 Docker 裡實際上傳一集、問兩題的時間。
+測的是 FTX 那一集，96 分鐘，是 27 集裡倒數第二短的。上傳到可以提問總共 300 秒，其中最慢的是每集摘要：qwen 要呼叫 9 次，花了 224.6 秒，約占四分之三；ASR 只要 55 秒。
+切出 280 個 chunk，內文最長 400 字元，每個前面再加上 321 字元的集名和摘要。
+提問的部分，第一題 23 秒，因為要先在 CPU 上載入 reranker；之後一般提問約 10 秒。web 容器載入 reranker 後用約 1.1 GiB 記憶體，所以上限從 1.5G 調到 3G。""")
+
+# RAGAS metrics, one slide each, with worked examples (findings: 「RAG 指標」)
+m1 = new_slide("Context Precision：Precision@k 與 v_k")
+text(m1, 0.8, 1.25, 8.4, 0.35, [
+    ([("實例 q23（V4）：", {"bold": True}), ("「What was a key strength of Hiroshi Yamauchi?」judge 逐一判斷 5 個 chunk 有沒有用", {})], {}),
+], size=12)
+table(m1, 0.8, 1.7, 5.4, [
+    ["名次 k", "v_k（有用？）", "前 k 名有用數", "Precision@k", "Precision@k × v_k"],
+    ["1", "1", "1", "1/1 = 100%", ("100%", GREEN)],
+    ["2", "0", "1", "1/2 = 50%", "0"],
+    ["3", "1", "2", "2/3 = 66.7%", ("66.7%", GREEN)],
+    ["4", "1", "3", "3/4 = 75%", ("75%", GREEN)],
+    ["5", "0", "3", "3/5 = 60%", "0"],
+    ["合計", "3", "", "", "241.7%"],
+], col_w=[0.8, 1.15, 1.15, 1.15, 1.15], row_h=0.36, size=11, highlight={6})
+box(m1, 6.5, 1.7, 2.7, 2.52, fill=ROW_ALT, line=None)
+text(m1, 6.62, 1.78, 2.5, 2.4, [
+    ("公式", {"bold": True, "size": 12, "color": DARK}),
+    ("Precision@k = 前 k 名有用數 ÷ k", {"size": 11}),
+    ("v_k = 第 k 名的判定，有用 1、沒用 0", {"size": 11}),
+    ("CP = Σ(Precision@k × v_k) ÷ 有用的 chunk 數", {"size": 11, "bold": True}),
+    ([("本例：241.7% ÷ 3 = ", {}), ("80.6%", {"bold": True, "color": GREEN})], {"size": 12}),
+], gap=6)
+text(m1, 0.8, 4.4, 8.4, 0.65, [
+    ("只在有用的名次（v_k = 1）累加，所以 CP 看的是「有用的 chunk 排得多前面」：同樣 3 個有用的排在第 3、4、5 名，CP 只有 (1/3 + 2/4 + 3/5) ÷ 3 = 47.8%；5 個都沒用時 CP = 0%", {"bullet": True}),
+], size=11)
+notes(m1, """Context Precision 的算法。judge 對 5 個 chunk 各判一次有沒有用，v_k 就是第 k 名的判定，有用是 1、沒用是 0。
+Precision@k 是前 k 名裡有用的比例。CP 只在有用的名次累加 Precision@k，也就是乘上 v_k，最後除以有用的 chunk 數。
+這是 q23 在 V4 的實際判定：1、0、1、1、0。第 1、3、4 名有用，Precision@k 分別是 100%、66.7%、75%，加起來 241.7%，除以 3 得到 80.6%，和 RAGAS 算出來的一樣。
+同樣 3 個有用的 chunk 如果排在第 3 到第 5 名，CP 只有 47.8%。所以 CP 衡量的是排序，reranker 主要就是提升這個指標。""")
+
+m2 = new_slide("Context Recall：標準答案拆成陳述")
+text(m2, 0.8, 1.25, 8.4, 0.3, [("公式：CR = 找得到依據的陳述數 ÷ 標準答案的陳述總數（judge 先把標準答案拆成陳述）", {"bold": True, "size": 12, "color": DARK})])
+text(m2, 0.8, 1.7, 4.3, 0.3, [("RAGAS prompt 的範例（Einstein）", {"size": 11, "color": MUTED})])
+table(m2, 0.8, 2.0, 4.3, [
+    ["judge 拆出的陳述", "attributed"],
+    ["生於 1879 年 3 月 14 日的德裔理論物理學家", ("1", GREEN)],
+    ["獲得 1921 年諾貝爾物理學獎", ("1", GREEN)],
+    ["1905 年發表 4 篇論文", ("0", RED)],
+    ["1895 年搬到瑞士", ("0", RED)],
+], col_w=[3.3, 1.0], row_h=0.34, size=11)
+text(m2, 0.8, 3.85, 4.3, 0.3, [([("CR = 2 ÷ 4 = ", {}), ("50%", {"bold": True})], {})], size=12)
+box(m2, 5.4, 1.7, 3.8, 2.95, fill=ROW_ALT, line=None)
+text(m2, 5.55, 1.78, 3.55, 2.8, [
+    ("這個專案：分母幾乎都是 1", {"bold": True, "size": 12, "color": DARK}),
+    ("標準答案（human_answer）很短：70 題裡 57 題（81.4%）只有一句，中位數 5.5 個英文字", {"bullet": True, "size": 11}),
+    ("9 個版本 × 70 題的 CR 判定裡，79.6% 只拆成 1 條陳述，分母就是 1", {"bullet": True, "size": 11}),
+    ("所以每題的 CR 幾乎只有 0% 或 100%：答案在不在 5 個 chunk 裡", {"bullet": True, "size": 11}),
+    ([("實例 q23：", {"bold": True}), ("「Hiroshi Yamauchi was very good at spotting games that consumers would love to play.」→ 1 條、找得到 → CR = 1 ÷ 1 = 100%", {})], {"bullet": True, "size": 11}),
+], gap=5)
+notes(m2, """Context Recall 看的是標準答案有幾成能在檢索到的 chunk 裡找到依據。judge 先把標準答案拆成一句一句的陳述，再逐條判斷 attributed 是 1 還是 0。
+左邊是 RAGAS prompt 裡的範例：Einstein 的答案拆成 4 條，前兩條 context 裡有，後兩條沒有，所以 CR 是 2 除以 4，50%。
+這個專案的標準答案很短，70 題裡有 57 題只有一句，judge 的判定裡有將近八成只拆成 1 條，分母就是 1。所以每題的 CR 幾乎只有 0% 或 100%，等於在問：答案有沒有被檢索到。平均 CR 就接近「答案被檢索到的題目比例」。""")
+
+m3 = new_slide("Faithfulness：回答有沒有根據 chunk")
+text(m3, 0.8, 1.25, 8.4, 0.3, [("公式：Faithfulness = 能從 chunk 直接推得的陳述數 ÷ 回答的陳述總數（不看標準答案）", {"bold": True, "size": 12, "color": DARK})])
+card(m3, 0.8, 1.7, 4.0, 1.5, "第 1 步：拆陳述", [
+    ("把 qwen 的回答拆成不含代名詞的獨立陳述", {"bullet": True}),
+    ("RAGAS 範例：Einstein 的 2 句話拆成 4 條，「He」都換成「Albert Einstein」", {"bullet": True}),
+], num="1", size=11)
+card(m3, 0.8, 3.35, 4.0, 1.65, "第 2 步：逐條判斷", [
+    ("每條陳述能不能從 5 個 chunk 直接推得，verdict 1 或 0", {"bullet": True}),
+    ("回答拆不出陳述（例如拒答）→ 0 ÷ 0，那題不計", {"bullet": True}),
+], num="2", size=11)
+text(m3, 5.1, 1.7, 4.1, 0.3, [("RAGAS prompt 的範例（學生 John）", {"size": 11, "color": MUTED})])
+text(m3, 5.1, 1.98, 4.1, 0.5, [("context：John 在 XYZ 大學念資工，修資料結構、演算法、資料庫，是很用功的學生", {"size": 10})])
+table(m3, 5.1, 2.5, 4.1, [
+    ["陳述", "verdict"],
+    ["John 主修生物", ("0", RED)],
+    ["John 修了人工智慧的課", ("0", RED)],
+    ["John 是很認真的學生", ("1", GREEN)],
+    ["John 有兼職工作", ("0", RED)],
+], col_w=[3.1, 1.0], row_h=0.32, size=11)
+text(m3, 5.1, 4.2, 4.1, 0.8, [
+    ([("Faithfulness = 1 ÷ 4 = ", {}), ("25%", {"bold": True})], {"size": 12}),
+    ("實例 q01（V4）：回答拆成 2 條（上市日期、每股 68 美元），chunk 都有 → 2 ÷ 2 = 100%", {"size": 10, "color": MUTED}),
+], gap=3)
+notes(m3, """Faithfulness 看的是 qwen 的回答有沒有根據 chunk，有沒有自己編。它不看標準答案。
+judge 呼叫兩次。第一次把回答拆成獨立的陳述，代名詞要換成名字，例如 RAGAS 範例把 Einstein 的兩句話拆成 4 條。第二次逐條判斷能不能從 chunk 直接推得。
+右邊是 RAGAS prompt 裡的範例：context 說 John 念資工、很用功。4 條陳述裡只有「很認真的學生」推得到，主修生物、修 AI、有兼職都推不到，所以是 1 除以 4，25%。
+要注意 Faithfulness 只檢查有沒有根據 chunk，不檢查 chunk 對不對；逐字稿拼錯時 qwen 照著寫，Faithfulness 還是滿分。拒答拆不出陳述時是 0 除以 0，那一題不計。""")
+
+m4 = new_slide("Answer Correctness 怎麼算")
+text(m4, 0.8, 1.25, 8.4, 0.3, [("公式：AC = 0.75 × 事實 F1 ＋ 0.25 × 語意相似度（bge-small 向量的 cosine）", {"bold": True, "size": 12, "color": DARK})])
+text(m4, 0.8, 1.62, 5.0, 0.3, [("RAGAS prompt 的範例：太陽靠什麼發光、主要功能是什麼", {"size": 11, "color": MUTED})])
+table(m4, 0.8, 1.92, 5.0, [
+    ["分類", "陳述", "數量"],
+    [("TP", GREEN), "太陽的主要功能是為太陽系提供光", "1"],
+    [("FP", RED), "太陽靠核分裂（fission）發電（標準答案是核融合）", "1"],
+    [("FN", RED), "核融合、釋放能量、提供熱和光、影響氣候、驅動天氣洋流", "5"],
+], col_w=[0.6, 3.7, 0.7], row_h=0.5, size=11, left_cols=(1,))
+text(m4, 0.8, 4.05, 5.0, 0.9, [
+    ("judge 把回答拆成 2 條、標準答案拆成 5 條，再分成 TP、FP、FN", {"bullet": True}),
+    ("專案的修正：回答拆不出陳述（拒答）時，事實 F1 算 0%，不採用 RAGAS 的 100%", {"bullet": True}),
+], size=11, gap=4)
+box(m4, 6.1, 1.62, 3.1, 3.0, fill=ROW_ALT, line=None)
+text(m4, 6.22, 1.7, 2.9, 2.85, [
+    ("實際計算", {"bold": True, "size": 12, "color": DARK}),
+    ("precision = TP ÷ (TP + FP) = 1/2 = 50%", {"size": 11}),
+    ("recall = TP ÷ (TP + FN) = 1/6 = 16.7%", {"size": 11}),
+    ("F1 = 2 × 50% × 16.7% ÷ (50% + 16.7%) = 25.0%", {"size": 11}),
+    ("語意相似度 = 90.0%（用專案的 bge-small 算）", {"size": 11}),
+    ([("AC = 0.75 × 25.0% + 0.25 × 90.0% = ", {}), ("41.2%", {"bold": True})], {"size": 12}),
+    ("相似度很高但答案是錯的：所以事實 F1 占 75%", {"size": 10, "color": MUTED}),
+], gap=6)
+notes(m4, """Answer Correctness 比對 qwen 的回答和標準答案。judge 呼叫三次：拆回答的陳述、拆標準答案的陳述，再把兩邊分成 TP、FP、FN。TP 是回答裡有、標準答案也支持的；FP 是回答裡有、標準答案不支持的；FN 是標準答案有、回答漏掉的。
+這是 RAGAS prompt 裡的範例：問太陽的能量來源和功能。回答說核分裂，這是錯的，算 FP；說提供光，算 TP；標準答案的 5 條裡有 5 條沒被涵蓋，算 FN。
+precision 是 1/2，50%；recall 是 1/6，16.7%；F1 是 25%。語意相似度我用專案的 bge-small 實際算，是 90%。所以 AC 是 0.75 乘 25% 加 0.25 乘 90%，41.2%。
+這個例子也說明為什麼事實 F1 要占 75%：錯的答案和標準答案講的是同一個主題，語意相似度還是很高。另外，回答拆不出陳述時 RAGAS 會當成全對，我們改成算 0%。""")
+
+m5 = new_slide("陳述拆多細，由 judge 自己決定")
+text(m5, 0.8, 1.25, 8.4, 0.55, [
+    ("CR、Faithfulness 和 AC 的事實 F1 都要先拆陳述。拆多細是 judge LLM 照 prompt 自己決定的，沒有固定字數，所以換 judge 模型或重跑，句數可能不一樣，這是分數變動的來源之一。", {"size": 12}),
+])
+table(m5, 0.8, 1.95, 8.4, [
+    ["觀察（9 個版本 × 70 題的 judge 回覆）", "結果"],
+    ["同一句標準答案，CR 和 AC 的 prompt 拆出的句數不同", "628 次裡 244 次（38.9%）"],
+    ["例：q01「December 9,2020 at $68 per share」", "CR 拆 1 條、AC 拆 2 條"],
+    ["輸入完全相同（AC 拆標準答案），9 次執行的句數不一致", "70 題裡 9 題，例：q11 6 或 8 條"],
+    ["同一個 qwen 回答、同一個 prompt（Faithfulness 和 AC 第 1 步）", "628 次裡 69 次（11.0%）句數不同"],
+], col_w=[5.4, 3.0], row_h=0.44, size=11, left_cols=(0, 1))
+text(m5, 0.8, 4.3, 8.4, 0.8, [
+    ("句數直接改變分母：同樣涵蓋 2 條，標準答案拆成 3 條時 recall = 66.7%，拆成 5 條時只有 40.0%", {"bullet": True}),
+    ("我們的做法：固定 judge（gpt-oss-120b、temperature 0）、快取 judge 回覆，所有版本用同一把尺做成對比較", {"bullet": True}),
+], size=11, gap=5)
+notes(m5, """最後要強調一點：CR、Faithfulness 和 AC 的事實 F1，第一步都是讓 judge 把文字拆成陳述。拆多細沒有固定字數，是 judge 照 prompt 自己決定的。所以換 judge 模型，甚至同一個模型重跑，句數都可能不一樣，這是分數會變動的來源之一。
+我從 9 個版本、70 題的 judge 回覆統計。同一句標準答案，CR 的 prompt 和 AC 的 prompt 拆出的句數有 38.9% 不同，例如 q01 的「December 9,2020 at $68 per share」，CR 拆成 1 條，AC 拆成 2 條。
+就算輸入完全一樣，temperature 0，9 次執行裡也有 9 題句數不一致，例如 q11 有時 6 條、有時 8 條。同一個回答用同一個 prompt 拆兩次，也有 11% 句數不同。
+句數會直接改變分母。所以我們固定 judge、快取回覆，而且所有版本用成對比較，不拿不同 judge 的分數互比。""")
+
+appendix = [t1, m1, m2, m3, m4, m5, a1, a2, a3, a4, a5, a6]
