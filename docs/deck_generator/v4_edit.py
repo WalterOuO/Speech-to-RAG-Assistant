@@ -48,7 +48,7 @@ expect = {9: "評估資料集", 18: "評估指標 2：RAGAS", 21: "data_opt：�
           24: "為什麼 qwen 拒答", 25: "關鍵發現", 26: "效果穩不穩", 27: "data_opt 的結論", 28: "retrieval_opt：先找出",
           29: "策略：對症", 30: "四個變體", 31: "retrieval_opt：各版本的分數", 32: "各功能的貢獻", 33: "和 baseline 比",
           34: "驗證：摘要要配上 reranker", 35: "retrieval_opt 的拒答", 36: "決定：retrieval_opt = V4", 41: "系統實測",
-          52: "data_opt：各版本在三組"}
+          52: "data_opt：各版本在三組", 54: "專案總覽"}
 for n, t in expect.items():
     assert title_of(sl(n)).startswith(t), (n, title_of(sl(n)))
 
@@ -356,6 +356,38 @@ notes(ct, """這頁是上傳和提問同時發生時的實測。用 FTX 那集�
 第一種情況是轉錄到一半時提問。平常 qwen 要先載入時是 5.8 秒；第 4 次完整流程時要 33.3 秒，慢了 5.7 倍；但第 2 次同樣的情境只要 6.2 秒，差了 5 倍，結果不穩定。
 第二種情況是轉錄完接著寫摘要，摘要期間提問。平常 qwen 已在顯存時是 3.3 秒；摘要中要 24 到 33 秒，慢了約 7 倍。原因之一是 Ollama 一次只處理一個請求，提問要先等目前那次摘要呼叫結束。
 變慢的原因是專用顯存 7.9 GB 幾乎滿了，另外 1.6 到 2.0 GB 溢出到共享 GPU 記憶體，也就是系統 RAM。這是 Windows WDDM 和 NVIDIA 驅動的系統記憶體備援機制，不會 OOM，但會變慢；Ollama 看不到這件事，仍回報 qwen 100% 在 GPU。4 次測試都沒有 OOM。""")
+
+# ---- 54: overview of the vLLM inference project (from its README), not the speech-RAG project
+s = sl(54)
+assert any(sh.has_text_frame and sh.text_frame.text.startswith("使用 Colab T4 GPU") for sh in s.shapes)
+drop_shapes(s, lambda sh: sh.top / EMU > 1.6 and not sh.is_placeholder)
+text(s, 0.8, 1.6, 8.4, 0.3, [("模型 Qwen2.5-3B-Instruct（AWQ 版：Qwen2.5-3B-Instruct-AWQ）；vLLM 0.6+；顯存固定預留 85%（約 12 GB）", {"size": 11, "color": MUTED})])
+for i, (head, body) in enumerate([
+    ("AWQ 4-bit 權重量化", [
+        ("權重顯存 6.33 → 1.82 GB（−71.2%）", {"bullet": True}),
+        ("空出的顯存給 KV cache：5.73 → 10.26 GB（+79.1%）", {"bullet": True}),
+        ("30 個併發請求：330.54 TPS，原本 279.65（+18.2%）", {"bullet": True}),
+    ]),
+    ("Chunked Prefill", [
+        ("長 prompt 每 2,048 token 切一段 prefill，和 decode 交錯", {"bullet": True}),
+        ("16K prompt：ITL 231.45 → 224.42 ms（−3.0%），總延遲少 7.2 秒", {"bullet": True}),
+        ("8K 反而略慢（ITL 69.70 → 71.47 ms）", {"bullet": True}),
+    ]),
+    ("Automatic Prefix Caching", [
+        ("共用前綴（system prompt、RAG context）的 KV cache 直接重用", {"bullet": True}),
+        ("平均 TTFT 7,388.60 → 827.25 ms（−88.8%）", {"bullet": True}),
+        ("P99 TTFT −78.9%；快取命中率 76.03%", {"bullet": True}),
+    ]),
+]):
+    x = 0.8 + i * 2.85
+    box(s, x, 2.0, 2.7, 2.95, fill=YELLOW_SOFT if i == 2 else WHITE)
+    badge(s, x + 0.15, 2.14, str(i + 1))
+    text(s, x + 0.6, 2.1, 2.05, 0.42, [(head, {"bold": True, "size": 12, "color": DARK})], anchor=MSO_ANCHOR.MIDDLE)
+    text(s, x + 0.15, 2.65, 2.45, 2.25, body, size=11, gap=5)
+s.notes_slide.notes_text_frame.text = """這是第二個個人專案：用 vLLM 做 LLM 推論的效能優化，三天各測一種技術。模型是 Qwen2.5-3B-Instruct，顯存固定預留 85%，大約 12 GB。
+第一天是 AWQ 4-bit 權重量化。權重從 6.33 GB 降到 1.82 GB，少了 71%；省下的顯存讓 KV cache 從 5.73 GB 變成 10.26 GB，所以 30 個併發請求時，吞吐量從每秒 279.65 個 token 提升到 330.54，多了 18%。
+第二天是 Chunked Prefill，把長 prompt 每 2048 個 token 切一段做 prefill，和 decode 交錯執行。16K 的 prompt 每個 token 的間隔少 3%，總延遲少約 7 秒；但 8K 反而略慢，所以效果不大。
+第三天是 Automatic Prefix Caching。多個請求共用同一段前綴時，例如 system prompt 或 RAG 的 context，直接重用前綴的 KV cache。平均的首字延遲從 7.4 秒降到 0.83 秒，少了 89%，快取命中率 76%。這是三個技術裡效果最大的。"""
 
 # ---- order
 N = len(S)
