@@ -147,10 +147,14 @@ pre-step-4 values are `BASELINE` in `eval/acqpod/retrieval/variants.py`; set the
   - CPU time per question (6 threads): 1.5–1.8 s for typical ~1,200-character windows, about 5 s when
     every candidate hits the 512-token cut.
 - **Worker RAM grows with audio length, not file size** (measured 2026-11-30, `transcribe()` only, no
-  summary): anon peak ≈ 0.2 GB + 1.06 GB per hour of audio (2 h → 2.3 GB, 6 h → 6.6 GB). The 6G worker limit
-  holds about 4 h with ~1.5 GB headroom; a 6 h file would be OOM-killed. The longest eval episode,
-  `amazoncom.mp3` (4.29 h), transcribed fine under a 7G limit (anon peak 5.1 GB). Recommended (not yet
-  applied): uploads ≤ 500 MB and ≤ 4.5 h, worker limit 7G.
+  summary): anon peak ≈ 0.2 GB + 1.06 GB per hour of audio (2 h → 2.3 GB, 6 h → 6.6 GB). A 6G limit held
+  only about 5 h with almost no headroom; a 6 h file would be OOM-killed. The longest eval episode,
+  `amazoncom.mp3` (4.29 h), transcribed fine under a 7G limit (anon peak 5.1 GB).
+- **Upload limits (applied 2026-12-01)**: `/speech/upload` streams the body to disk in 1 MB chunks and
+  rejects files over `MAX_UPLOAD_MB=500` (413) or audio over `MAX_AUDIO_HOURS=4.5` (413, duration read
+  with PyAV), and unreadable audio (400); rejected files are deleted. Streamlit's own cap is
+  `.streamlit/config.toml` `maxUploadSize = 500` (its default is 200). Compose limits: redis 512M,
+  qdrant 1G, web 3G, worker 7G, frontend 2G = 13.5G of WSL2's ~15.8 GB.
 - **Questions during an upload get slow, but nothing crashes** (measured 2026-11-30, 4 runs, test
   container doing turbo then summary, questions via `/rag/ask`): no OOM; Ollama always reports qwen 100% on
   the GPU, yet Windows' `\GPU Adapter Memory(*)\Shared Usage` climbs from ~70 MB to 1.6-2.0 GB while
@@ -173,7 +177,7 @@ has the `nvidia` runtime, so `docker run --gpus all ...` exposes the GPU (verifi
 
 - The built image's torch is `2.12.0+cu130` and runs on the GPU. Its CUDA 13 libraries live under
   `site-packages/nvidia/cu13/lib`.
-- **The worker requests the GPU** (compose `deploy.resources.reservations.devices`, memory limit 6G) and
+- **The worker requests the GPU** (compose `deploy.resources.reservations.devices`, memory limit 7G) and
   runs Celery with `--concurrency=1`, so two uploads never transcribe on the GPU at the same time. The
   product ASR is faster-whisper `large-v3-turbo` (cuda, float16, batched, batch 16, English), settings
   `ASR_*` in `app/config.py`.

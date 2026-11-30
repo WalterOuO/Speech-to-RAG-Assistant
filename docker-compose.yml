@@ -129,8 +129,9 @@ services:
     deploy:
       resources:
         limits:
-          # 一集 4 小時的音檔解碼成 16 kHz float32 約 1 GB，再加上模型載入
-          memory: 6G
+          # 2026-11-30 實測：轉錄時 RAM 高峰約 0.2 GB + 每小時音檔 1.06 GB；最長一集 4.29 小時高峰 5.1 GB。
+          # 上傳時長上限 4.5 小時（app/config.py），7G 留約 2 GB 餘裕
+          memory: 7G
         reservations:
           devices:
             - driver: nvidia
@@ -153,6 +154,12 @@ services:
     depends_on:
       - web
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          # Streamlit 把上傳的檔案（上限 500 MB，.streamlit/config.toml）放在記憶體，requests 送出時再組一份；
+          # 全部服務合計 13.5G，放進 WSL2 約 15.8 GB 的額度
+          memory: 2G
 
 volumes:
   ollama_data:
