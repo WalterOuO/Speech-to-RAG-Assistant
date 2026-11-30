@@ -619,6 +619,78 @@ notes(s, """再用 Qualcomm 的前 20 分鐘實測，用 Kaggle 的逐字稿當�
 結果原版 whisper-large-v3-turbo 的 WER 最低、專有名詞最準、顯存也最省，所以選它；parakeet 最快，但 WER 和顯存都比較差。產品裡用的是 faster-whisper 版本。""")
 made["asr2"] = s
 
+# 11a RAG model choices (the ASR choice is on the two slides above)
+s = new_slide("RAG 元件選型")
+table(s, 0.8, 1.25, 8.4, [
+    ["元件", "選擇", "為什麼選它", "代價"],
+    ["LLM", "qwen3:8b\nOllama、Q4_K_M",
+     "地端：資料不出本機；量化後 5.23 GB，和 turbo（5.3 GB）輪流用 8 GB 顯卡剛好放得下，14B 量化後約 9 GB 放不下；可關閉 thinking 模式，回答一樣但快很多",
+     "8B 偏保守：用詞稍有不同就拒答"],
+    ["Embedding", "bge-small-en-v1.5\n384 維",
+     "資料是英文 podcast，用英文專用模型；3,340 萬參數、約 130 MB，CPU 就跑得動，不搶 GPU",
+     "小模型的語意理解有限，靠 BM25 和 reranker 補"],
+    ["向量庫", "Qdrant（server）",
+     "原生支援 dense + BM25 sparse 混合檢索、伺服器端 RRF 融合；web 和 worker 兩個程序同時存取",
+     "多一個服務，記憶體上限 1G"],
+    ["Reranker", "bge-reranker-base\nCPU",
+     "cross-encoder 把問題和 chunk 一起讀，比只比向量準；在 CPU 上每題 1.32 秒（門檻 2 秒），不和 qwen 搶 GPU；CR 顯著 +8.6 個百分點",
+     "web 記憶體 1.5G → 3G"],
+    ["評分 LLM", "gpt-oss-120b\nGroq API",
+     "比被評的 8B 強很多，又是不同家族，不會偏袒自己；120B 本機跑不動，用 API；MoE 每次只啟用約 5B 參數，在 Groq 上快又便宜",
+     "每個版本約 110 萬 tokens；重跑有雜訊"],
+], col_w=[0.95, 1.55, 4.3, 1.6], row_h=0.6, size=10, head_size=11, left_cols=(0, 1, 2, 3), bold_cols=(0,))
+s.shapes[-1].table.rows[0].height = Inches(0.36)
+footnote(s, "共同條件：8 GB 顯卡（RTX 5060）、產品全部地端；只有評估時的評分 LLM 用外部 API。")
+notes(s, """ASR 前面講過了，這頁是 RAG 其他元件的選型。共同的限制是一張 8 GB 顯卡，而且產品要全部在本機跑。
+LLM 選 qwen3:8b。量化後 5.23 GB，要和 5.3 GB 的 turbo 輪流用 8 GB 顯卡，8B 是放得下的最大尺寸，14B 量化後約 9 GB 就放不下了。qwen3 可以關掉 thinking 模式，回答內容一樣但快很多。代價是 8B 比較保守，這是後面拒答分析看到的問題。
+Embedding 用 bge-small 英文版，因為資料是英文 podcast；它只有 3 千多萬參數，CPU 就能跑，把 GPU 留給 ASR 和 LLM。
+向量庫選 Qdrant，因為它原生支援 dense 加 BM25 的混合檢索，而且在伺服器端做 RRF 融合；web 和 worker 要同時存取，所以用 server 模式。
+Reranker 是 cross-encoder，把問題和 chunk 一起讀，比單純比向量準。放在 CPU 上，每題 1.32 秒，在 2 秒的門檻內，也不搶 GPU；評估顯示它讓 Context Recall 顯著提升 8.6 個百分點。
+評分的 judge 要比被評的模型強很多，而且不能是同一家族，避免偏袒自己。120B 在本機跑不動，所以用 Groq 的 API；gpt-oss-120b 是 MoE，每次只啟用約 50 億參數，所以又快又便宜，一個版本大約 110 萬 tokens。""")
+made["models"] = s
+
+# 11b architecture decisions
+s = new_slide("架構設計的考量")
+for i, (h, body) in enumerate([
+    ("Celery + Redis：轉錄放背景", [
+        ("96 分鐘的音檔要約 5 分鐘，HTTP 不能等；FastAPI 收到檔案就回「processing」", {"bullet": True}),
+        ("Redis 當佇列和結果後端，輕量（512 MB）", {"bullet": True}),
+    ]),
+    ("一次只轉錄一個檔", [
+        ("worker concurrency = 1：兩個上傳不會同時在 8 GB 顯卡上跑 turbo", {"bullet": True}),
+        ("轉錄狀態存 SQLite，前端輪詢 /status", {"bullet": True}),
+    ]),
+    ("GPU 只留給最重的兩個模型", [
+        ("GPU：turbo（ASR）、qwen3:8b（LLM）", {"bullet": True}),
+        ("CPU：embedding、BM25、reranker", {"bullet": True}),
+    ]),
+    ("LLM 成本放在上傳時", [
+        ("每集摘要在上傳時做一次（FTX 那集 9 次呼叫），提問時不多呼叫 LLM", {"bullet": True}),
+        ("提問延遲只多 reranker 的約 1.3 秒", {"bullet": True}),
+    ]),
+    ("web 和 worker 分開容器", [
+        ("worker 掛 GPU、上限 6G；web 只用 CPU、上限 3G", {"bullet": True}),
+        ("模型第一次用到才載入，啟動快；第一題較慢（23 秒）", {"bullet": True}),
+    ]),
+    ("回答可驗證", [
+        ("只根據 context 回答，找不到就回固定的拒答句", {"bullet": True}),
+        ("回傳檔名和 chunk 編號；重複上傳用 Qdrant 的 source_audio 擋下", {"bullet": True}),
+    ]),
+]):
+    col, row = i % 3, i // 3
+    x, y = 0.8 + col * 2.85, 1.35 + row * 1.8
+    box(s, x, y, 2.7, 1.6, fill=ROW_ALT if row == 0 else WHITE)
+    text(s, x + 0.1, y + 0.08, 2.5, 0.35, [(h, {"bold": True, "size": 12, "color": DARK})])
+    text(s, x + 0.1, y + 0.45, 2.5, 1.1, body, size=11, gap=3)
+notes(s, """這頁是架構設計的考量。
+第一，轉錄很慢，96 分鐘的音檔上傳到能提問要 5 分鐘，HTTP 請求不能一直等，所以用 Celery 加 Redis 把轉錄丟到背景，FastAPI 收到檔案就回 processing，前端再輪詢狀態。
+第二，worker 的 concurrency 設 1，一次只轉錄一個檔，避免兩個上傳同時在 8 GB 顯卡上跑 turbo。
+第三，GPU 只留給最重的兩個模型：turbo 和 qwen；embedding、BM25、reranker 都放 CPU。
+第四，LLM 的成本放在上傳時：每集摘要在上傳時做一次，提問時不多呼叫 LLM，所以提問只多 reranker 的 1.3 秒。
+第五，web 和 worker 分成兩個容器：worker 掛 GPU，web 只用 CPU，各自設記憶體上限；模型都是第一次用到才載入。
+第六，回答要可驗證：只能根據 context 回答，找不到就回固定的拒答句，並回傳出處；重複上傳會被擋下。""")
+made["arch_design"] = s
+
 # 12 ASR metrics
 s = new_slide("評估指標 1：ASR")
 text(s, 0.8, 1.25, 8.4, 0.35, [("拿 ASR 逐字稿和 27 集的參考逐字稿比對，報 27 集合計", {"size": 12, "color": MUTED})])
@@ -647,13 +719,23 @@ table(s, 0.8, 1.9, 8.4, [
     ["Context Precision", "檢索", "每個 chunk 對得到標準答案有沒有用", "有用的 chunk 排得越前面越高"],
     ["Faithfulness", "生成", "qwen 回答的每條陳述，能不能從 chunk 推得", "推得到的陳述 ÷ 全部陳述"],
     ["Answer Correctness", "生成", "回答和標準答案的陳述：TP、FP、FN", "0.75 × 事實 F1 + 0.25 × 語意相似度"],
-], col_w=[1.7, 0.7, 3.4, 2.6], row_h=0.46, size=11, left_cols=(0, 2, 3))
-text(s, 0.8, 4.35, 8.4, 0.7, [
-    ([("judge：", {"bold": True}), ("Groq 上的 gpt-oss-120b，temperature 0；和被評的 qwen 是不同模型。每題 11 次呼叫，70 題約 110 萬 tokens、4–5 分鐘", {})], {}),
-], size=11)
+], col_w=[1.7, 0.7, 3.4, 2.6], row_h=0.4, size=11, left_cols=(0, 2, 3))
+box(s, 0.8, 4.15, 4.1, 0.95, fill=ROW_ALT, line=None)
+text(s, 0.92, 4.19, 3.9, 0.9, [
+    ("judge 設定", {"bold": True, "size": 11, "color": DARK}),
+    ("Groq 上的 gpt-oss-120b，和被評的 qwen 是不同模型", {"bullet": True}),
+    ("temperature 0、top_p 0.1、reasoning_effort low、max_tokens 4096", {"bullet": True}),
+], size=10, gap=2)
+box(s, 5.1, 4.15, 4.1, 0.95, fill=ROW_ALT, line=None)
+text(s, 5.22, 4.19, 3.9, 0.9, [
+    ("派發與評分時間", {"bold": True, "size": 11, "color": DARK}),
+    ("付費 key、16 個 worker 並行，限速在每分鐘 25 萬 tokens 內；429 依 retry-after 自動重試", {"bullet": True}),
+    ("每個版本 770 次呼叫、約 110 萬 tokens，4–5 分鐘", {"bullet": True}),
+], size=10, gap=2)
 notes(s, """RAG 的品質用 RAGAS 評估。它的做法是 LLM-as-a-judge：每個指標有固定的 prompt，請 judge 逐條判斷，例如這條陳述能不能從 chunk 找到，再用 RAGAS 的公式算成分數，分數不是 judge 自己給的。
 Context Recall 和 Precision 評檢索，Faithfulness 和 Answer Correctness 評生成。前兩個只看題目、chunk 和標準答案，不看 qwen 的回答，所以拒答不影響它們。
-judge 是 Groq 上的 gpt-oss-120b，和被評的 qwen 是不同的模型。""")
+下面是評分的設定。judge 是 Groq 上的 gpt-oss-120b，和被評的 qwen 是不同的模型；temperature 設 0，讓判斷盡量固定；max_tokens 調到 4096，因為 gpt-oss 會先花 token 推理，RAGAS 預設的 1024 會被截斷。
+派發方面，用付費 key 開 16 個 worker 同時評，每個 worker 一次評一題，整體限速在 key 每分鐘 25 萬 tokens 的額度內；遇到 429 由 client 依 retry-after 自動重試。一個版本 70 題、每題 11 次呼叫，約 110 萬 tokens，實測 258 到 262 秒評完。一開始用免費 key 一次只送一個請求，一個版本要分兩天，所以才改成付費 key 並行。""")
 made["ragas"] = s
 
 # 14 how CP / CR are computed
@@ -1353,7 +1435,7 @@ for n in range(1, len(slides) + 1):
         restyle(old[n])
 
 PROJECT_ORDER = ["p_cover", "overview", "arch_ingest", "arch_query", "method", "roadmap", "dataset", "asr1", "asr2",
-                 "metrics_asr", "ragas", "ragas_calc", "stats", "baseline", "data_exps", "rule1", "rule2", "refusal",
+                 "models", "arch_design", "metrics_asr", "ragas", "ragas_calc", "stats", "baseline", "data_exps", "rule1", "rule2", "refusal",
                  "reshuffle", "groups", "data_decision", "r_problem", "r_strategy", "r_variants", "r_scores",
                  "r_pairwise", "r_vs_base", "r_ablation", "r_refusal", "r_decision", "conclusion"]
 order = [old[1], old[2]] + [made[k] for k in PROJECT_ORDER]

@@ -23,7 +23,7 @@ for n in range(1, len(slides) + 1):
         restyle(old[n])
 
 PROJECT_ORDER = ["p_cover", "overview", "arch_ingest", "arch_query", "method", "roadmap", "dataset", "asr1", "asr2",
-                 "metrics_asr", "ragas", "ragas_calc", "stats", "baseline", "data_exps", "rule1", "rule2", "refusal",
+                 "models", "arch_design", "metrics_asr", "ragas", "ragas_calc", "stats", "baseline", "data_exps", "rule1", "rule2", "refusal",
                  "reshuffle", "groups", "data_decision", "r_problem", "r_strategy", "r_variants", "r_scores",
                  "r_pairwise", "r_vs_base", "r_ablation", "r_refusal", "r_decision", "conclusion"]
 order = [old[1], old[2]] + [made[k] for k in PROJECT_ORDER]
