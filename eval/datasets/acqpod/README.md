@@ -4,6 +4,10 @@ Kaggle "Acquired Podcast Transcripts and RAG Evaluation" by Harry Wang, made for
 Generative AI course ([write-up](https://www.harrywang.me/blog/acquired), 2024-06-15). How to read the
 files on this machine (encodings, untrusted-data handling) is in `docs/environment-reference.md`.
 
+License: the Kaggle dataset is CC0 (public domain), so results that quote its questions, answers or
+transcripts can be committed and pushed. The audio fetched from the Acquired RSS feed is not part of the
+dataset and is not covered by CC0; it stays out of git.
+
 ## Files
 
 | Path | Contents |
