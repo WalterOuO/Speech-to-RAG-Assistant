@@ -459,10 +459,10 @@ s.notes_slide.notes_text_frame.text = """平均高一點不代表真的進步，
 s = sl(21)
 for sh in s.shapes:
     if sh.has_text_frame and sh.text_frame.text.startswith("轉錄時用 initial_prompt"):
-        set_cell(sh, "把「集名 + 詞表前 60 個名字」當 initial_prompt：Whisper 把它當成前一段的文字，接在每個 30 秒片段的解碼前面，讓解碼偏向這些拼法（上限 223 token）")
+        set_cell(sh, "把「集名 + 詞表前 60 個名字」當 initial_prompt：當成 Whisper 文字解碼器的前文，接在每個 30 秒片段的轉錄前面，讓產生的文字偏向這些拼法（上限 223 token）")
         for r in sh.text_frame.paragraphs[0].runs:
             r.font.size = Pt(10)
-s.notes_slide.notes_text_frame.text = """ASR_opt 做了四個實驗。prompt：把集名和詞表前 60 個名字組成一段文字，當成 Whisper 的 initial_prompt。Whisper 的解碼器本來就會參考前一段的文字，initial_prompt 就是放在那個位置；faster-whisper 的批次模式會把它接在每個 30 秒片段前面，所以解碼時會偏向提示裡的拼法。提示最多 223 個 token。
+s.notes_slide.notes_text_frame.text = """ASR_opt 做了四個實驗。prompt：把集名和詞表前 60 個名字組成一段文字，當成 Whisper 的 initial_prompt，也就是 Whisper 文字解碼器的前文。解碼器產生逐字稿時本來就會參考前一段的文字，initial_prompt 就是放在那個位置；faster-whisper 的批次模式會把它接在每個 30 秒片段前面，所以產生的文字會偏向提示裡的拼法。提示最多 223 個 token。詳細的運作方式放在補充頁。
 llm：轉錄後讓 qwen 參考詞表校正拼字，字數變太多就退回原文。
 prompt_llm 是前兩個的組合。adcut 是刪廣告：贊助口播用規則切，其他宣傳交給 qwen 判斷。詞表只來自評估以外的 173 集，避免偷看答案。"""
 
@@ -533,12 +533,50 @@ text(s, 0.8, 3.92, 8.4, 1.2, [
 ], size=9.5, gap=0)
 s.notes_slide.notes_text_frame.text += "\n刷掉的點子裡還有 Parent-Child Chunking：用小 chunk 檢索，再把它所屬的大段交給 LLM。它要多維護一層父段，而且父段的邊界是固定的，又會回到切點的問題。⑤ 前後段視窗是用命中的 chunk 往前後各帶一段，等於一個以命中位置為中心的動態父段，不用多建索引，所以選它。"
 
+# ---- new appendix: how a text initial_prompt reaches Whisper
+ip = new_slide("ASR_opt：initial prompt 怎麼用")
+text(ip, 0.8, 1.22, 8.4, 0.3, [("initial prompt 是在轉錄當下放進文字解碼器的前文；不是接在音檔前面，也不是轉錄完才用", {"size": 11, "color": MUTED})])
+for i, (h, body) in enumerate([
+    ("Encoder：聽", [
+        ("PyAV 先把 mp3／m4a／wav 解成 16 kHz 波形（音檔解碼，和 prompt 無關）", {"bullet": True}),
+        ("轉成 log-mel 頻譜，每 30 秒輸出一串聲學特徵", {"bullet": True}),
+    ]),
+    ("Decoder：寫", [
+        ("小型語言模型，一次產生一個文字 token", {"bullet": True}),
+        ("每一步同時看：聲學特徵（聽到什麼）＋ 前面的文字（前文寫了什麼）", {"bullet": True}),
+    ]),
+]):
+    y = 1.62 + i * 1.18
+    box(ip, 0.8, y, 3.9, 1.08, fill=ROW_ALT)
+    text(ip, 0.92, y + 0.05, 3.7, 0.3, [(h, {"bold": True, "size": 12, "color": DARK})])
+    text(ip, 0.92, y + 0.36, 3.7, 0.7, body, size=10, gap=2)
+box(ip, 4.9, 1.62, 4.3, 2.26, fill=WHITE)
+text(ip, 5.02, 1.67, 4.1, 0.3, [("Decoder 看到的文字序列（示意）", {"bold": True, "size": 12, "color": DARK})])
+text(ip, 5.02, 2.0, 4.1, 1.85, [
+    ([("<|startofprev|>", {"bold": True, "color": MUTED})], {}),
+    ([("Qualcomm. Irwin Jacobs, Andrew Viterbi, CDMA, …", {"bold": True, "color": RED})], {}),
+    ("↑ initial prompt：假裝是上一段的逐字稿", {"size": 9, "color": MUTED}),
+    ([("<|startoftranscript|><|en|><|transcribe|>", {"bold": True, "color": MUTED})], {}),
+    ([("Today we're talking about Qual…", {"bold": True})], {}),
+    ("↑ decoder 一個 token 一個 token 產生", {"size": 9, "color": MUTED}),
+], size=10, gap=2)
+box(ip, 0.8, 4.05, 8.4, 1.0, fill=YELLOW_SOFT)
+text(ip, 0.92, 4.1, 8.2, 0.95, [
+    ([("為什麼有用：", {"bold": True}), ("聽到像「維特比」的音，要在 Viterbi、Vitterbi、Witterby 之間選；前文出現過 Andrew Viterbi，語言模型就偏向這個拼法。發生在轉錄當下，是事前提示，不是事後校正（事後校正是 llm 變體）", {})], {"bullet": True}),
+    ([("限制：", {"bold": True}), ("Whisper 本來就把上一段的結果當前文；批次模式每段獨立，所以提示接在每個 30 秒片段前。只會「偏向」，聲音差太多仍照聲音寫：專有名詞只多對約 0.3%", {})], {"bullet": True}),
+], size=10, gap=3)
+notes(ip, """這頁說明 initial prompt 這段文字到底怎麼用。
+Whisper 分成兩半。Encoder 負責聽：mp3 或 m4a 先由 PyAV 解成 16 kHz 的波形，這才是音檔解碼，和 prompt 無關；再轉成 log-mel 頻譜，每 30 秒輸出一串聲學特徵。Decoder 負責寫：它本質上是一個小型語言模型，一次產生一個文字 token，每一步同時看兩樣東西，一是 encoder 的聲學特徵，也就是聽到什麼聲音，二是自己前面已經有的文字。
+initial prompt 放在 decoder 文字序列的最前面，假裝是上一段的逐字稿，所以是文字接在文字前面，不是接在音檔前面。
+它有用的原因是：聽到一個像「維特比」的音時，decoder 要在幾種拼法之間選，前文已經出現過 Andrew Viterbi，語言模型就會偏向這個拼法，就像人聽寫時先拿到一張名單。這發生在轉錄當下，所以是事前提示；事後校正是 llm 那個變體在做的事。
+限制是 Whisper 原本就會把上一段的結果當前文，initial prompt 只是人工塞一段；faster-whisper 的批次模式每段獨立，所以提示會接在每個 30 秒片段前面。它只會偏向提示裡的拼法，聲音差太多時還是照聲音寫，這也是 prompt 變體只多拼對約 0.3% 專有名詞的原因之一。""")
+
 # ---- order
 N = len(S)
 order = (S[0:19] + [sl(26)] + S[19:22] + [ref, sc, pc, sl(25), sl(27), sl(28), sl(29), sl(30), sl(35), sl(31), sl(32), sl(33), sl(36)]
-         + S[36:41] + [ct] + S[41:52] + [sl(34)] + S[52:N])
+         + S[36:40] + [ip] + S[40:41] + [ct] + S[41:52] + [sl(34)] + S[52:N])
 drop = [sl(23), sl(24)]
-assert len(set(map(id, order))) == len(order) and len(order) == N - 2 + 4, (len(order), N)
+assert len(set(map(id, order))) == len(order) and len(order) == N - 2 + 5, (len(order), N)
 sld_ids = prs.slides._sldIdLst
 by_id = {s.slide_id: el for el, s in zip(list(sld_ids), prs.slides)}
 order_ids = [s.slide_id for s in order]
@@ -549,7 +587,7 @@ for sid in order_ids:
 for d in drop:
     rid = next(r for r, rel in prs.part.rels.items() if rel.target_part is d.part)
     prs.part.drop_rel(rid)
-for s in (ref, sc, pc, ct):
+for s in (ref, sc, pc, ct, ip):
     s.background.fill.solid()
     s.background.fill.fore_color.rgb = WHITE
 prs.save(OUT)
