@@ -10,8 +10,9 @@ class Settings(BaseSettings):
     TRANSCRIPT_DIR: str = "./transcripts"
     # Upload limits from the system-architecture design: worker RAM peaks at ~0.2 GB + 1.06 GB per hour
     # of audio, so 4.5 h (longest episode 4.29 h) fits the worker's 7G. Size alone cannot bound the
-    # duration (a 500 MB 128 kbps mp3 is ~8.7 h), so both are checked. Streamlit's cap is .streamlit/config.toml.
-    MAX_UPLOAD_MB: int = 500
+    # duration (a 600 MB 128 kbps mp3 is ~10 h), so both are checked. 600 MB covers a 4.5 h file at 256 kbps or as
+    # 16 kHz mono wav (~518 MB) with room for tags. Streamlit's cap is .streamlit/config.toml.
+    MAX_UPLOAD_MB: int = 600
     MAX_AUDIO_HOURS: float = 4.5
     DB_PATH: str = "./file_status_db/transcripts_status.db"
     EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"

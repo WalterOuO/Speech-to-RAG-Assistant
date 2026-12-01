@@ -30,18 +30,19 @@ def test_compose_web_has_room_for_the_reranker():
     assert limit("web") == "3G"
 
 
-def test_compose_frontend_is_capped():
-    # Streamlit holds a 500 MB upload in memory and requests builds a second copy to send it
-    assert limit("frontend") == "2G"
+def test_compose_frontend_fits_a_600_mb_upload():
+    # measured 2026-12-01: a 599.7 MiB upload peaks at 2,395 MiB anon (Streamlit keeps the file, then
+    # requests builds the multipart body); 2G would be OOM-killed
+    assert limit("frontend") == "3G"
 
 
 def test_compose_limits_fit_the_wsl2_share():
-    # WSL2 gets about half of the 32 GB host (~15.8 GB); leave ~15% headroom
+    # WSL2 gets about half of the 32 GB host (~15.8 GB); the limits must stay below it
     gb = {"M": 1 / 1024, "G": 1}
     total = sum(float(v[:-1]) * gb[v[-1]] for v in (limit(s) for s in ("redis", "qdrant", "web", "worker", "frontend")))
-    assert total == 13.5
+    assert total == 14.5
 
 
-def test_streamlit_accepts_uploads_up_to_500_mb():
+def test_streamlit_accepts_uploads_up_to_600_mb():
     cfg = tomllib.loads(Path(".streamlit/config.toml").read_text(encoding="utf-8"))
-    assert cfg["server"]["maxUploadSize"] == 500
+    assert cfg["server"]["maxUploadSize"] == 600

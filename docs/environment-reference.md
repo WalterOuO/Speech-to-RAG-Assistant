@@ -151,10 +151,23 @@ pre-step-4 values are `BASELINE` in `eval/acqpod/retrieval/variants.py`; set the
   only about 5 h with almost no headroom; a 6 h file would be OOM-killed. The longest eval episode,
   `amazoncom.mp3` (4.29 h), transcribed fine under a 7G limit (anon peak 5.1 GB).
 - **Upload limits (applied 2026-12-01)**: `/speech/upload` streams the body to disk in 1 MB chunks and
-  rejects files over `MAX_UPLOAD_MB=500` (413) or audio over `MAX_AUDIO_HOURS=4.5` (413, duration read
+  rejects files over `MAX_UPLOAD_MB=600` (413) or audio over `MAX_AUDIO_HOURS=4.5` (413, duration read
   with PyAV), and unreadable audio (400); rejected files are deleted. Streamlit's own cap is
-  `.streamlit/config.toml` `maxUploadSize = 500` (its default is 200). Compose limits: redis 512M,
-  qdrant 1G, web 3G, worker 7G, frontend 2G = 13.5G of WSL2's ~15.8 GB.
+  `.streamlit/config.toml` `maxUploadSize = 600` (its default is 200). Both count a MB as 1024 × 1024
+  bytes (Streamlit 1.60's starlette upload route multiplies by 1024 × 1024). Compose limits: redis 512M,
+  qdrant 1G, web 3G, worker 7G, frontend 3G = 14.5G of WSL2's ~15.8 GB.
+- **Frontend RAM is about 4× the uploaded file** (measured 2026-12-01, Streamlit 1.60, real upload then
+  「開始上傳」): 599.7 MiB file → anon peak 2,395 MiB under a 3G limit, no OOM (2G would be killed).
+  Streamlit's upload route reads the whole file into memory (`await upload.read()`), and requests copies it
+  again to build the multipart body. The file stays in the session's memory after the upload.
+- **Qdrant RAM is mostly page cache** (measured 2026-12-01, 282 product points + ~73k eval points, 455 MB
+  on disk): anon 134 MiB; mmap page cache fills the rest of the 1G limit and is reclaimed
+  (`memory.events` max 9,349, oom_kill 0).
+- **Measuring Streamlit without a browser**: drive the websocket protocol with `streamlit.proto`
+  (BackMsg `rerun_script` / `file_urls_request`, then PUT the file to the returned `upload_url`, then a
+  rerun with the uploader's `file_uploader_state_value` and the button's `trigger_value`). Run the probe
+  Streamlit with `STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION=false`. PowerShell 5.1 strips the double quotes
+  inside `docker exec ... sh -c '...'`, so put sampler scripts in a mounted file instead.
 - **Questions during an upload get slow, but nothing crashes** (measured 2026-11-30, 4 runs, test
   container doing turbo then summary, questions via `/rag/ask`): no OOM; Ollama always reports qwen 100% on
   the GPU, yet Windows' `\GPU Adapter Memory(*)\Shared Usage` climbs from ~70 MB to 1.6-2.0 GB while

@@ -54,6 +54,8 @@ services:
     deploy:
       resources:
         limits:
+          # 2026-12-01 實測（產品加 9 個評估 collection，約 7.3 萬點）：anon 134 MiB；其餘是 mmap 的頁面快取，
+          # 碰到上限時回收，沒有 OOM
           memory: 1G
 
   # 4. FastAPI 後端服務
@@ -157,9 +159,9 @@ services:
     deploy:
       resources:
         limits:
-          # Streamlit 把上傳的檔案（上限 500 MB，.streamlit/config.toml）放在記憶體，requests 送出時再組一份；
-          # 全部服務合計 13.5G，放進 WSL2 約 15.8 GB 的額度
-          memory: 2G
+          # 2026-12-01 實測：599.7 MiB 的上傳，anon 高峰 2,395 MiB（約檔案的 4 倍：Streamlit 存一份，
+          # 按上傳後 requests 組 multipart 再複製），2G 會被 OOM 砍掉。全部服務合計 14.5G，在 WSL2 約 15.8 GB 內
+          memory: 3G
 
 volumes:
   ollama_data:

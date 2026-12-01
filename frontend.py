@@ -95,7 +95,7 @@ def main():
                 "選擇音訊檔 (.wav, .mp3, .m4a)",
                 type=["wav", "mp3", "m4a"],
                 key="file_uploader",
-                help="每個檔案最大 500 MB，音檔最長 4.5 小時"
+                help="每個檔案最大 600 MB，音檔最長 4.5 小時"
             )
             if st.button("開始上傳", use_container_width=True):
                 if uploaded_file:

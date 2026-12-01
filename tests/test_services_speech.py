@@ -110,6 +110,6 @@ def test_audio_duration_of_a_real_wav(tmp_path):
 
 
 def test_limits_match_the_architecture_design():
-    # 500 MB per file; 4.5 h covers the longest episode (4.29 h) within the worker's 7G
-    assert speech_service.MAX_UPLOAD_BYTES == 500 * 1024 * 1024
+    # 600 MB per file: a 4.5 h file at 256 kbps (or 16 kHz mono wav) is ~518 MB, with room for tags; 4.5 h fits the worker's 7G
+    assert speech_service.MAX_UPLOAD_BYTES == 600 * 1024 * 1024
     assert speech_service.MAX_AUDIO_SECONDS == 4.5 * 3600
