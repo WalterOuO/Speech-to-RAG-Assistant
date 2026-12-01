@@ -1,0 +1,116 @@
+{
+  "episodes": {
+    "airbnb": {
+      "paragraphs": 91,
+      "reverted": 0
+    },
+    "amazon_web_services": {
+      "paragraphs": 91,
+      "reverted": 0
+    },
+    "amazoncom": {
+      "paragraphs": 146,
+      "reverted": 4
+    },
+    "arena_show_part_ii_brooks_running_with_ceo_jim_weber": {
+      "paragraphs": 41,
+      "reverted": 13
+    },
+    "berkshire_hathaway_part_i": {
+      "paragraphs": 103,
+      "reverted": 10
+    },
+    "bitcoin": {
+      "paragraphs": 110,
+      "reverted": 1
+    },
+    "costco": {
+      "paragraphs": 102,
+      "reverted": 0
+    },
+    "disney_plus": {
+      "paragraphs": 80,
+      "reverted": 1
+    },
+    "doordash": {
+      "paragraphs": 101,
+      "reverted": 0
+    },
+    "enron": {
+      "paragraphs": 121,
+      "reverted": 5
+    },
+    "ethereum_with_packy_mccormick": {
+      "paragraphs": 105,
+      "reverted": 1
+    },
+    "ftx_with_sam_bankmanfried_mario_gabriele": {
+      "paragraphs": 58,
+      "reverted": 2
+    },
+    "lvmh": {
+      "paragraphs": 115,
+      "reverted": 6
+    },
+    "nintendos_origins": {
+      "paragraphs": 115,
+      "reverted": 2
+    },
+    "nvidia_part_i_the_gpu_company_19932006": {
+      "paragraphs": 66,
+      "reverted": 1
+    },
+    "nvidia_part_ii_the_machine_learning_company_20062022": {
+      "paragraphs": 76,
+      "reverted": 0
+    },
+    "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": {
+      "paragraphs": 96,
+      "reverted": 0
+    },
+    "peloton": {
+      "paragraphs": 74,
+      "reverted": 1
+    },
+    "porsche_with_doug_demuro": {
+      "paragraphs": 121,
+      "reverted": 5
+    },
+    "qualcomm": {
+      "paragraphs": 83,
+      "reverted": 0
+    },
+    "renaissance_technologies": {
+      "paragraphs": 105,
+      "reverted": 11
+    },
+    "spacex": {
+      "paragraphs": 89,
+      "reverted": 2
+    },
+    "the_electronic_arts_ipo_with_trip_hawkins": {
+      "paragraphs": 76,
+      "reverted": 2
+    },
+    "the_nba": {
+      "paragraphs": 93,
+      "reverted": 3
+    },
+    "visa": {
+      "paragraphs": 126,
+      "reverted": 3
+    },
+    "walmart": {
+      "paragraphs": 101,
+      "reverted": 2
+    },
+    "whatsapp": {
+      "paragraphs": 66,
+      "reverted": 3
+    }
+  },
+  "total": {
+    "paragraphs": 2551,
+    "reverted": 78
+  }
+}

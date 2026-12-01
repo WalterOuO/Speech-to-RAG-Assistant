@@ -1,0 +1,122 @@
+[
+  {
+    "qid": "q11",
+    "question": "Compare the impact on Qualcomm between the two Jacobs.",
+    "human_answer": "Erwin Jacobs was a genius and visionary who participated in the founding and skyrocketing growth of two company's.  Paul Jacobs while running a large and complex company, made some notable incorrect bets and overplayed the company's patent assets taking on an adversary situation with customers and countries.",
+    "flags": [
+      "ambiguous_wording"
+    ],
+    "reason": "開放式比較題，答案是綜合整集的評價；逐字稿只零散提到 Paul 時期評價兩極、Mirasol 的失敗押注，Irwin 的「天才」評價沒有單一段落。",
+    "exclude": false
+  },
+  {
+    "qid": "q12",
+    "question": "What is the Scandinavian connection to Qualcomm's early rise?",
+    "human_answer": "Nokia was one of the key early customers for ChatGPT and is a Finnish company.  ",
+    "flags": [
+      "answer_not_unique"
+    ],
+    "reason": "human_answer 寫成「key early customers for ChatGPT」，應是筆誤；Nokia 是芬蘭公司，但瑞典的 Ericsson 也是斯堪地那維亞公司（TDMA 對手、後來買下 Qualcomm 基地台業務），答案不唯一。",
+    "exclude": true
+  },
+  {
+    "qid": "q15",
+    "question": "What boots and jacket we often see Jeff Bezos in ?",
+    "human_answer": "cowboy boots and a jacket",
+    "flags": [
+      "answer_not_in_transcript"
+    ],
+    "reason": "牛仔靴有，但逐字稿沒有提到 jacket；題目問 boots and jacket。",
+    "exclude": true
+  },
+  {
+    "qid": "q32",
+    "question": "How is Jim Weber's strategic focus influence the revitalization of Brooks Running?",
+    "human_answer": "His leadership is pivotal in transforming Brooks Running from a struggling company into a leading shoe brand company. His focus on the running segment and prioritizing performance and technology in their products, helped Brooks steered towards the leading market  with sustainable growth and profitability.",
+    "flags": [
+      "ambiguous_wording"
+    ],
+    "reason": "開放式「how」題，human_answer 是概括性的總結，judge 難以判定哪些細節必須答到。",
+    "exclude": false
+  },
+  {
+    "qid": "q37",
+    "question": "what is one decision Porsche made to improve business that went against industry norm?",
+    "human_answer": "cancel all other car models except the 911",
+    "flags": [
+      "answer_not_unique"
+    ],
+    "reason": "題目問「one decision」，Wiedeking 同時期還有精實生產等其他違反業界常規的決策，其他合理答案可能被判錯。",
+    "exclude": true
+  },
+  {
+    "qid": "q54",
+    "question": "what was the worst stock price percentage down in a day for NVIDIA ?",
+    "human_answer": "80% in a day for Nvidia",
+    "flags": [
+      "answer_not_in_transcript"
+    ],
+    "reason": "逐字稿是 2008 年從約 200 億市值高點跌 80%，不是單日跌幅；題目和答案的「in a day」沒有依據。",
+    "exclude": true
+  },
+  {
+    "qid": "q57",
+    "question": "What is the difference between recurrent neural networks and convolutional neural networks?",
+    "human_answer": "The state of the art had evolved and RNN is sequential and has very short context window.",
+    "flags": [
+      "ambiguous_wording"
+    ],
+    "reason": "題目問 RNN 和 CNN 的差異，但逐字稿只說兩者不同、沒有比較；human_answer 只描述 RNN。",
+    "exclude": true
+  },
+  {
+    "qid": "q61",
+    "question": "what happen on 2013 in relation to bitcoin ",
+    "human_answer": "Ross Ulbricht was Arrested",
+    "flags": [
+      "answer_not_unique"
+    ],
+    "reason": "題目只問 2013 年發生什麼；同年還有 Mt. Gox 崩潰、幣價漲到 $770 等，其他合理答案會被判錯。",
+    "exclude": true
+  },
+  {
+    "qid": "q62",
+    "question": "does bitcoin have a higher appreciation per year as compared to gold?",
+    "human_answer": "yes",
+    "flags": [
+      "answer_not_in_transcript"
+    ],
+    "reason": "逐字稿沒有比較 Bitcoin 和黃金的年增值率；只提到 2013 年的漲幅和與黃金市值相當的價格目標。",
+    "exclude": true
+  },
+  {
+    "qid": "q63",
+    "question": "how did Winklevoss brother changed the bitcoin market ",
+    "human_answer": "They Investemented hiked up the bitcoin value and attracted traditional financial markets, increasing its legitimacy and accessibility",
+    "flags": [
+      "ambiguous_wording"
+    ],
+    "reason": "開放式題目；human_answer 的「吸引傳統金融、提高正當性」是詮釋，逐字稿描述的是他們大量買入。",
+    "exclude": true
+  },
+  {
+    "qid": "q69",
+    "question": "What business strategies did Jan used to increase the popularity of the WhatsApp product?",
+    "human_answer": "Changing the app's name was a growth hack to attract new users on a weekly basis, thereby ensuring the app would display as a new app. ",
+    "flags": [
+      "answer_not_unique"
+    ],
+    "reason": "題目問「strategies」（複數、範圍廣），human_answer 只給改名這一招；答其他策略的答案可能被判錯。",
+    "exclude": true
+  },
+  {
+    "qid": "q72",
+    "question": "What position did Bob Eisner have and in what company when Disney acquired it?",
+    "human_answer": "COO at Capital Cities",
+    "flags": [
+      "ambiguous_wording"
+    ],
+    "reason": "題目寫「Bob Eisner」，實際是 Bob Iger（Capital Cities 的 COO）；Michael Eisner 是 Disney CEO，題目指涉不清。",
+    "exclude": true
+  }
+]

@@ -94,13 +94,16 @@ def main():
             uploaded_file = st.file_uploader(
                 "選擇音訊檔 (.wav, .mp3, .m4a)",
                 type=["wav", "mp3", "m4a"],
-                key="file_uploader"
+                key="file_uploader",
+                help="每個檔案最大 600 MB，音檔最長 4.5 小時"
             )
             if st.button("開始上傳", use_container_width=True):
                 if uploaded_file:
                     try:
                         # 準備檔案傳送
-                        files = {"file": (uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type)}
+                        # 傳檔案物件，不用 getvalue() 再複製一份到記憶體
+                        uploaded_file.seek(0)
+                        files = {"file": (uploaded_file.name, uploaded_file, uploaded_file.type)}
                         res = requests.post(f"{BACKEND_URL}/speech/upload", files=files)
                         if res.status_code == 201:
                             st.success(f"上傳成功！檔名: {res.json()['filename']}")

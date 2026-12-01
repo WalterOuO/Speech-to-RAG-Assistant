@@ -1,0 +1,219 @@
+{
+ "name": "llm",
+ "adopt": true,
+ "reasons": [
+  "專有名詞多對 24 個（≥ 2）"
+ ],
+ "baseline": "eval/results/03-asr/scores/baseline.json",
+ "candidate": "eval/results/03-asr/scores/llm.json",
+ "term_changes": {
+  "airbnb": {
+   "gained": [],
+   "lost": []
+  },
+  "amazon_web_services": {
+   "gained": [
+    "tegus",
+    "yegge"
+   ],
+   "lost": []
+  },
+  "amazoncom": {
+   "gained": [
+    "appletalk",
+    "omidyar",
+    "tarpenning"
+   ],
+   "lost": [
+    "d",
+    "origins",
+    "sol"
+   ]
+  },
+  "arena_show_part_ii_brooks_running_with_ceo_jim_weber": {
+   "gained": [],
+   "lost": [
+    "brook"
+   ]
+  },
+  "berkshire_hathaway_part_i": {
+   "gained": [],
+   "lost": []
+  },
+  "bitcoin": {
+   "gained": [
+    "defi"
+   ],
+   "lost": []
+  },
+  "costco": {
+   "gained": [
+    "carrefour"
+   ],
+   "lost": [
+    "sonicares"
+   ]
+  },
+  "disney_plus": {
+   "gained": [],
+   "lost": []
+  },
+  "doordash": {
+   "gained": [],
+   "lost": [
+    "w2"
+   ]
+  },
+  "enron": {
+   "gained": [
+    "andersen",
+    "andersens",
+    "bahamian",
+    "dynegy"
+   ],
+   "lost": [
+    "enteron"
+   ]
+  },
+  "ethereum_with_packy_mccormick": {
+   "gained": [
+    "neal",
+    "slockit",
+    "stephenson"
+   ],
+   "lost": [
+    "erc20"
+   ]
+  },
+  "ftx_with_sam_bankmanfried_mario_gabriele": {
+   "gained": [
+    "gisele"
+   ],
+   "lost": []
+  },
+  "lvmh": {
+   "gained": [
+    "loewe",
+    "sole"
+   ],
+   "lost": []
+  },
+  "nintendos_origins": {
+   "gained": [
+    "pdp",
+    "sakaguchi",
+    "yamaguchi"
+   ],
+   "lost": []
+  },
+  "nvidia_part_i_the_gpu_company_19932006": {
+   "gained": [
+    "opengl",
+    "rippetoe"
+   ],
+   "lost": [
+    "g"
+   ]
+  },
+  "nvidia_part_ii_the_machine_learning_company_20062022": {
+   "gained": [
+    "adreno",
+    "krizhevsky",
+    "sutskever",
+    "wordnet"
+   ],
+   "lost": [
+    "jp",
+    "morgan"
+   ]
+  },
+  "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": {
+   "gained": [
+    "sutskever"
+   ],
+   "lost": []
+  },
+  "peloton": {
+   "gained": [],
+   "lost": []
+  },
+  "porsche_with_doug_demuro": {
+   "gained": [
+    "fuhrmann"
+   ],
+   "lost": [
+    "beatle"
+   ]
+  },
+  "qualcomm": {
+   "gained": [
+    "ericssons"
+   ],
+   "lost": [
+    "darpanet",
+    "solanas"
+   ]
+  },
+  "renaissance_technologies": {
+   "gained": [
+    "ax",
+    "sutskever"
+   ],
+   "lost": []
+  },
+  "spacex": {
+   "gained": [
+    "kwajalein",
+    "mueller",
+    "thiel"
+   ],
+   "lost": [
+    "origins"
+   ]
+  },
+  "the_electronic_arts_ipo_with_trip_hawkins": {
+   "gained": [
+    "ayrton",
+    "markkula",
+    "picassos"
+   ],
+   "lost": [
+    "chicago",
+    "june"
+   ]
+  },
+  "the_nba": {
+   "gained": [
+    "ahl",
+    "nats"
+   ],
+   "lost": []
+  },
+  "visa": {
+   "gained": [
+    "bankamericard",
+    "fednow",
+    "stratechery",
+    "unionpay"
+   ],
+   "lost": [
+    "accentures",
+    "stanleys"
+   ]
+  },
+  "walmart": {
+   "gained": [
+    "sinegal",
+    "sinegals"
+   ],
+   "lost": []
+  },
+  "whatsapp": {
+   "gained": [],
+   "lost": [
+    "blackberries",
+    "sequoias"
+   ]
+  }
+ }
+}

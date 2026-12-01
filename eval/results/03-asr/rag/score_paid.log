@@ -1,0 +1,41 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  69%|██████▉   | 138/199 [00:00<00:00, 1369.72it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1886.65it/s]
+eval/results/03-asr/rag/prompt: scored 70 questions in 256s; 1117001 tokens in 683 requests; per group: retrieval=738891, faithfulness=225397, answer_correctness=152713; failures: [('q28', 'faithfulness'), ('q80', 'faithfulness')]
+{
+  "context_precision": {
+    "mean": 0.628174603126521,
+    "n": 70
+  },
+  "context_recall": {
+    "mean": 0.805952380952381,
+    "n": 70
+  },
+  "faithfulness": {
+    "mean": 0.8112745098039216,
+    "n": 68
+  },
+  "answer_correctness": {
+    "mean": 0.6431236183345057,
+    "n": 70
+  }
+}
+eval/results/03-asr/rag/llm: scored 70 questions in 300s; 1096602 tokens in 669 requests; per group: retrieval=737734, faithfulness=223428, answer_correctness=135440; failures: [('q28', 'faithfulness'), ('q40', 'faithfulness'), ('q68', 'faithfulness'), ('q80', 'faithfulness')]
+{
+  "context_precision": {
+    "mean": 0.6407738094713177,
+    "n": 70
+  },
+  "context_recall": {
+    "mean": 0.8095238095238096,
+    "n": 70
+  },
+  "faithfulness": {
+    "mean": 0.8430785123966943,
+    "n": 66
+  },
+  "answer_correctness": {
+    "mean": 0.6277016492966855,
+    "n": 70
+  }
+}
+paid key dfafcfe3fc7b today (UTC): 1352 requests, 2213603 tokens

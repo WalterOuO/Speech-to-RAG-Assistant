@@ -1,0 +1,402 @@
+[
+  {
+    "qid": "q01",
+    "question": "When did Airbnb go public, what was the price per share",
+    "human_answer": "December 9,2020 at $68 per share"
+  },
+  {
+    "qid": "q02",
+    "question": "Why did Wimdu unlike Airbnb not take off?",
+    "human_answer": "Wimdu gragmented the marketed focusing mostly on Europe unlike Airbnb whose market focus was both global and local"
+  },
+  {
+    "qid": "q03",
+    "question": "Why does market fragmentation work for airline industry but could't work for Airbnb",
+    "human_answer": "Even though both the airline industry and airbnb have a global geographical presence the airline operators working on a global scale have different requirements so do local and regional operators leading to different required infrastructure hence market fragmentation becomes important"
+  },
+  {
+    "qid": "q04",
+    "question": "How many hot dogs does Costco currently sell per year?",
+    "human_answer": "130 million"
+  },
+  {
+    "qid": "q05",
+    "question": "What store was created as \"the price club of hardware stores\"?",
+    "human_answer": "Home Depot"
+  },
+  {
+    "qid": "q06",
+    "question": "How long did it take for Costco to generate 1 billion dollars in revenue?",
+    "human_answer": "Within 3 years"
+  },
+  {
+    "qid": "q07",
+    "question": "What is the New Look?",
+    "human_answer": "Look that celebrates life again after the WW2 created by Christian Dior house."
+  },
+  {
+    "qid": "q08",
+    "question": "How much money did the Arnaut family offer to buy out the Boussac group?",
+    "human_answer": "15 million dollars bid"
+  },
+  {
+    "qid": "q09",
+    "question": "What is American Crown Jewel?",
+    "human_answer": "Tiffany and Co. brand"
+  },
+  {
+    "qid": "q10",
+    "question": "According to Information Theory, what is the importance of knowing what message your sender is trying to convey?",
+    "human_answer": "The more closely the actual communication is to the expected message the 'noisier' the transmission medium can be and the less important gain is."
+  },
+  {
+    "qid": "q11",
+    "question": "Compare the impact on Qualcomm between the two Jacobs.",
+    "human_answer": "Erwin Jacobs was a genius and visionary who participated in the founding and skyrocketing growth of two company's. Paul Jacobs while running a large and complex company, made some notable incorrect bets and overplayed the company's patent assets taking on an adversary situation with customers and countries."
+  },
+  {
+    "qid": "q12",
+    "question": "What is the Scandinavian connection to Qualcomm's early rise?",
+    "human_answer": "Nokia was one of the key early customers for ChatGPT and is a Finnish company."
+  },
+  {
+    "qid": "q13",
+    "question": "When did AWS formed and who first head of AWS techincally?",
+    "human_answer": "In 2002, total of 8 people attended the conference and announced to the world that launch of new division with in Amazon that is called Amazon Web service. Collin is tchnically becomes first head of AWS."
+  },
+  {
+    "qid": "q14",
+    "question": "What was the final words by Amazon CTO Werner Vogels in Quora Post in 2011?",
+    "human_answer": "Wernwe Volgels wrote \"The excess intrastructure capacity story is a myth. It was never a matter of selling excess capacity. Acutally, within two months after launch, AWS would have alreadyburned the excess amazon.com capacity.AWS was considered a business by itself with the expectation that it could even grow as big as amazon.com retail operation.\""
+  },
+  {
+    "qid": "q15",
+    "question": "What boots and jacket we often see Jeff Bezos in ?",
+    "human_answer": "cowboy boots and a jacket"
+  },
+  {
+    "qid": "q16",
+    "question": "Where is Blue Origins operations are based in?",
+    "human_answer": "Van Horn, Texas"
+  },
+  {
+    "qid": "q17",
+    "question": "Which was one of the first free email services?",
+    "human_answer": "Juno was one of the first free email services."
+  },
+  {
+    "qid": "q18",
+    "question": "When was the summit that eventually lead to the creation of Visa?",
+    "human_answer": "Summit was held in October 1968 between Bank of America and its licensees."
+  },
+  {
+    "qid": "q19",
+    "question": "What is Visa's net income margin and is there a company with a better margin?",
+    "human_answer": "Visa's net income margin is 50%. No, there is not a known company with a better margin"
+  },
+  {
+    "qid": "q20",
+    "question": "Visa is the global sponsor of what?",
+    "human_answer": "Visa is the global sponsor of The Olympics"
+  },
+  {
+    "qid": "q21",
+    "question": "In 1976, Steve Jobs along with Steve Wozniak created the game, Breakout, for Atari and Nolan Bushnell. Three industries were born concurrent with the creation of this game. What where they?",
+    "human_answer": "The home video game console business, the arcade video game business and the personal home computer business were born at that time."
+  },
+  {
+    "qid": "q22",
+    "question": "What does Nintendo mean?",
+    "human_answer": "It means either \"Leave luck to heaven\" or \"The temple of free hanafuda.\" \"Leave luck to heaven\" is the more common answer."
+  },
+  {
+    "qid": "q23",
+    "question": "What was a key strength of Hiroshi Yamauchi? This is something that he was just good at.",
+    "human_answer": "Hiroshi Yamauchi was very good at spotting games that consumers would love to play."
+  },
+  {
+    "qid": "q24",
+    "question": "What are the 3 interrelated things that make Renaissance Technologies unique from other investment firms with similar commodities (smartest people with the best data and infrastructure), such as Citadel, DE Saw, Two Sigma, and Jane Street?",
+    "human_answer": "The 3 interrelated things that make Renaissance Technologies unique are 1. one model that everyone collaborates on together, 2. a super small team where everyone knows each other and the financial impact anyone makes to the that one model is great to everyone 3. the LPGP model with very high carry performance fees that creates the right set of incentives for both new and old talent."
+  },
+  {
+    "qid": "q25",
+    "question": "What series of philosophical arguments presented by an ancient Greek philosopher does Jim Simons, the founder of Renaissance Technologies, learn about as a 4-year-old that sparks his interest in math?",
+    "human_answer": "Zeno's paradoxes"
+  },
+  {
+    "qid": "q26",
+    "question": "In the year 2000, when the tech bubble bursts and the market is down big, what was the Medallion Fund's % gross returns?",
+    "human_answer": "128% gross returns"
+  },
+  {
+    "qid": "q27",
+    "question": "who was the first rocket engine engineer in spacex",
+    "human_answer": "Tom Mueller"
+  },
+  {
+    "qid": "q28",
+    "question": "can you tell me total number of people working in Spacex",
+    "human_answer": "7000"
+  },
+  {
+    "qid": "q29",
+    "question": "What is the cost of rocket travel based on the materials?",
+    "human_answer": "0.02"
+  },
+  {
+    "qid": "q30",
+    "question": "what is the idea about mars oasis",
+    "human_answer": "the idea behind a Mars Oasis is that they're going to buy a rocket, and they're going to put a plant on it, and they're also going to put a robot on it, and they're going to shoot this rocket to mars"
+  },
+  {
+    "qid": "q31",
+    "question": "What was Elon Musk‘s initial investment in SpaceX?",
+    "human_answer": "Approx 100 MN"
+  },
+  {
+    "qid": "q32",
+    "question": "How is Jim Weber's strategic focus influence the revitalization of Brooks Running?",
+    "human_answer": "His leadership is pivotal in transforming Brooks Running from a struggling company into a leading shoe brand company. His focus on the running segment and prioritizing performance and technology in their products, helped Brooks steered towards the leading market with sustainable growth and profitability."
+  },
+  {
+    "qid": "q33",
+    "question": "How did Brooks Running approach to market segmentation give it a competitive advantage?",
+    "human_answer": "It gained competitive advantage by strategically focusing on the needs of dedicated runners. This dedicated focus allowed the company to develop highly specialized products that meet the specific needs of the customers, which built a strong brand loyalty and solid reputation in the running community."
+  },
+  {
+    "qid": "q34",
+    "question": "What was the patent Heddy developed? Was it publicly available?",
+    "human_answer": "Hedy teams up with her new Hollywood neighbor, a music composer named George Antheil. With her ideas and his musical prowess, they developed a concept that they patent. They get issued a confidential patent that stays confidential for decades in the US military"
+  },
+  {
+    "qid": "q35",
+    "question": "Why were patents developed by Heddy had 88 frequency hops ?",
+    "human_answer": "There were 88 frequency hops in their technical description of the patent because there are 88 keys on a piano. They took two player piano scrolls that had the same basically song, and they mapped each note to a new frequency. They put the same player piano in the same scroll on the receiver that they did on the transmitter, and they pressed play on the player piano song at the same time so it would know exactly where to hop around."
+  },
+  {
+    "qid": "q36",
+    "question": "What was the role of Trump administration on the takeover of Broadcomm over Qualcomm and why the decision was made?",
+    "human_answer": "The Trump administration got involved in the deal and said it would be a national security concern and block the hostile takeover deal. Qualcomm had great relationships with the US government and always have since the early days in being a government contractor."
+  },
+  {
+    "qid": "q37",
+    "question": "what is one decision Porsche made to improve business that went against industry norm?",
+    "human_answer": "cancel all other car models except the 911"
+  },
+  {
+    "qid": "q38",
+    "question": "What city owns 20% of volkswagen and why",
+    "human_answer": "Lower Saxony, as a method to get the company off the ground"
+  },
+  {
+    "qid": "q39",
+    "question": "What's Startup Garage at Stanford's GSB?",
+    "human_answer": "A class at GSB to build and launch a startup company"
+  },
+  {
+    "qid": "q40",
+    "question": "Who is the owner of the shop that ispired the idea behind the doordash app?",
+    "human_answer": "Chloe"
+  },
+  {
+    "qid": "q41",
+    "question": "Where was the first customer of paloaltodelivery.com working at? what was he doing at Stanford?",
+    "human_answer": "Leafly, the marijuana company; A Visiting Author"
+  },
+  {
+    "qid": "q42",
+    "question": "What seminar did Sam Walton enroll himself in in poughkeepsie New York",
+    "human_answer": "IBM Computer Training Seminar"
+  },
+  {
+    "qid": "q43",
+    "question": "What Percentage of Rent to Sales did Sam Waltons first Ben Franklin cost",
+    "human_answer": "5%"
+  },
+  {
+    "qid": "q44",
+    "question": "How much top line revenue % did walmart see a year after their IPO 1972",
+    "human_answer": "77%"
+  },
+  {
+    "qid": "q45",
+    "question": "why did Nvidia use a startup Foundry emulation software to produce their chips at some point",
+    "human_answer": "They were bankrupt and did not have any other option"
+  },
+  {
+    "qid": "q46",
+    "question": "What did Nvidia call its first graphics card",
+    "human_answer": "G-force 256"
+  },
+  {
+    "qid": "q47",
+    "question": "Why did Jensen decide to write and send a letter through a physical address to Morris of TSMC",
+    "human_answer": "Jensen could not get a hold of all the sales people because they had been ignoring him (Nvidia was not doing well at this point in time."
+  },
+  {
+    "qid": "q48",
+    "question": "What was Peloton original price",
+    "human_answer": "$1,200.00"
+  },
+  {
+    "qid": "q49",
+    "question": "How much stock did John Foley had in Peloton in 2022",
+    "human_answer": "39.6%, so right around 40%,"
+  },
+  {
+    "qid": "q50",
+    "question": "What percentage of NBA league revenue since 1983 has been contractually going to players?",
+    "human_answer": "50%"
+  },
+  {
+    "qid": "q51",
+    "question": "What is the analogy in the Podcast for \"Bitcoin is calculator, let's build a computer\"?",
+    "human_answer": "It's like someone handed you a Macintosh without Mac OS for it. What you said was, well, I'm going to start building Slack or I'm going to start building Chrome or Photoshop. Then somebody proposes to you, whoa, instead of just building Photoshop, build Mac OS."
+  },
+  {
+    "qid": "q52",
+    "question": "What is the connection to Vitalik to the year 1994 and what was his parent's condition and Russia during the time?",
+    "human_answer": "Vitalik was born in 1994. His parents were young and very unprepared. Russia at the time was in total shambles. The Soviet Union had collapsed a couple years before, there's hyperinflation like double digits per month inflation. People are losing everything. There's a depression, people are starving."
+  },
+  {
+    "qid": "q53",
+    "question": "What was argument before Vtalik's presentation in Miami?",
+    "human_answer": "Argument between Gavin and Anthony, to include Gavin as co-founder"
+  },
+  {
+    "qid": "q54",
+    "question": "what was the worst stock price percentage down in a day for NVIDIA ?",
+    "human_answer": "80% in a day for Nvidia"
+  },
+  {
+    "qid": "q55",
+    "question": "In 2012, What is the competition against imageNet Database and what was the error rate compared to others & who won the competition?",
+    "human_answer": "Algorithm Competition, 15% error rate compared to others, university of Toronto won the competition"
+  },
+  {
+    "qid": "q56",
+    "question": "What is NVIDIA free cash flow in billions every year?",
+    "human_answer": "NVIDIA generate $8 billion of free cash flow every year"
+  },
+  {
+    "qid": "q57",
+    "question": "What is the difference between recurrent neural networks and convolutional neural networks?",
+    "human_answer": "The state of the art had evolved and RNN is sequential and has very short context window."
+  },
+  {
+    "qid": "q58",
+    "question": "What did Jensen Huang say in the Stratechery interview in March 2023 about the year 2022?",
+    "human_answer": "Jensen said that 2022 was a disappointing year, when Chat GPT was released."
+  },
+  {
+    "qid": "q59",
+    "question": "What is CUDA's most unique feature?",
+    "human_answer": "CUDA has a unified interface which is incredibly flexible and well-supported by a huge community."
+  },
+  {
+    "qid": "q60",
+    "question": "Where did the issuance of the first banknotes originate?",
+    "human_answer": "England"
+  },
+  {
+    "qid": "q61",
+    "question": "what happen on 2013 in relation to bitcoin",
+    "human_answer": "Ross Ulbricht was Arrested"
+  },
+  {
+    "qid": "q62",
+    "question": "does bitcoin have a higher appreciation per year as compared to gold?",
+    "human_answer": "yes"
+  },
+  {
+    "qid": "q63",
+    "question": "how did Winklevoss brother changed the bitcoin market",
+    "human_answer": "They Investemented hiked up the bitcoin value and attracted traditional financial markets, increasing its legitimacy and accessibility"
+  },
+  {
+    "qid": "q64",
+    "question": "In February 1967, Warren Buffet decide to transform Berkshire into an insurance company. How much time did it take for Warrne Buffet to work out on a deal?",
+    "human_answer": "15 minutes"
+  },
+  {
+    "qid": "q65",
+    "question": "What is Warren Buffet net worth after working at Graham-Newman for two years?",
+    "human_answer": "$175,000"
+  },
+  {
+    "qid": "q66",
+    "question": "On which day of the week did Warren Buffet talked with Lorimer and for how long?",
+    "human_answer": "On Saturday for 4 hours"
+  },
+  {
+    "qid": "q67",
+    "question": "Which company, in addition to Facebook and Google, showed interest in WhatsApp?",
+    "human_answer": "Tencent"
+  },
+  {
+    "qid": "q68",
+    "question": "During high school year, which online security community Jan Koum was part of?",
+    "human_answer": "w00w00"
+  },
+  {
+    "qid": "q69",
+    "question": "What business strategies did Jan used to increase the popularity of the WhatsApp product?",
+    "human_answer": "Changing the app's name was a growth hack to attract new users on a weekly basis, thereby ensuring the app would display as a new app."
+  },
+  {
+    "qid": "q70",
+    "question": "What company did Disney invest in and eventually purchase for the technology to enable their streaming services platform?",
+    "human_answer": "BAMTech"
+  },
+  {
+    "qid": "q71",
+    "question": "What was the result of the shareholder no confidence bid against Bob Eisner after the failed Disney takeover bid by Comcast?",
+    "human_answer": "43% No Confidence"
+  },
+  {
+    "qid": "q72",
+    "question": "What position did Bob Eisner have and in what company when Disney acquired it?",
+    "human_answer": "COO at Capital Cities"
+  },
+  {
+    "qid": "q73",
+    "question": "What did Jeffrey Skilling say to the dean of Harvard Business School during his entrance interview?",
+    "human_answer": "\"I'm fucking smart.\""
+  },
+  {
+    "qid": "q74",
+    "question": "What was the singular condition that Jeffrey Skilling requested before joining Enron?",
+    "human_answer": "Market-to-market accounting"
+  },
+  {
+    "qid": "q75",
+    "question": "What historic event took investigative pressure off of Enron before its stock collapsed?",
+    "human_answer": "September 11th"
+  },
+  {
+    "qid": "q76",
+    "question": "How did Enron remove investments from its accounting books?",
+    "human_answer": "Special purpose entities"
+  },
+  {
+    "qid": "q77",
+    "question": "The fall of Enron is similar to what other bankruptcy from 2022?",
+    "human_answer": "FTX"
+  },
+  {
+    "qid": "q78",
+    "question": "What metrics did FTX judge itself by?",
+    "human_answer": "Become the biggest crypto exchange, did we succeed in getting retail users, did we expand beyond crypto."
+  },
+  {
+    "qid": "q79",
+    "question": "When was Trip Hawkins exposed to Computers?",
+    "human_answer": "Sophomore year of high school"
+  },
+  {
+    "qid": "q80",
+    "question": "What was Trip Hawkins favtorite game growing up?",
+    "human_answer": "Strat-O-Matic"
+  }
+]

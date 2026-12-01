@@ -34,7 +34,31 @@ services:
         limits:
           memory: 512M
 
-  # 3. FastAPI 後端服務
+  # 3. Qdrant 向量資料庫 (dense + BM25 sparse hybrid search)
+  #    web 與 worker 兩個 process 同時存取，必須使用 server 模式
+  #    image 版本與 requirements.txt 的 qdrant-client 版本對齊
+  qdrant:
+    image: qdrant/qdrant:v1.15.1
+    container_name: speech_rag_qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+    # image 內沒有 curl，用 bash 的 /dev/tcp 打 /readyz
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          # 2026-12-01 實測（產品加 9 個評估 collection，約 7.3 萬點）：anon 134 MiB；其餘是 mmap 的頁面快取，
+          # 碰到上限時回收，沒有 OOM
+          memory: 1G
+
+  # 4. FastAPI 後端服務
   web:
     build: .
     container_name: speech_rag_web
@@ -48,11 +72,13 @@ services:
       - HF_TOKEN=${HF_TOKEN}
       # 若 Docker中別的專案已開啟 Ollama 服務，使用 host.docker.internal 來訪問主機上的 Ollama
       - OLLAMA_HOST=http://host.docker.internal:11434
+      - QDRANT_URL=http://qdrant:6333
+      # FastEmbed BM25 模型快取放進已掛載的 hf_cache，避免每次重啟重新下載
+      - FASTEMBED_CACHE_PATH=/root/.cache/huggingface/fastembed
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./uploaded_audio:/app/uploaded_audio
-      - ./chroma_langchain_db:/app/chroma_langchain_db
       - ./file_status_db:/app/file_status_db
       - ./transcripts:/app/transcripts
       - hf_cache:/root/.cache/huggingface
@@ -61,18 +87,23 @@ services:
       #   condition: service_healthy
       redis:
         condition: service_started
+      qdrant:
+        condition: service_healthy
     restart: unless-stopped
     deploy:
       resources:
         limits:
-          memory: 1.5G
+          # 提問時在 CPU 上載入 reranker（bge-reranker-base）。2026-11-30 實測：
+          # 1.5G 在 512 token 的重排時被 OOM 砍掉；高峰約 1.6 GB，3G 留給同時兩題和伺服器本身
+          memory: 3G
 
-  # 4. Celery 背景 Worker 服務
+  # 5. Celery 背景 Worker 服務
   worker:
     build: .
     container_name: speech_rag_worker
     # 啟動指令：讓 Celery 去抓 app.celery_app 裡面的 celery 實例
-    command: celery -A app.celery_app.celery worker --loglevel=info -P threads
+    # --concurrency=1：一次只轉錄一個檔，兩個上傳不會同時在 8 GB GPU 上跑 turbo
+    command: celery -A app.celery_app.celery worker --loglevel=info -P threads --concurrency=1
     env_file:
       - .env
     environment:
@@ -80,11 +111,12 @@ services:
       - CELERY_BACKEND_URL=redis://redis:6379/0
       - HF_TOKEN=${HF_TOKEN}
       - OLLAMA_HOST=http://host.docker.internal:11434
+      - QDRANT_URL=http://qdrant:6333
+      - FASTEMBED_CACHE_PATH=/root/.cache/huggingface/fastembed
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./uploaded_audio:/app/uploaded_audio
-      - ./chroma_langchain_db:/app/chroma_langchain_db
       - ./file_status_db:/app/file_status_db
       - ./transcripts:/app/transcripts
       - hf_cache:/root/.cache/huggingface
@@ -93,13 +125,22 @@ services:
       #   condition: service_healthy
       redis:
         condition: service_started
+      qdrant:
+        condition: service_healthy
     restart: unless-stopped
     deploy:
       resources:
         limits:
-          memory: 2.5G
+          # 2026-11-30 實測：轉錄時 RAM 高峰約 0.2 GB + 每小時音檔 1.06 GB；最長一集 4.29 小時高峰 5.1 GB。
+          # 上傳時長上限 4.5 小時（app/config.py），7G 留約 2 GB 餘裕
+          memory: 7G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
 
-  # 5. Streamlit 前端服務
+  # 6. Streamlit 前端服務
   frontend:
     build: .
     container_name: speech_rag_frontend
@@ -115,7 +156,14 @@ services:
     depends_on:
       - web
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          # 2026-12-01 實測：599.7 MiB 的上傳，anon 高峰 2,395 MiB（約檔案的 4 倍：Streamlit 存一份，
+          # 按上傳後 requests 組 multipart 再複製），2G 會被 OOM 砍掉。全部服務合計 14.5G，在 WSL2 約 15.8 GB 內
+          memory: 3G
 
 volumes:
   ollama_data:
   hf_cache:
+  qdrant_data:

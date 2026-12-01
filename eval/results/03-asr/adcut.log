@@ -1,0 +1,303 @@
+=== waiting for the combination run to finish 11-29 10:36:14
+=== ad_cut 11-29 10:47:14
+[0;93m2026-11-29 02:47:33.977628091 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+27 episodes to cut -> eval/results/03-asr/transcripts/adcut
+airbnb {"paragraphs": 85, "paragraphs_sent": 6, "sentences": 1704, "sponsor_blocks": 3, "sentences_removed": 78, "words_removed": 1244, "unparsed": 0}
+amazon_web_services {"paragraphs": 88, "paragraphs_sent": 9, "sentences": 2148, "sponsor_blocks": 3, "sentences_removed": 86, "words_removed": 1346, "unparsed": 0}
+amazoncom {"paragraphs": 139, "paragraphs_sent": 5, "sentences": 3698, "sponsor_blocks": 4, "sentences_removed": 102, "words_removed": 1528, "unparsed": 0}
+arena_show_part_ii_brooks_running_with_ceo_jim_weber {"paragraphs": 37, "paragraphs_sent": 5, "sentences": 1213, "sponsor_blocks": 3, "sentences_removed": 72, "words_removed": 1069, "unparsed": 0}
+berkshire_hathaway_part_i {"paragraphs": 100, "paragraphs_sent": 7, "sentences": 2571, "sponsor_blocks": 4, "sentences_removed": 127, "words_removed": 1687, "unparsed": 0}
+bitcoin {"paragraphs": 100, "paragraphs_sent": 4, "sentences": 1919, "sponsor_blocks": 4, "sentences_removed": 106, "words_removed": 1634, "unparsed": 0}
+costco {"paragraphs": 98, "paragraphs_sent": 7, "sentences": 2676, "sponsor_blocks": 4, "sentences_removed": 116, "words_removed": 1654, "unparsed": 0}
+disney_plus {"paragraphs": 73, "paragraphs_sent": 7, "sentences": 1410, "sponsor_blocks": 3, "sentences_removed": 94, "words_removed": 1492, "unparsed": 0}
+doordash {"paragraphs": 91, "paragraphs_sent": 12, "sentences": 1718, "sponsor_blocks": 3, "sentences_removed": 89, "words_removed": 1662, "unparsed": 0}
+enron {"paragraphs": 116, "paragraphs_sent": 3, "sentences": 3013, "sponsor_blocks": 4, "sentences_removed": 95, "words_removed": 1375, "unparsed": 0}
+ethereum_with_packy_mccormick {"paragraphs": 97, "paragraphs_sent": 4, "sentences": 2342, "sponsor_blocks": 4, "sentences_removed": 112, "words_removed": 1526, "unparsed": 0}
+ftx_with_sam_bankmanfried_mario_gabriele {"paragraphs": 53, "paragraphs_sent": 4, "sentences": 1367, "sponsor_blocks": 4, "sentences_removed": 95, "words_removed": 1596, "unparsed": 0}
+lvmh {"paragraphs": 111, "paragraphs_sent": 4, "sentences": 2817, "sponsor_blocks": 4, "sentences_removed": 97, "words_removed": 1598, "unparsed": 0}
+nintendos_origins {"paragraphs": 109, "paragraphs_sent": 7, "sentences": 2721, "sponsor_blocks": 4, "sentences_removed": 120, "words_removed": 1608, "unparsed": 0}
+nvidia_part_i_the_gpu_company_19932006 {"paragraphs": 63, "paragraphs_sent": 4, "sentences": 1419, "sponsor_blocks": 2, "sentences_removed": 71, "words_removed": 849, "unparsed": 0}
+nvidia_part_ii_the_machine_learning_company_20062022 {"paragraphs": 69, "paragraphs_sent": 4, "sentences": 1563, "sponsor_blocks": 4, "sentences_removed": 99, "words_removed": 1390, "unparsed": 0}
+nvidia_part_iii_the_dawn_of_the_ai_era_20222023 {"paragraphs": 93, "paragraphs_sent": 5, "sentences": 2178, "sponsor_blocks": 3, "sentences_removed": 97, "words_removed": 1268, "unparsed": 0}
+peloton {"paragraphs": 68, "paragraphs_sent": 6, "sentences": 1419, "sponsor_blocks": 4, "sentences_removed": 109, "words_removed": 1540, "unparsed": 0}
+porsche_with_doug_demuro {"paragraphs": 117, "paragraphs_sent": 3, "sentences": 3235, "sponsor_blocks": 4, "sentences_removed": 99, "words_removed": 1463, "unparsed": 0}
+qualcomm {"paragraphs": 78, "paragraphs_sent": 4, "sentences": 1923, "sponsor_blocks": 4, "sentences_removed": 104, "words_removed": 1500, "unparsed": 0}
+renaissance_technologies {"paragraphs": 100, "paragraphs_sent": 16, "sentences": 2551, "sponsor_blocks": 4, "sentences_removed": 104, "words_removed": 1571, "unparsed": 0}
+spacex {"paragraphs": 83, "paragraphs_sent": 4, "sentences": 1680, "sponsor_blocks": 4, "sentences_removed": 107, "words_removed": 1611, "unparsed": 0}
+the_electronic_arts_ipo_with_trip_hawkins {"paragraphs": 71, "paragraphs_sent": 3, "sentences": 1977, "sponsor_blocks": 4, "sentences_removed": 95, "words_removed": 1443, "unparsed": 0}
+the_nba {"paragraphs": 87, "paragraphs_sent": 11, "sentences": 1969, "sponsor_blocks": 4, "sentences_removed": 111, "words_removed": 1756, "unparsed": 0}
+visa {"paragraphs": 121, "paragraphs_sent": 10, "sentences": 3127, "sponsor_blocks": 4, "sentences_removed": 114, "words_removed": 1713, "unparsed": 0}
+walmart {"paragraphs": 97, "paragraphs_sent": 5, "sentences": 2353, "sponsor_blocks": 4, "sentences_removed": 102, "words_removed": 1609, "unparsed": 0}
+whatsapp {"paragraphs": 60, "paragraphs_sent": 6, "sentences": 1385, "sponsor_blocks": 3, "sentences_removed": 84, "words_removed": 1359, "unparsed": 0}
+=== asr score 11-29 11:14:48
+airbnb                                   WER 0.2120  PN 338/378  occ 1176/1293
+amazon_web_services                      WER 0.1187  PN 392/431  occ 1476/1562
+amazoncom                                WER 0.1404  PN 660/733  occ 2558/2800
+arena_show_part_ii_brooks_running_with_c WER 0.2027  PN 238/270  occ 458/528
+berkshire_hathaway_part_i                WER 0.1737  PN 392/431  occ 1459/1550
+bitcoin                                  WER 0.1974  PN 335/375  occ 1094/1184
+costco                                   WER 0.1284  PN 396/425  occ 1696/1853
+disney_plus                              WER 0.1792  PN 391/423  occ 1693/1780
+doordash                                 WER 0.2038  PN 366/410  occ 1211/1338
+enron                                    WER 0.1053  PN 394/451  occ 1642/1797
+ethereum_with_packy_mccormick            WER 0.1863  PN 415/457  occ 1450/1558
+ftx_with_sam_bankmanfried_mario_gabriele WER 0.1795  PN 203/239  occ 470/537
+lvmh                                     WER 0.1236  PN 446/514  occ 1819/2028
+nintendos_origins                        WER 0.1232  PN 455/497  occ 2042/2154
+nvidia_part_i_the_gpu_company_19932006   WER 0.1925  PN 259/316  occ 895/1017
+nvidia_part_ii_the_machine_learning_comp WER 0.1844  PN 298/356  occ 946/1091
+nvidia_part_iii_the_dawn_of_the_ai_era_2 WER 0.1091  PN 328/367  occ 1408/1527
+peloton                                  WER 0.1713  PN 269/309  occ 914/1016
+porsche_with_doug_demuro                 WER 0.1751  PN 476/521  occ 2114/2275
+qualcomm                                 WER 0.1616  PN 380/424  occ 1214/1335
+renaissance_technologies                 WER 0.0960  PN 352/395  occ 1271/1416
+spacex                                   WER 0.2167  PN 384/426  occ 1247/1346
+the_electronic_arts_ipo_with_trip_hawkin WER 0.1619  PN 362/400  occ 1208/1286
+the_nba                                  WER 0.1923  PN 516/564  occ 1702/1835
+visa                                     WER 0.1138  PN 352/386  occ 1554/1713
+walmart                                  WER 0.1225  PN 396/429  occ 1565/1663
+whatsapp                                 WER 0.1749  PN 315/349  occ 1046/1122
+TOTAL                                    WER 0.1560  PN 10108/11276  occ 37328/40604  KW asr 130/156  reference 131/156
+=== rule 1 report 11-29 11:17:36
+# ASR 比較：adcut vs baseline
+
+## 27 集合計
+
+| 指標 | baseline | adcut | 差 |
+|---|---|---|---|
+| WER | 15.43% | 15.60% | +0.17 點 |
+| 專有名詞 unique | 10258/11276 | 10108/11276 | -150 |
+| 專有名詞 occurrence | 37806/40604 (93.1%) | 37328/40604 (91.9%) | -478 |
+| 答案關鍵詞（ASR 稿） | 130/156 | 130/156 | +0 |
+| 答案關鍵詞（參考稿） | 131/156 | 131/156 | |
+
+## 逐集
+
+| 集 | WER baseline | WER adcut | 專有名詞 baseline | 專有名詞 adcut |
+|---|---|---|---|---|
+| airbnb | 20.42% | 21.20% | 341/378 | 338/378 |
+| amazon_web_services | 12.71% | 11.87% | 398/431 | 392/431 |
+| amazoncom | 13.75% | 14.04% | 665/733 | 660/733 |
+| arena_show_part_ii_brooks_running_with_ceo_jim_weber | 24.07% | 20.27% | 241/270 | 238/270 |
+| berkshire_hathaway_part_i | 16.16% | 17.37% | 398/431 | 392/431 |
+| bitcoin | 19.06% | 19.74% | 339/375 | 335/375 |
+| costco | 13.12% | 12.84% | 399/425 | 396/425 |
+| disney_plus | 16.87% | 17.92% | 393/423 | 391/423 |
+| doordash | 18.54% | 20.38% | 370/410 | 366/410 |
+| enron | 10.59% | 10.53% | 403/451 | 394/451 |
+| ethereum_with_packy_mccormick | 18.59% | 18.63% | 417/457 | 415/457 |
+| ftx_with_sam_bankmanfried_mario_gabriele | 20.55% | 17.95% | 210/239 | 203/239 |
+| lvmh | 11.49% | 12.36% | 463/514 | 446/514 |
+| nintendos_origins | 11.91% | 12.32% | 464/497 | 455/497 |
+| nvidia_part_i_the_gpu_company_19932006 | 18.14% | 19.25% | 265/316 | 259/316 |
+| nvidia_part_ii_the_machine_learning_company_20062022 | 17.92% | 18.44% | 306/356 | 298/356 |
+| nvidia_part_iii_the_dawn_of_the_ai_era_20222023 | 10.80% | 10.91% | 335/367 | 328/367 |
+| peloton | 17.78% | 17.13% | 275/309 | 269/309 |
+| porsche_with_doug_demuro | 17.70% | 17.51% | 481/521 | 476/521 |
+| qualcomm | 16.11% | 16.16% | 386/424 | 380/424 |
+| renaissance_technologies | 10.49% | 9.60% | 364/395 | 352/395 |
+| spacex | 20.81% | 21.67% | 389/426 | 384/426 |
+| the_electronic_arts_ipo_with_trip_hawkins | 16.40% | 16.19% | 363/400 | 362/400 |
+| the_nba | 18.25% | 19.23% | 520/564 | 516/564 |
+| visa | 11.67% | 11.38% | 357/386 | 352/386 |
+| walmart | 11.69% | 12.25% | 401/429 | 396/429 |
+| whatsapp | 17.76% | 17.49% | 315/349 | 315/349 |
+
+## 專有名詞變化
+
+| 集 | 多對 | 少對 |
+|---|---|---|
+| airbnb | — | club, fortune, lps |
+| amazon_web_services | — | fundrise, lp, nzs, pilot, talkback, vanta |
+| amazoncom | — | federa, lp, lps, pilot, slack |
+| arena_show_part_ii_brooks_running_with_ceo_jim_weber | — | soc, vanta, vantas |
+| berkshire_hathaway_part_i | — | clemente, josh, lps, monday, q, tiny |
+| bitcoin | — | ceo, ceos, slack, zoom |
+| costco | — | blinkist, lp, statsig |
+| disney_plus | — | benchmark, galaxy |
+| doordash | — | club, dm, slack, x |
+| enron | — | acq, benchmark, bezos, hr, lp, pilot, soc, vanta, vantas |
+| ethereum_with_packy_mccormick | — | austin, lp |
+| ftx_with_sam_bankmanfried_mario_gabriele | — | brady, heats, miami, pilot, slack, spf, tom |
+| lvmh | — | adam, assembled, benchmark, blake, gamecraft, hollywood, iso, lasky, lp, mitch, pilot, pritzker, raji, robbins, soc, vanta, youtuber |
+| nintendos_origins | — | acquireds, altimeter, ceo, iso, raji, reynolds, soc, statsig, vanta |
+| nvidia_part_i_the_gpu_company_19932006 | — | lp, soc, softbank, spotify, vanta, vouch |
+| nvidia_part_ii_the_machine_learning_company_20062022 | — | hr, lauren, lp, nick, soc, trovatrip, vanta, vantas |
+| nvidia_part_iii_the_dawn_of_the_ai_era_20222023 | — | acq, doug, dougs, lp, porsche, statsig, zoom |
+| peloton | — | bain, bill, christina, nzs, soc, vanta |
+| porsche_with_doug_demuro | — | iso, lp, soc, vanta, zoom |
+| qualcomm | — | brex, cfo, foundation, kindle, lp, pilot |
+| renaissance_technologies | — | acq2, bill, fortune, iso, liraglutide, mcdermott, ozempic, semaglutide, servicenow, soc, vanta, zoom |
+| spacex | — | campbell, lp, partner, patrick, profitwell |
+| the_electronic_arts_ipo_with_trip_hawkins | — | vcs |
+| the_nba | — | bloomberg, brotopia, thank, zoom |
+| visa | — | acq2, ai, emails, slack, statsig |
+| walmart | — | campbell, cfo, lp, lps, paddle |
+
+## 規則 1 判定
+
+**不採用**（採用標準事先固定：WER 下降 ≥ 0.3 個百分點或專有名詞 unique 多對 ≥ 2 個；而且 WER 上升 < 0.2 個百分點、專有名詞少對 ≤ 1 個、答案關鍵詞少對 0 個）
+
+- WER 變化 +0.17 個百分點、專有名詞 -150，未達採用門檻
+- 專有名詞少對 150 個（需 ≤ 1）
+
+rule 1 adopt=False (continuing to rule 2 either way)
+=== index 11-29 11:17:56
+[0;93m2026-11-29 03:18:29.752099207 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  78%|███████▊  | 156/199 [00:00<00:00, 1554.06it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1896.99it/s]
+airbnb 151
+amazon_web_services 152
+amazoncom 245
+arena_show_part_ii_brooks_running_with_ceo_jim_weber 61
+berkshire_hathaway_part_i 170
+bitcoin 183
+costco 169
+disney_plus 130
+doordash 166
+enron 205
+ethereum_with_packy_mccormick 174
+ftx_with_sam_bankmanfried_mario_gabriele 89
+lvmh 195
+nintendos_origins 190
+nvidia_part_i_the_gpu_company_19932006 110
+nvidia_part_ii_the_machine_learning_company_20062022 124
+nvidia_part_iii_the_dawn_of_the_ai_era_20222023 163
+peloton 121
+porsche_with_doug_demuro 200
+qualcomm 138
+renaissance_technologies 175
+spacex 147
+the_electronic_arts_ipo_with_trip_hawkins 119
+the_nba 152
+visa 212
+walmart 167
+whatsapp 105
+4213 chunks -> acqpod_adcut; eval/results/01-setup/index_acqpod_adcut.json
+=== answers 11-29 11:21:47
+[0;93m2026-11-29 03:22:07.067588735 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2070.44it/s]
+q01 5 contexts 53 chars
+q02 5 contexts 281 chars
+q03 5 contexts 231 chars
+q04 5 contexts 11 chars
+q05 5 contexts 10 chars
+q06 5 contexts 44 chars
+q07 5 contexts 363 chars
+q08 5 contexts 11 chars
+q09 5 contexts 263 chars
+q10 5 contexts 256 chars
+q11 5 contexts 44 chars
+q12 5 contexts 139 chars
+q13 5 contexts 80 chars
+q14 5 contexts 44 chars
+q15 5 contexts 25 chars
+q16 5 contexts 15 chars
+q17 5 contexts 4 chars
+q18 5 contexts 44 chars
+q19 5 contexts 68 chars
+q20 5 contexts 12 chars
+q21 5 contexts 97 chars
+q22 5 contexts 715 chars
+q23 5 contexts 55 chars
+q24 5 contexts 190 chars
+q25 5 contexts 16 chars
+q26 5 contexts 4 chars
+q27 5 contexts 11 chars
+q28 5 contexts 44 chars
+q29 5 contexts 537 chars
+q30 5 contexts 271 chars
+q31 5 contexts 12 chars
+q32 5 contexts 481 chars
+q33 5 contexts 501 chars
+q34 5 contexts 147 chars
+q35 5 contexts 191 chars
+q36 5 contexts 330 chars
+q37 5 contexts 143 chars
+q38 5 contexts 214 chars
+q39 5 contexts 276 chars
+q40 5 contexts 44 chars
+q41 5 contexts 102 chars
+q42 5 contexts 58 chars
+q43 5 contexts 44 chars
+q44 5 contexts 3 chars
+q45 5 contexts 427 chars
+q46 5 contexts 7 chars
+q47 5 contexts 298 chars
+q48 5 contexts 6 chars
+q49 5 contexts 45 chars
+q50 5 contexts 3 chars
+q51 5 contexts 255 chars
+q52 5 contexts 282 chars
+q53 5 contexts 105 chars
+q54 5 contexts 44 chars
+q55 5 contexts 537 chars
+q56 5 contexts 1 chars
+q57 5 contexts 310 chars
+q58 5 contexts 140 chars
+q59 5 contexts 301 chars
+q60 5 contexts 29 chars
+q61 5 contexts 355 chars
+q62 5 contexts 69 chars
+q63 5 contexts 315 chars
+q64 5 contexts 18 chars
+q65 5 contexts 8 chars
+q66 5 contexts 33 chars
+q67 5 contexts 7 chars
+q68 5 contexts 51 chars
+q69 5 contexts 184 chars
+q70 5 contexts 7 chars
+q71 5 contexts 308 chars
+q72 5 contexts 69 chars
+q73 5 contexts 17 chars
+q74 5 contexts 32 chars
+q75 5 contexts 44 chars
+q76 5 contexts 285 chars
+q77 5 contexts 3 chars
+q78 5 contexts 76 chars
+q79 5 contexts 114 chars
+q80 5 contexts 44 chars
+80 questions -> eval/results/03-asr/rag/adcut
+=== waiting for the combination run to finish 11-29 11:23:31
+=== score_paid 11-29 11:23:31
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2094.19it/s]
+eval/results/03-asr/rag/adcut: scored 70 questions in 262s; 1104592 tokens in 674 requests; per group: retrieval=738151, faithfulness=224311, answer_correctness=142130; failures: [('q40', 'faithfulness'), ('q75', 'faithfulness'), ('q80', 'faithfulness')]
+tokens this run: total 1104592 = input 994448 + output 110144; Groq prompt cache served 634368 input tokens (63.8%)
+{
+  "context_precision": {
+    "mean": 0.6542063491555183,
+    "n": 70
+  },
+  "context_recall": {
+    "mean": 0.7833333333333333,
+    "n": 70
+  },
+  "faithfulness": {
+    "mean": 0.7962686567164178,
+    "n": 67
+  },
+  "answer_correctness": {
+    "mean": 0.5646589706349542,
+    "n": 70
+  }
+}
+paid key dfafcfe3fc7b today (UTC): 1351 requests, 2213943 tokens (input 1993675, output 220268, Groq-cached input 1224960)
+=== guard 11-29 11:28:32
+# 第 3 步 RAG 護欄：02-baseline → adcut
+
+| metric | mean diff (new − old) | 95% CI | CI width | n | verdict | dropped |
+|---|---|---|---|---|---|---|
+| context_recall | -0.0333 | [-0.1071, +0.0381] | 0.1452 | 70 | same | - |
+| context_precision | +0.0085 | [-0.0684, +0.0853] | 0.1537 | 70 | same | - |
+| answer_correctness | -0.0257 | [-0.0851, +0.0309] | 0.1160 | 70 | same | - |
+| faithfulness | -0.0007 | [-0.1035, +0.1035] | 0.2070 | 66 | same | q28, q40, q75, q80 |
+
+- context_recall: most improved q45, q34, q22, q13; most worsened q18, q43, q73, q11, q32
+- context_precision: most improved q11, q38, q20, q45, q44; most worsened q18, q32, q35, q71, q46
+- answer_correctness: most improved q49, q47, q52, q60, q34; most worsened q53, q75, q23, q14, q18
+- faithfulness: most improved q71, q49, q41, q34, q05; most worsened q14, q18, q21, q31, q42
+
+**Decision: adopt** (step 3 RAG guard; rules fixed before the experiment)
+
+=== done 11-29 11:29:01

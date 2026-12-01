@@ -1,0 +1,113 @@
+{
+  "metrics": {
+    "context_recall": {
+      "mean_diff": -0.05,
+      "ci": [
+        -0.14285714285714285,
+        0.03571428571428571
+      ],
+      "ci_width": 0.17857142857142855,
+      "n": 70,
+      "verdict": "same",
+      "dropped": [],
+      "most_improved": [
+        "q40",
+        "q34",
+        "q06",
+        "q41"
+      ],
+      "most_worsened": [
+        "q01",
+        "q08",
+        "q14",
+        "q23",
+        "q31"
+      ]
+    },
+    "context_precision": {
+      "mean_diff": -0.05388888888266997,
+      "ci": [
+        -0.134128968240745,
+        0.02746031745860381
+      ],
+      "ci_width": 0.1615892856993488,
+      "n": 70,
+      "verdict": "same",
+      "dropped": [],
+      "most_improved": [
+        "q34",
+        "q33",
+        "q20",
+        "q44",
+        "q66"
+      ],
+      "most_worsened": [
+        "q01",
+        "q73",
+        "q68",
+        "q29",
+        "q02"
+      ]
+    },
+    "answer_correctness": {
+      "mean_diff": -0.015761744564616053,
+      "ci": [
+        -0.10275920459835698,
+        0.06988855428632554
+      ],
+      "ci_width": 0.17264775888468253,
+      "n": 70,
+      "verdict": "same",
+      "dropped": [],
+      "most_improved": [
+        "q43",
+        "q06",
+        "q40",
+        "q41",
+        "q49"
+      ],
+      "most_worsened": [
+        "q67",
+        "q16",
+        "q08",
+        "q53",
+        "q27"
+      ]
+    },
+    "faithfulness": {
+      "mean_diff": 0.048376623376623365,
+      "ci": [
+        -0.044301046176046174,
+        0.1457070707070707
+      ],
+      "ci_width": 0.19000811688311686,
+      "n": 66,
+      "verdict": "same",
+      "dropped": [
+        "q08",
+        "q28",
+        "q40",
+        "q80"
+      ],
+      "most_improved": [
+        "q77",
+        "q67",
+        "q49",
+        "q43",
+        "q06"
+      ],
+      "most_worsened": [
+        "q31",
+        "q70",
+        "q79",
+        "q23",
+        "q09"
+      ]
+    }
+  },
+  "rule_set": "asr",
+  "decision": {
+    "action": "adopt",
+    "rule": "guard"
+  }
+}

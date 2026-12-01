@@ -16,23 +16,20 @@ os.environ["DB_PATH"] = os.path.join(tmp_dir, "status.db")
 # 2. Inject Fakes into sys.modules to prevent heavy model loading at import time
 # ---------------------------------------------------------------------------
 
-# Fake Chroma/LLM/Reranker client
+# Fake Qdrant vector store / LLM module (test_vector_store.py loads the real file directly)
 fake_vector_store = MagicMock()
 fake_llm = MagicMock()
-fake_reranker = MagicMock()
 
-mock_chroma_client = MagicMock()
-mock_chroma_client.get_vector_store.return_value = fake_vector_store
-mock_chroma_client.get_llm.return_value = fake_llm
-mock_chroma_client.get_reranker.return_value = fake_reranker
+mock_vector_store_module = MagicMock()
+mock_vector_store_module.get_vector_store.return_value = fake_vector_store
+mock_vector_store_module.get_llm.return_value = fake_llm
+mock_vector_store_module.has_source_audio.return_value = False
 
-sys.modules["app.db.chroma_client"] = mock_chroma_client
+sys.modules["app.db.vector_store"] = mock_vector_store_module
 
-# Fake Whisper
-mock_whisper = MagicMock()
-mock_whisper_model = MagicMock()
-mock_whisper.load_model.return_value = mock_whisper_model
-sys.modules["whisper"] = mock_whisper
+# Fake faster-whisper (no GPU or model download in tests)
+mock_faster_whisper = MagicMock()
+sys.modules["faster_whisper"] = mock_faster_whisper
 
 # ---------------------------------------------------------------------------
 
@@ -50,6 +47,15 @@ def cleanup_tmp_dir():
     yield
     shutil.rmtree(tmp_dir, ignore_errors=True)
 
+@pytest.fixture(autouse=True)
+def no_real_reranker(monkeypatch):
+    """The product default reranks with a 1.1 GB cross-encoder; a test that reaches it without patching
+    get_scorer (or turning RERANK_MODEL off) would download and load it."""
+    def refuse(model):
+        raise AssertionError(f"test loaded the real reranker {model!r}; patch get_scorer or set RERANK_MODEL=''")
+    monkeypatch.setattr("app.services.rag_service.get_scorer", refuse)
+
+
 @pytest.fixture
 def client():
     """FastAPI TestClient fixture"""
@@ -63,7 +69,3 @@ def fake_vs():
 @pytest.fixture
 def fake_llm_obj():
     return fake_llm
-
-@pytest.fixture
-def fake_rerank_obj():
-    return fake_reranker

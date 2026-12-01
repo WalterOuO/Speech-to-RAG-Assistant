@@ -1,0 +1,712 @@
+=== v1 index 11-29 18:32:45
+[0;93m2026-11-29 10:33:25.317872095 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  71%|███████▏  | 142/199 [00:00<00:00, 1412.56it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1728.49it/s]
+airbnb 466
+amazon_web_services 453
+amazoncom 719
+arena_show_part_ii_brooks_running_with_ceo_jim_weber 183
+berkshire_hathaway_part_i 511
+bitcoin 561
+costco 501
+disney_plus 404
+doordash 509
+enron 603
+ethereum_with_packy_mccormick 533
+ftx_with_sam_bankmanfried_mario_gabriele 280
+lvmh 578
+nintendos_origins 572
+nvidia_part_i_the_gpu_company_19932006 335
+nvidia_part_ii_the_machine_learning_company_20062022 386
+nvidia_part_iii_the_dawn_of_the_ai_era_20222023 494
+peloton 374
+porsche_with_doug_demuro 588
+qualcomm 423
+renaissance_technologies 527
+spacex 456
+the_electronic_arts_ipo_with_trip_hawkins 352
+the_nba 469
+visa 646
+walmart 501
+whatsapp 328
+12752 chunks -> acqpod_r4_v1; eval/results/01-setup/index_acqpod_r4_v1.json
+=== v1 answers 11-29 18:39:24
+[0;93m2026-11-29 10:39:45.113228507 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  61%|██████▏   | 122/199 [00:00<00:00, 1213.53it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1858.55it/s]
+q01 5 contexts 56 chars
+q02 5 contexts 233 chars
+q03 5 contexts 252 chars
+q04 5 contexts 11 chars
+q05 5 contexts 10 chars
+q06 5 contexts 44 chars
+q07 5 contexts 473 chars
+q08 5 contexts 11 chars
+q09 5 contexts 51 chars
+q10 5 contexts 44 chars
+q11 5 contexts 501 chars
+q12 5 contexts 44 chars
+q13 5 contexts 18 chars
+q14 5 contexts 44 chars
+q15 5 contexts 25 chars
+q16 5 contexts 15 chars
+q17 5 contexts 4 chars
+q18 5 contexts 101 chars
+q19 5 contexts 95 chars
+q20 5 contexts 13 chars
+q21 5 contexts 97 chars
+q22 5 contexts 359 chars
+q23 5 contexts 46 chars
+q24 5 contexts 373 chars
+q25 5 contexts 44 chars
+q26 5 contexts 4 chars
+q27 5 contexts 10 chars
+q28 5 contexts 44 chars
+q29 5 contexts 171 chars
+q30 5 contexts 272 chars
+q31 5 contexts 12 chars
+q32 5 contexts 335 chars
+q33 5 contexts 627 chars
+q34 5 contexts 290 chars
+q35 5 contexts 193 chars
+q36 5 contexts 319 chars
+q37 5 contexts 122 chars
+q38 5 contexts 251 chars
+q39 5 contexts 272 chars
+q40 5 contexts 71 chars
+q41 5 contexts 5 chars
+q42 5 contexts 58 chars
+q43 5 contexts 44 chars
+q44 5 contexts 3 chars
+q45 5 contexts 432 chars
+q46 5 contexts 11 chars
+q47 5 contexts 238 chars
+q48 5 contexts 6 chars
+q49 5 contexts 44 chars
+q50 5 contexts 3 chars
+q51 5 contexts 122 chars
+q52 5 contexts 279 chars
+q53 5 contexts 196 chars
+q54 5 contexts 44 chars
+q55 5 contexts 454 chars
+q56 5 contexts 1 chars
+q57 5 contexts 346 chars
+q58 5 contexts 132 chars
+q59 5 contexts 267 chars
+q60 5 contexts 29 chars
+q61 5 contexts 411 chars
+q62 5 contexts 91 chars
+q63 5 contexts 319 chars
+q64 5 contexts 18 chars
+q65 5 contexts 8 chars
+q66 5 contexts 33 chars
+q67 5 contexts 7 chars
+q68 5 contexts 51 chars
+q69 5 contexts 169 chars
+q70 5 contexts 8 chars
+q71 5 contexts 284 chars
+q72 5 contexts 20 chars
+q73 5 contexts 17 chars
+q74 5 contexts 168 chars
+q75 5 contexts 22 chars
+q76 5 contexts 285 chars
+q77 5 contexts 44 chars
+q78 5 contexts 75 chars
+q79 5 contexts 85 chars
+q80 5 contexts 11 chars
+80 questions -> eval/results/04-retrieval/rag/v1
+=== v1 score_paid 11-29 18:41:34
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  76%|███████▌  | 151/199 [00:00<00:00, 1505.43it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1930.34it/s]
+eval/results/04-retrieval/rag/v1: scored 70 questions in 267s; 1116335 tokens in 670 requests; per group: retrieval=749794, faithfulness=230801, answer_correctness=135740; failures: [('q25', 'faithfulness'), ('q49', 'faithfulness')]
+tokens this run: total 1116335 = input 1007625 + output 108710; Groq prompt cache served 560384 input tokens (55.6%)
+{
+  "context_precision": {
+    "mean": 0.6914285713731008,
+    "n": 70
+  },
+  "context_recall": {
+    "mean": 0.7976190476190477,
+    "n": 70
+  },
+  "faithfulness": {
+    "mean": 0.804656862745098,
+    "n": 68
+  },
+  "answer_correctness": {
+    "mean": 0.5821097909736448,
+    "n": 70
+  }
+}
+paid key dfafcfe3fc7b today (UTC): 2021 requests, 3330278 tokens (input 3001300, output 328978, Groq-cached input 1785344)
+=== v1 compare vs data_opt 11-29 18:46:42
+# 第 4 步採用規則（不要求顯著）：02-baseline → v1
+
+| metric | mean diff (new − old) | 95% CI | CI width | n | verdict | dropped |
+|---|---|---|---|---|---|---|
+| context_recall | -0.0190 | [-0.1262, +0.0857] | 0.2119 | 70 | same | - |
+| context_precision | +0.0457 | [-0.0477, +0.1371] | 0.1849 | 70 | same | - |
+| answer_correctness | -0.0083 | [-0.0916, +0.0729] | 0.1645 | 70 | same | - |
+| faithfulness | -0.0105 | [-0.0962, +0.0750] | 0.1711 | 65 | same | q25, q28, q40, q49, q80 |
+
+- context_recall: most improved q80, q79, q45, q40, q34; most worsened q01, q25, q43, q51, q53
+- context_precision: most improved q40, q59, q75, q60, q27; most worsened q01, q25, q71, q55, q16
+- answer_correctness: most improved q06, q80, q40, q79, q19; most worsened q77, q25, q53, q71, q27
+- faithfulness: most improved q71, q34, q06, q33, q29; most worsened q08, q09, q14, q70, q01
+
+**Decision: adopt** (step 4 rule: CR or CP mean up, the other down <= 0.025, AC not significantly worse; no significance required; rules fixed before the experiment)
+
+v1 vs data_opt -> adopt
+=== latency bge-reranker-base 11-29 18:47:16
+[0;93m2026-11-29 10:47:36.550686472 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  76%|███████▌  | 151/199 [00:00<00:00, 1506.76it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1825.72it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 144/201 [00:00<00:00, 1436.40it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1837.63it/s]
+=== latency bge-reranker-base 11-29 19:28:19
+[0;93m2026-11-29 11:28:40.196015333 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  71%|███████   | 141/199 [00:00<00:00, 1407.72it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1962.01it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  20%|██        | 41/201 [00:00<00:00, 395.34it/s]Loading weights:  45%|████▌     | 91/201 [00:00<00:00, 454.85it/s]Loading weights:  69%|██████▉   | 139/201 [00:00<00:00, 464.12it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 517.49it/s]
+{"model": "BAAI/bge-reranker-base", "mean_s": 1.3166728625259565, "p90_s": 1.4667962220264599, "n": 80, "max_mean_s": 2.0} -> eval/results/04-retrieval/latency_bge-reranker-base.json
+latency bge-reranker-base mean_s=1.3166728625259565 p90_s=1.4667962220264599
+=== v2 index 11-29 19:30:44
+[0;93m2026-11-29 11:31:04.834585190 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  75%|███████▍  | 149/199 [00:00<00:00, 1488.24it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1915.12it/s]
+airbnb 466
+amazon_web_services 453
+amazoncom 719
+arena_show_part_ii_brooks_running_with_ceo_jim_weber 183
+berkshire_hathaway_part_i 511
+bitcoin 561
+costco 501
+disney_plus 404
+doordash 509
+enron 603
+ethereum_with_packy_mccormick 533
+ftx_with_sam_bankmanfried_mario_gabriele 280
+lvmh 578
+nintendos_origins 572
+nvidia_part_i_the_gpu_company_19932006 335
+nvidia_part_ii_the_machine_learning_company_20062022 386
+nvidia_part_iii_the_dawn_of_the_ai_era_20222023 494
+peloton 374
+porsche_with_doug_demuro 588
+qualcomm 423
+renaissance_technologies 527
+spacex 456
+the_electronic_arts_ipo_with_trip_hawkins 352
+the_nba 469
+visa 646
+walmart 501
+whatsapp 328
+12752 chunks -> acqpod_r4_v2; eval/results/01-setup/index_acqpod_r4_v2.json
+=== v2 answers 11-29 19:36:45
+[0;93m2026-11-29 11:37:06.225337504 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  73%|███████▎  | 145/199 [00:00<00:00, 1446.02it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1870.50it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  69%|██████▊   | 138/201 [00:00<00:00, 1378.55it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1821.11it/s]
+q01 5 contexts 35 chars
+q02 5 contexts 498 chars
+q03 5 contexts 208 chars
+q04 5 contexts 11 chars
+q05 5 contexts 10 chars
+q06 5 contexts 43 chars
+q07 5 contexts 404 chars
+q08 5 contexts 11 chars
+q09 5 contexts 44 chars
+q10 5 contexts 44 chars
+q11 5 contexts 624 chars
+q12 5 contexts 44 chars
+q13 5 contexts 18 chars
+q14 5 contexts 349 chars
+q15 5 contexts 25 chars
+q16 5 contexts 16 chars
+q17 5 contexts 4 chars
+q18 5 contexts 101 chars
+q19 5 contexts 68 chars
+q20 5 contexts 13 chars
+q21 5 contexts 97 chars
+q22 5 contexts 538 chars
+q23 5 contexts 191 chars
+q24 5 contexts 224 chars
+q25 5 contexts 44 chars
+q26 5 contexts 4 chars
+q27 5 contexts 10 chars
+q28 5 contexts 5 chars
+q29 5 contexts 228 chars
+q30 5 contexts 152 chars
+q31 5 contexts 65 chars
+q32 5 contexts 355 chars
+q33 5 contexts 553 chars
+q34 5 contexts 44 chars
+q35 5 contexts 142 chars
+q36 5 contexts 436 chars
+q37 5 contexts 132 chars
+q38 5 contexts 325 chars
+q39 5 contexts 219 chars
+q40 5 contexts 71 chars
+q41 5 contexts 148 chars
+q42 5 contexts 59 chars
+q43 5 contexts 2 chars
+q44 5 contexts 3 chars
+q45 5 contexts 405 chars
+q46 5 contexts 11 chars
+q47 5 contexts 116 chars
+q48 5 contexts 6 chars
+q49 5 contexts 45 chars
+q50 5 contexts 3 chars
+q51 5 contexts 115 chars
+q52 5 contexts 254 chars
+q53 5 contexts 445 chars
+q54 5 contexts 44 chars
+q55 5 contexts 452 chars
+q56 5 contexts 1 chars
+q57 5 contexts 539 chars
+q58 5 contexts 132 chars
+q59 5 contexts 320 chars
+q60 5 contexts 29 chars
+q61 5 contexts 391 chars
+q62 5 contexts 124 chars
+q63 5 contexts 535 chars
+q64 5 contexts 18 chars
+q65 5 contexts 8 chars
+q66 5 contexts 33 chars
+q67 5 contexts 9 chars
+q68 5 contexts 31 chars
+q69 5 contexts 241 chars
+q70 5 contexts 8 chars
+q71 5 contexts 336 chars
+q72 5 contexts 38 chars
+q73 5 contexts 17 chars
+q74 5 contexts 140 chars
+q75 5 contexts 32 chars
+q76 5 contexts 632 chars
+q77 5 contexts 44 chars
+q78 5 contexts 75 chars
+q79 5 contexts 86 chars
+q80 5 contexts 11 chars
+80 questions -> eval/results/04-retrieval/rag/v2
+=== v2 score_paid 11-29 19:40:46
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  69%|██████▉   | 138/199 [00:00<00:00, 1374.11it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1779.70it/s]
+eval/results/04-retrieval/rag/v2: scored 70 questions in 275s; 1105952 tokens in 662 requests; per group: retrieval=749307, faithfulness=229681, answer_correctness=126964; failures: [('q09', 'faithfulness'), ('q25', 'faithfulness'), ('q34', 'faithfulness')]
+tokens this run: total 1105952 = input 999072 + output 106880; Groq prompt cache served 541952 input tokens (54.2%)
+{
+  "context_precision": {
+    "mean": 0.7205952380355692,
+    "n": 70
+  },
+  "context_recall": {
+    "mean": 0.8833333333333334,
+    "n": 70
+  },
+  "faithfulness": {
+    "mean": 0.8167732764747689,
+    "n": 67
+  },
+  "answer_correctness": {
+    "mean": 0.6097215142665176,
+    "n": 70
+  }
+}
+paid key dfafcfe3fc7b today (UTC): 2683 requests, 4436230 tokens (input 4000372, output 435858, Groq-cached input 2327296)
+=== v2 compare vs v1 11-29 19:46:03
+# 第 4 步採用規則（不要求顯著）：v1 → v2
+
+| metric | mean diff (new − old) | 95% CI | CI width | n | verdict | dropped |
+|---|---|---|---|---|---|---|
+| context_recall | +0.0857 | [+0.0071, +0.1643] | 0.1571 | 70 | better | - |
+| context_precision | +0.0292 | [-0.0494, +0.1102] | 0.1596 | 70 | same | - |
+| answer_correctness | +0.0276 | [-0.0391, +0.0975] | 0.1366 | 70 | same | - |
+| faithfulness | +0.0001 | [-0.0861, +0.0855] | 0.1716 | 66 | same | q09, q25, q34, q49 |
+
+- context_recall: most improved q71, q60, q48, q46, q43; most worsened q02, q13
+- context_precision: most improved q71, q28, q11, q16, q18; most worsened q73, q40, q75, q02, q52
+- answer_correctness: most improved q43, q14, q01, q28, q49; most worsened q67, q50, q29, q34, q19
+- faithfulness: most improved q67, q43, q28, q14, q01; most worsened q31, q50, q30, q71, q53
+
+**Decision: adopt** (step 4 rule: CR or CP mean up, the other down <= 0.025, AC not significantly worse; no significance required; rules fixed before the experiment)
+
+v2 vs v1 -> adopt
+=== v3 index 11-29 19:46:28
+[0;93m2026-11-29 11:46:48.266109971 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  76%|███████▋  | 152/199 [00:00<00:00, 1513.07it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1898.97it/s]
+airbnb 466
+amazon_web_services 453
+amazoncom 719
+arena_show_part_ii_brooks_running_with_ceo_jim_weber 183
+berkshire_hathaway_part_i 511
+bitcoin 561
+costco 501
+disney_plus 404
+doordash 509
+enron 603
+ethereum_with_packy_mccormick 533
+ftx_with_sam_bankmanfried_mario_gabriele 280
+lvmh 578
+nintendos_origins 572
+nvidia_part_i_the_gpu_company_19932006 335
+nvidia_part_ii_the_machine_learning_company_20062022 386
+nvidia_part_iii_the_dawn_of_the_ai_era_20222023 494
+peloton 374
+porsche_with_doug_demuro 588
+qualcomm 423
+renaissance_technologies 527
+spacex 456
+the_electronic_arts_ipo_with_trip_hawkins 352
+the_nba 469
+visa 646
+walmart 501
+whatsapp 328
+12752 chunks -> acqpod_r4_v3; eval/results/01-setup/index_acqpod_r4_v3.json
+=== v3 answers 11-29 20:09:00
+[0;93m2026-11-29 12:09:20.601907537 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 126/199 [00:00<00:00, 1258.75it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1813.93it/s]
+q01 5 contexts 35 chars
+q02 5 contexts 225 chars
+q03 5 contexts 44 chars
+q04 5 contexts 11 chars
+q05 5 contexts 10 chars
+q06 5 contexts 44 chars
+q07 5 contexts 464 chars
+q08 5 contexts 11 chars
+q09 5 contexts 51 chars
+q10 5 contexts 44 chars
+q11 5 contexts 44 chars
+q12 5 contexts 44 chars
+q13 5 contexts 18 chars
+q14 5 contexts 349 chars
+q15 5 contexts 25 chars
+q16 5 contexts 44 chars
+q17 5 contexts 4 chars
+q18 5 contexts 101 chars
+q19 5 contexts 72 chars
+q20 5 contexts 12 chars
+q21 5 contexts 97 chars
+q22 5 contexts 310 chars
+q23 5 contexts 52 chars
+q24 5 contexts 295 chars
+q25 5 contexts 16 chars
+q26 5 contexts 4 chars
+q27 5 contexts 10 chars
+q28 5 contexts 44 chars
+q29 5 contexts 115 chars
+q30 5 contexts 271 chars
+q31 5 contexts 37 chars
+q32 5 contexts 514 chars
+q33 5 contexts 333 chars
+q34 5 contexts 88 chars
+q35 5 contexts 238 chars
+q36 5 contexts 515 chars
+q37 5 contexts 121 chars
+q38 5 contexts 189 chars
+q39 5 contexts 166 chars
+q40 5 contexts 71 chars
+q41 5 contexts 218 chars
+q42 5 contexts 59 chars
+q43 5 contexts 44 chars
+q44 5 contexts 3 chars
+q45 5 contexts 377 chars
+q46 5 contexts 11 chars
+q47 5 contexts 255 chars
+q48 5 contexts 6 chars
+q49 5 contexts 44 chars
+q50 5 contexts 3 chars
+q51 5 contexts 44 chars
+q52 5 contexts 351 chars
+q53 5 contexts 234 chars
+q54 5 contexts 44 chars
+q55 5 contexts 370 chars
+q56 5 contexts 1 chars
+q57 5 contexts 208 chars
+q58 5 contexts 44 chars
+q59 5 contexts 245 chars
+q60 5 contexts 44 chars
+q61 5 contexts 557 chars
+q62 5 contexts 65 chars
+q63 5 contexts 435 chars
+q64 5 contexts 18 chars
+q65 5 contexts 8 chars
+q66 5 contexts 33 chars
+q67 5 contexts 7 chars
+q68 5 contexts 51 chars
+q69 5 contexts 129 chars
+q70 5 contexts 8 chars
+q71 5 contexts 215 chars
+q72 5 contexts 44 chars
+q73 5 contexts 17 chars
+q74 5 contexts 160 chars
+q75 5 contexts 22 chars
+q76 5 contexts 325 chars
+q77 5 contexts 44 chars
+q78 5 contexts 126 chars
+q79 5 contexts 82 chars
+q80 5 contexts 11 chars
+80 questions -> eval/results/04-retrieval/rag/v3
+=== v3 score_paid 11-29 20:11:15
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  70%|██████▉   | 139/199 [00:00<00:00, 1386.48it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1934.33it/s]
+eval/results/04-retrieval/rag/v3: scored 70 questions in 272s; 1146269 tokens in 654 requests; per group: retrieval=788344, faithfulness=242153, answer_correctness=115772; failures: [('q16', 'faithfulness'), ('q49', 'faithfulness'), ('q60', 'faithfulness'), ('q68', 'faithfulness')]
+tokens this run: total 1146269 = input 1044058 + output 102211; Groq prompt cache served 639488 input tokens (61.3%)
+{
+  "context_precision": {
+    "mean": 0.70499999994721,
+    "n": 70
+  },
+  "context_recall": {
+    "mean": 0.7666666666666666,
+    "n": 70
+  },
+  "faithfulness": {
+    "mean": 0.7507575757575757,
+    "n": 66
+  },
+  "answer_correctness": {
+    "mean": 0.5665091925830174,
+    "n": 70
+  }
+}
+paid key dfafcfe3fc7b today (UTC): 3337 requests, 5582499 tokens (input 5044430, output 538069, Groq-cached input 2966784)
+=== v3 compare vs v1 11-29 20:16:29
+# 第 4 步採用規則（不要求顯著）：v1 → v3
+
+| metric | mean diff (new − old) | 95% CI | CI width | n | verdict | dropped |
+|---|---|---|---|---|---|---|
+| context_recall | -0.0310 | [-0.1286, +0.0643] | 0.1929 | 70 | same | - |
+| context_precision | +0.0136 | [-0.0592, +0.0896] | 0.1488 | 70 | same | - |
+| answer_correctness | -0.0156 | [-0.0940, +0.0603] | 0.1544 | 70 | same | - |
+| faithfulness | -0.0487 | [-0.1454, +0.0459] | 0.1913 | 65 | same | q16, q25, q49, q60, q68 |
+
+- context_recall: most improved q71, q46, q25, q01, q52; most worsened q08, q16, q31, q34, q45
+- context_precision: most improved q71, q25, q77, q55, q18; most worsened q60, q02, q27, q31, q53
+- answer_correctness: most improved q14, q25, q01, q30, q52; most worsened q16, q60, q50, q19, q31
+- faithfulness: most improved q14, q09, q05, q01, q47; most worsened q03, q11, q19, q51, q58
+
+**Decision: keep** (step 4 rule: CR or CP mean up, the other down <= 0.025, AC not significantly worse; no significance required; rules fixed before the experiment)
+
+v3 vs v1 -> keep
+=== compare v3 vs v2 11-29 20:16:55
+# 第 4 步採用規則（不要求顯著）：v2 → v3
+
+| metric | mean diff (new − old) | 95% CI | CI width | n | verdict | dropped |
+|---|---|---|---|---|---|---|
+| context_recall | -0.1167 | [-0.2167, -0.0190] | 0.1976 | 70 | worse | - |
+| context_precision | -0.0156 | [-0.1105, +0.0780] | 0.1885 | 70 | same | - |
+| answer_correctness | -0.0432 | [-0.1213, +0.0317] | 0.1530 | 70 | same | - |
+| faithfulness | -0.0583 | [-0.1627, +0.0450] | 0.2077 | 63 | same | q09, q16, q25, q34, q49, q60, q68 |
+
+- context_recall: most improved q25, q02, q52, q22, q24; most worsened q08, q16, q28, q31, q34
+- context_precision: most improved q25, q45, q34, q40, q73; most worsened q16, q28, q31, q60, q11
+- answer_correctness: most improved q67, q25, q29, q23, q30; most worsened q16, q43, q28, q60, q31
+- faithfulness: most improved q50, q31, q05, q30, q53; most worsened q03, q11, q28, q43, q51
+
+**Decision: keep** (step 4 rule: CR or CP mean up, the other down <= 0.025, AC not significantly worse; no significance required; rules fixed before the experiment)
+
+=== compare v2 vs v3 11-29 20:17:18
+# 第 4 步採用規則（不要求顯著）：v3 → v2
+
+| metric | mean diff (new − old) | 95% CI | CI width | n | verdict | dropped |
+|---|---|---|---|---|---|---|
+| context_recall | +0.1167 | [+0.0190, +0.2167] | 0.1976 | 70 | better | - |
+| context_precision | +0.0156 | [-0.0780, +0.1105] | 0.1885 | 70 | same | - |
+| answer_correctness | +0.0432 | [-0.0317, +0.1213] | 0.1530 | 70 | same | - |
+| faithfulness | +0.0583 | [-0.0450, +0.1627] | 0.2077 | 63 | same | q09, q16, q25, q34, q49, q60, q68 |
+
+- context_recall: most improved q67, q60, q49, q48, q45; most worsened q02, q25, q22, q52, q24
+- context_precision: most improved q60, q31, q28, q16, q11; most worsened q25, q45, q34, q40, q73
+- answer_correctness: most improved q16, q43, q28, q60, q31; most worsened q67, q25, q29, q23, q30
+- faithfulness: most improved q67, q58, q51, q43, q28; most worsened q05, q31, q50, q30, q53
+
+**Decision: adopt** (step 4 rule: CR or CP mean up, the other down <= 0.025, AC not significantly worse; no significance required; rules fixed before the experiment)
+
+better of V2/V3: v2 (v3-vs-v2 keep, v2-vs-v3 adopt)
+=== v4 index 11-29 20:17:42
+[0;93m2026-11-29 12:18:28.371545158 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  69%|██████▉   | 138/199 [00:00<00:00, 1375.80it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1921.33it/s]
+airbnb 466
+amazon_web_services 453
+amazoncom 719
+arena_show_part_ii_brooks_running_with_ceo_jim_weber 183
+berkshire_hathaway_part_i 511
+bitcoin 561
+costco 501
+disney_plus 404
+doordash 509
+enron 603
+ethereum_with_packy_mccormick 533
+ftx_with_sam_bankmanfried_mario_gabriele 280
+lvmh 578
+nintendos_origins 572
+nvidia_part_i_the_gpu_company_19932006 335
+nvidia_part_ii_the_machine_learning_company_20062022 386
+nvidia_part_iii_the_dawn_of_the_ai_era_20222023 494
+peloton 374
+porsche_with_doug_demuro 588
+qualcomm 423
+renaissance_technologies 527
+spacex 456
+the_electronic_arts_ipo_with_trip_hawkins 352
+the_nba 469
+visa 646
+walmart 501
+whatsapp 328
+12752 chunks -> acqpod_r4_v4; eval/results/01-setup/index_acqpod_r4_v4.json
+=== v4 answers 11-29 20:26:23
+[0;93m2026-11-29 12:27:01.463920412 [W:onnxruntime:Default, device_discovery.cc:283 GetGpuDevices] Failed to detect devices under "/sys/class/drm/card0": device_discovery.cc:93 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  65%|██████▍   | 129/199 [00:00<00:00, 1272.01it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1859.45it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  59%|█████▊    | 118/201 [00:00<00:00, 1177.93it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1569.80it/s]
+q01 5 contexts 35 chars
+q02 5 contexts 458 chars
+q03 5 contexts 231 chars
+q04 5 contexts 11 chars
+q05 5 contexts 10 chars
+q06 5 contexts 21 chars
+q07 5 contexts 341 chars
+q08 5 contexts 11 chars
+q09 5 contexts 144 chars
+q10 5 contexts 44 chars
+q11 5 contexts 545 chars
+q12 5 contexts 44 chars
+q13 5 contexts 18 chars
+q14 5 contexts 349 chars
+q15 5 contexts 25 chars
+q16 5 contexts 15 chars
+q17 5 contexts 4 chars
+q18 5 contexts 101 chars
+q19 5 contexts 68 chars
+q20 5 contexts 12 chars
+q21 5 contexts 97 chars
+q22 5 contexts 310 chars
+q23 5 contexts 55 chars
+q24 5 contexts 250 chars
+q25 5 contexts 16 chars
+q26 5 contexts 4 chars
+q27 5 contexts 10 chars
+q28 5 contexts 5 chars
+q29 5 contexts 78 chars
+q30 5 contexts 205 chars
+q31 5 contexts 12 chars
+q32 5 contexts 464 chars
+q33 5 contexts 371 chars
+q34 5 contexts 156 chars
+q35 5 contexts 233 chars
+q36 5 contexts 323 chars
+q37 5 contexts 277 chars
+q38 5 contexts 201 chars
+q39 5 contexts 217 chars
+q40 5 contexts 71 chars
+q41 5 contexts 216 chars
+q42 5 contexts 59 chars
+q43 5 contexts 2 chars
+q44 5 contexts 3 chars
+q45 5 contexts 543 chars
+q46 5 contexts 11 chars
+q47 5 contexts 209 chars
+q48 5 contexts 6 chars
+q49 5 contexts 44 chars
+q50 5 contexts 3 chars
+q51 5 contexts 77 chars
+q52 5 contexts 322 chars
+q53 5 contexts 70 chars
+q54 5 contexts 44 chars
+q55 5 contexts 529 chars
+q56 5 contexts 1 chars
+q57 5 contexts 256 chars
+q58 5 contexts 132 chars
+q59 5 contexts 230 chars
+q60 5 contexts 168 chars
+q61 5 contexts 475 chars
+q62 5 contexts 65 chars
+q63 5 contexts 625 chars
+q64 5 contexts 18 chars
+q65 5 contexts 8 chars
+q66 5 contexts 33 chars
+q67 5 contexts 7 chars
+q68 5 contexts 51 chars
+q69 5 contexts 110 chars
+q70 5 contexts 8 chars
+q71 5 contexts 234 chars
+q72 5 contexts 44 chars
+q73 5 contexts 17 chars
+q74 5 contexts 168 chars
+q75 5 contexts 44 chars
+q76 5 contexts 271 chars
+q77 5 contexts 14 chars
+q78 5 contexts 126 chars
+q79 5 contexts 67 chars
+q80 5 contexts 11 chars
+80 questions -> eval/results/04-retrieval/rag/v4
+=== v4 score_paid 11-29 20:31:40
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  69%|██████▉   | 138/199 [00:00<00:00, 1375.36it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1908.97it/s]
+eval/results/04-retrieval/rag/v4: scored 70 questions in 276s; 1148092 tokens in 650 requests; per group: retrieval=786454, faithfulness=246983, answer_correctness=114655; failures: [('q49', 'faithfulness'), ('q75', 'faithfulness')]
+tokens this run: total 1148092 = input 1043844 + output 104248; Groq prompt cache served 642304 input tokens (61.5%)
+{
+  "context_precision": {
+    "mean": 0.7903174602591655,
+    "n": 70
+  },
+  "context_recall": {
+    "mean": 0.8595238095238095,
+    "n": 70
+  },
+  "faithfulness": {
+    "mean": 0.8458333333333333,
+    "n": 68
+  },
+  "answer_correctness": {
+    "mean": 0.6292079659428506,
+    "n": 70
+  }
+}
+paid key dfafcfe3fc7b today (UTC): 3987 requests, 6730591 tokens (input 6088274, output 642317, Groq-cached input 3609088)
+=== v4 compare vs v2 11-29 20:36:57
+# 第 4 步採用規則（不要求顯著）：v2 → v4
+
+| metric | mean diff (new − old) | 95% CI | CI width | n | verdict | dropped |
+|---|---|---|---|---|---|---|
+| context_recall | -0.0238 | [-0.1095, +0.0619] | 0.1714 | 70 | same | - |
+| context_precision | +0.0697 | [-0.0129, +0.1508] | 0.1637 | 70 | same | - |
+| answer_correctness | +0.0195 | [-0.0513, +0.0924] | 0.1436 | 70 | same | - |
+| faithfulness | +0.0276 | [-0.0525, +0.1089] | 0.1614 | 65 | same | q09, q25, q34, q49, q75 |
+
+- context_recall: most improved q53, q25, q02, q52, q22; most worsened q10, q11, q45, q60, q67
+- context_precision: most improved q25, q79, q73, q40, q34; most worsened q60, q31, q11, q80, q51
+- answer_correctness: most improved q67, q25, q77, q50, q29; most worsened q75, q60, q79, q49, q11
+- faithfulness: most improved q50, q08, q05, q30, q53; most worsened q67, q79, q51, q03, q11
+
+**Decision: adopt** (step 4 rule: CR or CP mean up, the other down <= 0.025, AC not significantly worse; no significance required; rules fixed before the experiment)
+
+v4 vs v2 -> adopt
+=== cross-validation 11-29 20:37:17
+# 第 4 步交叉驗證（依集數 3 組）
+
+| 測試組 | 開發題數 | 測試題數 | 開發集上選出 | 測試集 context_recall | 測試集 context_precision | 測試集 answer_correctness | 測試集 faithfulness |
+|---|---|---|---|---|---|---|---|
+| 0 | 46 | 24 | data_opt | +0.0000 | +0.0000 | +0.0000 | +0.0000 |
+| 1 | 47 | 23 | v2 | -0.1232 | -0.0917 | -0.0613 | +0.0547 |
+| 2 | 47 | 23 | data_opt | +0.0000 | +0.0000 | +0.0000 | +0.0000 |
+
+**交叉驗證的估計**（3 組測試題合起來，每題一次；相對 data_opt）
+
+| metric | mean diff | 95% CI（以題目重抽） | 95% CI（以集數重抽） | n |
+|---|---|---|---|---|
+| context_recall | -0.0405 | [-0.1000, +0.0143] | [-0.1315, +0.0260] | 70 |
+| context_precision | -0.0301 | [-0.0888, +0.0269] | [-0.1045, +0.0346] | 70 |
+| answer_correctness | -0.0201 | [-0.0707, +0.0265] | [-0.0649, +0.0226] | 70 |
+| faithfulness | +0.0188 | [-0.0222, +0.0695] | [-0.0213, +0.0697] | 67 |
+
+同一集的題目常一起變好或變差，以集數重抽的區間比較寬，也比較誠實。
+
+**全部題目選出（上產品）：v2**（v1 vs data_opt: adopt; v2 vs v1: adopt; v3 vs v1: keep）
+
+各組的比較過程：
+
+- 第 0 組當測試：v1 vs data_opt: keep
+- 第 1 組當測試：v1 vs data_opt: adopt; v2 vs v1: adopt; v3 vs v1: keep
+- 第 2 組當測試：v1 vs data_opt: keep
+
+三組的開發集互相重疊，三組選出同一個變體不是三個獨立的證據。
+
+=== done 11-29 20:37:42

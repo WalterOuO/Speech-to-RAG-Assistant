@@ -1,0 +1,110 @@
+{
+ "airbnb": {
+  "sha256": "1e7816da2db5563c48f3dce8e902962c45bf377f2c07a3e144679252046ad5d5",
+  "summary": "Airbnb, a travel company, is discussed in this episode, covering its IPO, growth challenges, market saturation, early founding, Y Combinator journey, global expansion, and business model. Key topics include its network effects, financial strategies, and competition in the short-term rental market."
+ },
+ "amazon_web_services": {
+  "sha256": "b314e24afb310e4db5d56d49667ad8df4ce761a00c879e03936e467b4a5d4c01",
+  "summary": "Amazon Web Services (AWS) is explored in this episode, covering its growth, origins, and impact on the tech industry. Key topics include AWS's evolution from internal tools to a commercial cloud service, its role in Amazon's success, and its influence on open-source infrastructure and Web 2.0 principles."
+ },
+ "amazoncom": {
+  "sha256": "08e45e0a4bc017ac2f2db671af5fd9eb3763e69d5f60ce3b8fdc498ec92295fc",
+  "summary": "Acquired explores Amazon's rise, founded by Jeff Bezos, highlighting its evolution from an online bookstore to a global tech giant. The episode covers Bezos' background, early ventures, key partnerships, and strategic decisions that shaped Amazon's logistics, e-commerce dominance, and long-term growth."
+ },
+ "arena_show_part_ii_brooks_running_with_ceo_jim_weber": {
+  "sha256": "f9e29aedf49465aa1337a5940b7273938611b2a530edc64c3a658ba22bb808d6",
+  "summary": "Brooks Running, a running shoe brand, transformed from a struggling diversified company to a billion-dollar focused brand under CEO Jim Weber. The episode covers its turnaround strategy, focus on performance and inclusivity, and growth through digital sales and partnerships."
+ },
+ "berkshire_hathaway_part_i": {
+  "sha256": "ebc3fd8b94cc57647c93d3af91138120c0f385d1f29b20fae187ced847df1794",
+  "summary": "Berkshire Hathaway, a 182-year-old holding company, is explored through Warren Buffett's evolution as an investor, his early life, and strategies like insurance float and value investing. The episode also mentions ServiceNow and highlights Buffett's influence on modern investment practices."
+ },
+ "bitcoin": {
+  "sha256": "d64c533e55dce9065e6d72af369bee4327084bb2f27f419f83e3fdbbad449a51",
+  "summary": "Statsig and the podcast explore Bitcoin's 10-year growth, its role as a decentralized alternative to traditional finance, and its potential as a global currency. Topics include Bitcoin's creation, network effects, institutional adoption, and comparisons to gold and fiat currencies."
+ },
+ "costco": {
+  "sha256": "aed0d86f4aa17d341af7ee1ea9e0d13ea8d06ddd0e604066fc9c56ad896fb473",
+  "summary": "Costco, founded by Saul Price, is explored for its business model, success, and innovations, including its membership-based approach, Kirkland Signature brand, and cultural impact, with roots tracing back to FedMart and Price Club."
+ },
+ "disney_plus": {
+  "sha256": "2e67c267f9f7f5b05fa93b20a08e0895a03d0a1b8f4d3287d3283f6f7c517b97",
+  "summary": "Disney's strategy to integrate content and distribution via Disney+ under Bob Iger's leadership, focusing on acquisitions like Pixar, Marvel, and Fox, while also exploring AI tools like Lagora and the role of ServiceNow in enterprise workflows."
+ },
+ "doordash": {
+  "sha256": "e5bc74c18bd67e6e9f816213f32c9aea2574a44831b6a5463df922e0b19e1196",
+  "summary": "DoorDash, founded in 2013 by Tony Hsu, is explored for its growth, competition with Grubhub and Uber, and expansion into logistics. The episode also covers ServiceNow's AI solutions and DoorDash's business model, including gig workers, partnerships, and market dominance."
+ },
+ "enron": {
+  "sha256": "6d9cc840dce32d327edaa930647e0b620625e8705d1afbd6e334289d34c245f2",
+  "summary": "Enron, a major American company, is discussed alongside the FTX scandal, highlighting fraudulent practices, over-leveraging, and unethical leadership. The episode explores Enron's rise, deregulation's role, and the collapse due to accounting fraud and mismanagement."
+ },
+ "ethereum_with_packy_mccormick": {
+  "sha256": "311bb660c12fa305d98c3f8d7a791e3f580597669f6af7a2db9153c287c59261",
+  "summary": "Ethereum, founded by Vitalik Buterin, is explored as a decentralized global computer, focusing on its development, key figures, smart contracts, DAO incident, scalability challenges, and transition to proof of stake, alongside mentions of ServiceNow and Vanta."
+ },
+ "ftx_with_sam_bankmanfried_mario_gabriele": {
+  "sha256": "8e91ef2e167ffc5037c2fc3a04020cdadb096e57b19cb5b025f3c03fc2f6d444",
+  "summary": "FTX, a crypto derivatives exchange, rose rapidly due to its clear revenue model and focus on international markets. The episode explores its growth, business strategies, and challenges, alongside insights from Sam Bankman-Fried and discussions on enterprise AI via ServiceNow."
+ },
+ "lvmh": {
+  "sha256": "1888e354db78124413d35fa85f27eb9b04458415ba803e355c8c22ce26b45fcd",
+  "summary": "LVMH, founded by Bernard Arnault, is explored through its history, from Dior's post-WWII rise to its merger with Louis Vuitton, highlighting luxury brand strategies, acquisitions, and the evolution of the luxury market."
+ },
+ "nintendos_origins": {
+  "sha256": "000feb06d947fea1c2c9670fb54c5db199836649242359e8bccb9baf02bcbd32",
+  "summary": "Nintendo's podcast episode explores its early history, rise in the 1980s video game industry, key figures like Yamauchi and Miyamoto, and the NES's success, while also mentioning ACQ2 and ServiceNow as sponsors."
+ },
+ "nvidia_part_i_the_gpu_company_19932006": {
+  "sha256": "c46ca2e9f0728aa8de83069d11c640baf66d887e39d4ff936242e1f622bf24d2",
+  "summary": "NVIDIA rose from a small graphics chip company in 1993 to a global leader with 83% market share, driven by innovation in graphics, machine learning, and data centers. The episode covers Jensen Huang's journey, NVIDIA's early struggles, strategic shifts, and growth into high-margin scientific computing and gaming."
+ },
+ "nvidia_part_ii_the_machine_learning_company_20062022": {
+  "sha256": "5baa4c8ff3bdd43432a139d6cb97db9a417dd27d8ff7ea54c88c3fac2143577d",
+  "summary": "NVIDIA evolved from a gaming GPU company to a leader in AI, data centers, and autonomous vehicles, leveraging CUDA and strategic partnerships like ServiceNow. The episode also covered ImageNet, AI breakthroughs, and NVIDIA's expansion into enterprise solutions and data center technologies."
+ },
+ "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": {
+  "sha256": "87840b57f330ea1cc7b644fb433cf0739a63774652a3b76ba2714ee56ae16bc6",
+  "summary": "NVIDIA, a leader in AI and data centers, discusses its role in the AI revolution, focusing on GPU technology, key developments like LLMs, partnerships with OpenAI, and strategic moves in data centers, including acquisitions and innovations like H100 GPUs, driving growth and market dominance."
+ },
+ "peloton": {
+  "sha256": "d46b582e3673d3a86fd0ffd497b871f438b69c33026320a60e67967183bbf50c",
+  "summary": "Peloton, a connected fitness company, faced significant changes including CEO Barry McCarthy's appointment, 2,800 layoffs, and challenges like inventory issues and financial missteps. The episode also covered McCarthy's leadership background, Peloton's innovative business model, and its strategic moves in the fitness industry."
+ },
+ "porsche_with_doug_demuro": {
+  "sha256": "56f6787e29dd2346cf931a632c889778b0aba8e642c3931199d8b93350c631a7",
+  "summary": "Porsche, a luxury carmaker, is explored in this episode, covering its history, Nazi ties, post-war revival, key models like the 911, racing legacy, and strategic shifts into SUVs and electric vehicles, alongside its complex corporate evolution and family dynamics."
+ },
+ "qualcomm": {
+  "sha256": "3d5cf6a368576b162e07958801245b2a310ff4b2b6e56da5f6d9fb59a1650cd8",
+  "summary": "Qualcomm's history and innovations in wireless tech, including Hedy Lamarr's frequency-hopping tech, CDMA development, and 5G advancements, are explored, highlighting its role in shaping telecommunications and current challenges in the industry."
+ },
+ "renaissance_technologies": {
+  "sha256": "d088605a9b141f449d38609357b58aff2be4008bd5f48e2dbd728e6703e79275",
+  "summary": "Renaissance Technologies, a secretive investment firm founded by Jim Simons, uses advanced math and machine learning for exceptional returns. The episode covers its origins, Medallion Fund success, collaborative culture, and unique strategies in quantitative finance."
+ },
+ "spacex": {
+  "sha256": "fa11805f45aff0676eb9f4e621d2749bf49287e267ba4d1b4e670d3435bf525f",
+  "summary": "SpaceX, led by Elon Musk, is discussed for its reusable rocket tech, Mars colonization vision, and role in transforming the space industry. The episode covers its early challenges, NASA contracts, competition with ULA, and innovations like Starlink and Crew Dragon."
+ },
+ "the_electronic_arts_ipo_with_trip_hawkins": {
+  "sha256": "f2ec62185e9d2100731a0a42883d0691955536d2182c252d6b0309d98678b1c6",
+  "summary": "Electronic Arts founder Tripp Hawkins discusses his journey from Apple to founding EA, highlighting early gaming interests, strategic business moves, and EA's growth through acquisitions and innovation in the gaming industry."
+ },
+ "the_nba": {
+  "sha256": "989de357d422577dda1dec1078a8224dedc1a0232863f73541139e5a8b63ff00",
+  "summary": "The NBA, a global sports giant, evolved from an underdog sport to a tech-savvy business through strategic investments, international expansion, and digital innovation, while navigating challenges like free speech controversies and market dynamics."
+ },
+ "visa": {
+  "sha256": "6903838cc0bf07cbcd0a269604638c6cbfe2ccd4ecad5604c31ef2a0b9e3c7b4",
+  "summary": "Visa, a global payment network, evolved from Bank of America's BankAmericard, highlighting its role as a facilitator, the history of credit card systems, and the formation of Visa through collaboration and innovation. Key topics include its infrastructure, network growth, and business model."
+ },
+ "walmart": {
+  "sha256": "9fbed9cf305efb4685b42c0d4f81c0feac759e2cee48949cea43628cfdcc9a89",
+  "summary": "Walmart, founded by Sam Walton, evolved from a small-town retailer to a global retail giant through innovative business models, cost efficiency, and technology integration. The episode explores its growth, leadership, and impact on retail and communities."
+ },
+ "whatsapp": {
+  "sha256": "33f43638dc1b978eee05cd89138fdb415f8e83cd3b4803eee9bdaa17ef85e557",
+  "summary": "Facebook's acquisition of WhatsApp for $22 billion is explored, focusing on its profitability, market dominance, and strategic importance. The episode also covers WhatsApp's founding by Jan Koum and Brian Acton, their early challenges, and the company's growth to 1.5 billion users."
+ }
+}

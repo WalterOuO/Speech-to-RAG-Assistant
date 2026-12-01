@@ -11,7 +11,7 @@ def test_resolve_filename():
     # Exact match
     assert resolve_filename("test.wav") == ["test.wav"]
     # Priority match
-    assert resolve_filename("test") == ["test.wav", "test.mp3", "test.mp4"]
+    assert resolve_filename("test") == ["test.wav", "test.mp3", "test.m4a"]
     # Empty
     assert resolve_filename("") == []
     assert resolve_filename("   ") == []

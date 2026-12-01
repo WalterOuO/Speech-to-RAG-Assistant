@@ -1,0 +1,282 @@
+{
+ "name": "hotwords",
+ "adopt": true,
+ "reasons": [
+  "專有名詞多對 22 個（≥ 2）"
+ ],
+ "baseline": "eval/results/03-asr/scores/baseline.json",
+ "candidate": "eval/results/03-asr/scores/hotwords.json",
+ "term_changes": {
+  "airbnb": {
+   "gained": [],
+   "lost": [
+    "doordashs"
+   ]
+  },
+  "amazon_web_services": {
+   "gained": [
+    "ballmer",
+    "shel",
+    "workmail"
+   ],
+   "lost": [
+    "faqs",
+    "pr",
+    "rosenthal"
+   ]
+  },
+  "amazoncom": {
+   "gained": [
+    "alberg",
+    "bureau",
+    "cotton",
+    "earthsea",
+    "marc"
+   ],
+   "lost": [
+    "asins",
+    "mackenzies"
+   ]
+  },
+  "arena_show_part_ii_brooks_running_with_ceo_jim_weber": {
+   "gained": [],
+   "lost": [
+    "brook",
+    "burke",
+    "coles"
+   ]
+  },
+  "berkshire_hathaway_part_i": {
+   "gained": [
+    "buffet",
+    "lowensteins",
+    "xprize"
+   ],
+   "lost": [
+    "thousand",
+    "valley"
+   ]
+  },
+  "bitcoin": {
+   "gained": [
+    "defi",
+    "glen",
+    "matts",
+    "softbank",
+    "winklevii"
+   ],
+   "lost": [
+    "tor"
+   ]
+  },
+  "costco": {
+   "gained": [
+    "carrefour",
+    "supercenter"
+   ],
+   "lost": []
+  },
+  "disney_plus": {
+   "gained": [
+    "comcasts",
+    "doctor",
+    "dvds"
+   ],
+   "lost": [
+    "center",
+    "newman",
+    "robertson"
+   ]
+  },
+  "doordash": {
+   "gained": [
+    "doorfooddash",
+    "khosla",
+    "lin",
+    "pear",
+    "techcrunch",
+    "webvan"
+   ],
+   "lost": [
+    "samberg",
+    "sv",
+    "w2"
+   ]
+  },
+  "enron": {
+   "gained": [],
+   "lost": [
+    "pai"
+   ]
+  },
+  "ethereum_with_packy_mccormick": {
+   "gained": [
+    "multicoin"
+   ],
+   "lost": [
+    "mac",
+    "os",
+    "roxana"
+   ]
+  },
+  "ftx_with_sam_bankmanfried_mario_gabriele": {
+   "gained": [
+    "pm"
+   ],
+   "lost": [
+    "spf",
+    "twenty",
+    "web"
+   ]
+  },
+  "lvmh": {
+   "gained": [
+    "commerciales",
+    "etudes"
+   ],
+   "lost": [
+    "marche"
+   ]
+  },
+  "nintendos_origins": {
+   "gained": [
+    "babbages",
+    "dec",
+    "marc",
+    "pdp",
+    "quests"
+   ],
+   "lost": []
+  },
+  "nvidia_part_i_the_gpu_company_19932006": {
+   "gained": [
+    "direct3d",
+    "directx",
+    "helmer",
+    "n64",
+    "opengl"
+   ],
+   "lost": [
+    "da",
+    "jen",
+    "rr",
+    "vinci",
+    "web"
+   ]
+  },
+  "nvidia_part_ii_the_machine_learning_company_20062022": {
+   "gained": [
+    "cerebrus",
+    "riva",
+    "wordnet"
+   ],
+   "lost": [
+    "gp",
+    "icera",
+    "pr"
+   ]
+  },
+  "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": {
+   "gained": [
+    "xor"
+   ],
+   "lost": [
+    "porsche"
+   ]
+  },
+  "peloton": {
+   "gained": [
+    "g",
+    "nordictrack",
+    "wilmington"
+   ],
+   "lost": [
+    "k"
+   ]
+  },
+  "porsche_with_doug_demuro": {
+   "gained": [
+    "fuhrmann",
+    "marcus",
+    "vc"
+   ],
+   "lost": [
+    "jaguars",
+    "karmann"
+   ]
+  },
+  "qualcomm": {
+   "gained": [
+    "gs"
+   ],
+   "lost": [
+    "linkabits"
+   ]
+  },
+  "renaissance_technologies": {
+   "gained": [],
+   "lost": []
+  },
+  "spacex": {
+   "gained": [
+    "bridenstine",
+    "dutch",
+    "everdream",
+    "india",
+    "q",
+    "tel",
+    "thefundedcom",
+    "thiel"
+   ],
+   "lost": [
+    "ii"
+   ]
+  },
+  "the_electronic_arts_ipo_with_trip_hawkins": {
+   "gained": [
+    "alright",
+    "dons",
+    "radioshack",
+    "tetris"
+   ],
+   "lost": [
+    "shack",
+    "woz"
+   ]
+  },
+  "the_nba": {
+   "gained": [
+    "nats",
+    "podoloff"
+   ],
+   "lost": [
+    "scotia",
+    "vinnie"
+   ]
+  },
+  "visa": {
+   "gained": [],
+   "lost": [
+    "hood",
+    "robin"
+   ]
+  },
+  "walmart": {
+   "gained": [
+    "skus"
+   ],
+   "lost": [
+    "morita",
+    "supercenter"
+   ]
+  },
+  "whatsapp": {
+   "gained": [
+    "koum",
+    "nfw",
+    "november"
+   ],
+   "lost": []
+  }
+ }
+}

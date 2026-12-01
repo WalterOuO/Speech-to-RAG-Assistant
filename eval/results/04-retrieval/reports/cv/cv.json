@@ -1,0 +1,147 @@
+{
+  "folds": [
+    {
+      "test_episodes": [
+        "amazon_web_services",
+        "amazoncom",
+        "bitcoin",
+        "doordash",
+        "nintendos_origins",
+        "nvidia_part_i_the_gpu_company_19932006",
+        "nvidia_part_iii_the_dawn_of_the_ai_era_20222023",
+        "qualcomm",
+        "renaissance_technologies"
+      ],
+      "n_test": 24,
+      "n_dev": 46,
+      "choice": "data_opt",
+      "trail": [
+        "v1 vs data_opt: keep"
+      ],
+      "test_mean_diff": {
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "answer_correctness": 0.0,
+        "faithfulness": 0.0
+      }
+    },
+    {
+      "test_episodes": [
+        "airbnb",
+        "berkshire_hathaway_part_i",
+        "costco",
+        "enron",
+        "ethereum_with_packy_mccormick",
+        "ftx_with_sam_bankmanfried_mario_gabriele",
+        "nvidia_part_ii_the_machine_learning_company_20062022",
+        "porsche_with_doug_demuro",
+        "whatsapp"
+      ],
+      "n_test": 23,
+      "n_dev": 47,
+      "choice": "v2",
+      "trail": [
+        "v1 vs data_opt: adopt",
+        "v2 vs v1: adopt",
+        "v3 vs v1: keep"
+      ],
+      "test_mean_diff": {
+        "context_recall": -0.12318840579710146,
+        "context_precision": -0.0916666666647041,
+        "answer_correctness": -0.06130000760323128,
+        "faithfulness": 0.05465838509316771
+      }
+    },
+    {
+      "test_episodes": [
+        "arena_show_part_ii_brooks_running_with_ceo_jim_weber",
+        "disney_plus",
+        "lvmh",
+        "peloton",
+        "spacex",
+        "the_electronic_arts_ipo_with_trip_hawkins",
+        "the_nba",
+        "visa",
+        "walmart"
+      ],
+      "n_test": 23,
+      "n_dev": 47,
+      "choice": "data_opt",
+      "trail": [
+        "v1 vs data_opt: keep"
+      ],
+      "test_mean_diff": {
+        "context_recall": 0.0,
+        "context_precision": 0.0,
+        "answer_correctness": 0.0,
+        "faithfulness": 0.0
+      }
+    }
+  ],
+  "pooled": {
+    "context_recall": {
+      "mean_diff": -0.04047619047619048,
+      "ci": [
+        -0.1,
+        0.014285714285714285
+      ],
+      "n": 70,
+      "verdict": "same",
+      "ci_episode": [
+        -0.13146503398500456,
+        0.026041666666666664
+      ],
+      "verdict_episode": "same"
+    },
+    "context_precision": {
+      "mean_diff": -0.030119047618402783,
+      "ci": [
+        -0.08880952380606011,
+        0.026907738092104866
+      ],
+      "n": 70,
+      "verdict": "same",
+      "ci_episode": [
+        -0.104547202789134,
+        0.034596445215217334
+      ],
+      "verdict_episode": "same"
+    },
+    "answer_correctness": {
+      "mean_diff": -0.020141431069633134,
+      "ci": [
+        -0.07074139499476216,
+        0.026536571914557203
+      ],
+      "n": 70,
+      "verdict": "same",
+      "ci_episode": [
+        -0.06486014286363663,
+        0.022589968913459994
+      ],
+      "verdict_episode": "same"
+    },
+    "faithfulness": {
+      "mean_diff": 0.018763326226012796,
+      "ci": [
+        -0.022174840085287844,
+        0.06950959488272922
+      ],
+      "n": 67,
+      "verdict": "same",
+      "ci_episode": [
+        -0.021333333333333333,
+        0.06969696969696969
+      ],
+      "verdict_episode": "same"
+    }
+  },
+  "full": {
+    "choice": "v2",
+    "trail": [
+      "v1 vs data_opt: adopt",
+      "v2 vs v1: adopt",
+      "v3 vs v1: keep"
+    ]
+  }
+}

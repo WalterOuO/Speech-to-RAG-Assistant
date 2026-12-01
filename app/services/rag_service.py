@@ -1,132 +1,88 @@
-import os
-import shutil
+"""Question answering over the indexed transcripts.
+
+`retrieve` and `generate` are importable on their own so the evaluation can point them at another
+collection or a fixed-sampling LLM. Nothing connects to Qdrant or builds the LLM at import time.
+"""
+from functools import partial
+from typing import Callable
+
 from fastapi import HTTPException
 from langchain_core.documents import Document
-from langchain_community.retrievers import BM25Retriever
-from langchain_classic.retrievers import EnsembleRetriever
 
-from .prompt import build_prompt 
-from app.db.chroma_client import (
-    get_vector_store,
-    get_llm, 
-    get_reranker
-)
-
-vector_store = get_vector_store()
-llm = get_llm()
-reranker = get_reranker()
+from .prompt import build_prompt
+from .rerank import get_scorer, rerank
+from app.config import settings
+from app.db.vector_store import fetch_chunks, get_llm, get_vector_store
 
 
-def build_hybrid_retriever():
-    """
-    Build Hybrid Retriever:
-    1. Dense Vector Search
-    2. BM25 Keyword Search
-    """
+def expand_windows(hits: list[Document], k: int, window: int,
+                   fetch: Callable[[str, list[int]], dict[int, Document]]) -> list[Document]:
+    """Each hit with `window` neighbouring chunks on each side, in rank order, until k windows.
 
-    # 1. Dense Vector Retriever
-    vector_retriever = vector_store.as_retriever(
-        search_type="similarity",
-        search_kwargs={"k": 20}
-    )
-
-    # get all documents and their metadata from the vector store
-    data = vector_store.get(include=["documents", "metadatas"])
-
-    raw_docs = data.get("documents") or []
-    raw_metas = data.get("metadatas") or []
-
-    if not raw_docs:
-        return vector_retriever
-    
-    documents = []
-
-    for content, metadata in zip(data["documents"], data["metadatas"]):
-        documents.append(
-            Document(
-                page_content=content,
-                metadata=metadata or {}
-            )
-        )
-
-    # 2. BM25 Retriever
-    bm25_retriever = BM25Retriever.from_documents(documents)
-    bm25_retriever.k = 20
-
-    # Hybrid Search
-    hybrid_retriever = EnsembleRetriever(
-        retrievers=[bm25_retriever, vector_retriever],
-        weights=[0.5, 0.5]
-        )
-
-    return hybrid_retriever
+    A hit whose window overlaps an accepted window of the same audio is skipped, so no text repeats.
+    The window's text is the episode header once, then the chunks' bodies in order."""
+    out, taken = [], {}
+    for hit in hits:
+        if len(out) == k:
+            break
+        src, cid = hit.metadata.get("source_audio"), hit.metadata["chunk_id"]
+        lo, hi = max(0, cid - window), cid + window
+        if any(lo <= b and a <= hi for a, b in taken.get(src, [])):
+            continue
+        chunks = fetch(src, list(range(lo, hi + 1)))
+        ids = sorted(chunks)
+        lo, hi = ids[0], ids[-1]
+        header = hit.metadata.get("header", "")
+        text = header + "".join(chunks[i].metadata.get("body", chunks[i].page_content) for i in ids)
+        out.append(Document(page_content=text, metadata={**hit.metadata, "window": [lo, hi]}))
+        taken.setdefault(src, []).append((lo, hi))
+    return out
 
 
-def rerank_documents(question, documents, top_k=5):
-    """
-    Rerank documents using CrossEncoder
-    """
-    if not documents:
-        return []
-    
+def retrieve(question: str, k: int | None = None, collection_name: str | None = None) -> list[Document]:
+    """Top-k chunks by Qdrant hybrid search (dense + BM25 sparse, fused server-side with RRF).
 
-    cross_encoder_input = [(question, doc.page_content) for doc in documents]
+    With RERANK_MODEL or RAG_WINDOW, RAG_CANDIDATES hits are fetched, reranked by the cross-encoder
+    (if set), then returned as neighbour windows (if set) or cut to k."""
+    k = k or settings.RAG_TOP_K
+    windowed = settings.RAG_WINDOW > 0
+    if windowed and (settings.CHUNK_STRATEGY != "sentences" or settings.CHUNK_OVERLAP_SENTENCES):
+        # windows are stitched from chunk bodies, which only join back into the text when chunks are
+        # sentence-aligned and do not overlap; anything else would repeat or glue text together
+        raise ValueError("RAG_WINDOW needs CHUNK_STRATEGY='sentences' and CHUNK_OVERLAP_SENTENCES=0")
+    wide = windowed or bool(settings.RERANK_MODEL)
+    hits = get_vector_store(collection_name).similarity_search(
+        question, k=settings.RAG_CANDIDATES if wide else k)
+    if settings.RERANK_MODEL:
+        hits = rerank(question, hits, get_scorer(settings.RERANK_MODEL))
+    if windowed:
+        return expand_windows(hits, k=k, window=settings.RAG_WINDOW,
+                              fetch=partial(fetch_chunks, collection_name))
+    return hits[:k] if wide else hits
 
-    # Get scores from the CrossEncoder
-    scores = reranker.predict(cross_encoder_input)
 
-    # Combine documents with their scores
-    scored_documents = list(zip(documents, scores))
+def build_context(docs: list[Document]) -> str:
+    return "".join(f"\n[Chunk {d.metadata.get('chunk_id')}]\n{d.page_content}\n" for d in docs)
 
-    # Sort documents based on scores in descending order
-    scored_documents.sort(key=lambda x: x[1], reverse=True)
 
-    # Select top_k documents
-    top_documents = [doc for doc, score in scored_documents[:top_k]]
-
-    return top_documents
+def generate(question: str, docs: list[Document], llm=None) -> str:
+    return str((llm or get_llm()).invoke(build_prompt(build_context(docs), question)))
 
 
 def ask_question(question):
-    hybrid_retriever = build_hybrid_retriever()
-    hybrid_docs = hybrid_retriever.invoke(question)
-                            
-    if not hybrid_docs:
-        return {"question": question,
-                "answer": "在該文件中找不到相關參考資料。",
-                "sources": []
-                }
-    
-    relevant_docs = rerank_documents(question, hybrid_docs, top_k=5)
-    
+    relevant_docs = retrieve(question)
+
     if not relevant_docs:
         return {"question": question,
-                "answer": "在該文件中找不到相關參考資料。",
+                "answer": "No relevant reference material was found in the documents.",
                 "sources": []
                 }
-    
-    # add source information to the response
-    context = ""
-    sources = []
-    for idx, doc in enumerate(relevant_docs):
-        chunk_id = doc.metadata.get("chunk_id")
-        context += f"\n[Chunk {chunk_id}]\n{doc.page_content}\n"
-    
-        sources.append({
-            "filename": doc.metadata.get("source_audio") or
-                        doc.metadata.get("source"),
-            "chunk": chunk_id
-        })
 
-    prompt = build_prompt(context, question)
+    sources = [{"filename": d.metadata.get("source_audio") or d.metadata.get("source"),
+                "chunk": d.metadata.get("chunk_id")} for d in relevant_docs]
 
-    # Generate Answer using LLM
     try:
-        answer = str(llm.invoke(prompt))
-        return {
-            "question": question,
-            "answer": answer,
-            "sources": sources
-        }
+        answer = generate(question, relevant_docs)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Ollama 呼叫失敗: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Ollama call failed: {str(e)}")
+    return {"question": question, "answer": answer, "sources": sources}

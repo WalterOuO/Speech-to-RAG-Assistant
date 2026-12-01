@@ -1,6 +1,5 @@
 __pycache__
 .env
-chroma_langchain_db/**/*
 transcripts/**/*
 uploaded_audio/**/*
 file_status_db/**/*
@@ -9,3 +8,11 @@ count.py
 outputchunk.py
 .claude
 !**/.gitkeep
+.venv/
+# eval datasets are downloaded, not committed; only the acqpod README is tracked.
+# Ignore the datasets but track the README.
+eval/datasets/*
+!eval/datasets/acqpod/
+eval/datasets/acqpod/*
+!eval/datasets/acqpod/README.md
+

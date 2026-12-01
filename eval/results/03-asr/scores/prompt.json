@@ -1,0 +1,2658 @@
+{
+ "per_episode": {
+  "airbnb": {
+   "wer": 0.1982361663935066,
+   "sub": 1483,
+   "del": 535,
+   "ins": 3062,
+   "ref_words": 25626,
+   "pn_found": 340,
+   "pn_total": 378,
+   "pn_occ": 0.9296210363495746,
+   "pn_occ_found": 1202,
+   "pn_occ_total": 1293
+  },
+  "amazon_web_services": {
+   "wer": 0.13081163276943547,
+   "sub": 1151,
+   "del": 215,
+   "ins": 2075,
+   "ref_words": 26305,
+   "pn_found": 398,
+   "pn_total": 431,
+   "pn_occ": 0.9558258642765685,
+   "pn_occ_found": 1493,
+   "pn_occ_total": 1562
+  },
+  "amazoncom": {
+   "wer": 0.13954973277207586,
+   "sub": 1862,
+   "del": 617,
+   "ins": 3422,
+   "ref_words": 42286,
+   "pn_found": 668,
+   "pn_total": 733,
+   "pn_occ": 0.9189285714285714,
+   "pn_occ_found": 2573,
+   "pn_occ_total": 2800
+  },
+  "arena_show_part_ii_brooks_running_with_ceo_jim_weber": {
+   "wer": 0.24649859943977592,
+   "sub": 837,
+   "del": 321,
+   "ins": 1570,
+   "ref_words": 11067,
+   "pn_found": 238,
+   "pn_total": 270,
+   "pn_occ": 0.8939393939393939,
+   "pn_occ_found": 472,
+   "pn_occ_total": 528
+  },
+  "berkshire_hathaway_part_i": {
+   "wer": 0.1649443027781506,
+   "sub": 1361,
+   "del": 652,
+   "ins": 2903,
+   "ref_words": 29804,
+   "pn_found": 399,
+   "pn_total": 431,
+   "pn_occ": 0.952258064516129,
+   "pn_occ_found": 1476,
+   "pn_occ_total": 1550
+  },
+  "bitcoin": {
+   "wer": 0.1838778685336445,
+   "sub": 1494,
+   "del": 513,
+   "ins": 3666,
+   "ref_words": 30852,
+   "pn_found": 342,
+   "pn_total": 375,
+   "pn_occ": 0.9510135135135135,
+   "pn_occ_found": 1126,
+   "pn_occ_total": 1184
+  },
+  "costco": {
+   "wer": 0.1315657995536755,
+   "sub": 1175,
+   "del": 609,
+   "ins": 2166,
+   "ref_words": 30023,
+   "pn_found": 401,
+   "pn_total": 425,
+   "pn_occ": 0.9228278467350243,
+   "pn_occ_found": 1710,
+   "pn_occ_total": 1853
+  },
+  "disney_plus": {
+   "wer": 0.16428808496515102,
+   "sub": 1033,
+   "del": 279,
+   "ins": 2153,
+   "ref_words": 21091,
+   "pn_found": 393,
+   "pn_total": 423,
+   "pn_occ": 0.9595505617977528,
+   "pn_occ_found": 1708,
+   "pn_occ_total": 1780
+  },
+  "doordash": {
+   "wer": 0.17800860872967877,
+   "sub": 1396,
+   "del": 412,
+   "ins": 3196,
+   "ref_words": 28111,
+   "pn_found": 374,
+   "pn_total": 410,
+   "pn_occ": 0.9327354260089686,
+   "pn_occ_found": 1248,
+   "pn_occ_total": 1338
+  },
+  "enron": {
+   "wer": 0.10815387654878496,
+   "sub": 1093,
+   "del": 558,
+   "ins": 2181,
+   "ref_words": 35431,
+   "pn_found": 402,
+   "pn_total": 451,
+   "pn_occ": 0.9220923761825265,
+   "pn_occ_found": 1657,
+   "pn_occ_total": 1797
+  },
+  "ethereum_with_packy_mccormick": {
+   "wer": 0.1854570399588407,
+   "sub": 1501,
+   "del": 331,
+   "ins": 3575,
+   "ref_words": 29155,
+   "pn_found": 416,
+   "pn_total": 457,
+   "pn_occ": 0.9345314505776636,
+   "pn_occ_found": 1456,
+   "pn_occ_total": 1558
+  },
+  "ftx_with_sam_bankmanfried_mario_gabriele": {
+   "wer": 0.20251587993523476,
+   "sub": 904,
+   "del": 229,
+   "ins": 2119,
+   "ref_words": 16058,
+   "pn_found": 208,
+   "pn_total": 239,
+   "pn_occ": 0.9013035381750466,
+   "pn_occ_found": 484,
+   "pn_occ_total": 537
+  },
+  "lvmh": {
+   "wer": 0.11763843266072267,
+   "sub": 1510,
+   "del": 501,
+   "ins": 2000,
+   "ref_words": 34096,
+   "pn_found": 464,
+   "pn_total": 514,
+   "pn_occ": 0.9146942800788954,
+   "pn_occ_found": 1855,
+   "pn_occ_total": 2028
+  },
+  "nintendos_origins": {
+   "wer": 0.11571419950515961,
+   "sub": 1221,
+   "del": 245,
+   "ins": 2369,
+   "ref_words": 33142,
+   "pn_found": 469,
+   "pn_total": 497,
+   "pn_occ": 0.968895078922934,
+   "pn_occ_found": 2087,
+   "pn_occ_total": 2154
+  },
+  "nvidia_part_i_the_gpu_company_19932006": {
+   "wer": 0.1852960034195341,
+   "sub": 888,
+   "del": 666,
+   "ins": 1914,
+   "ref_words": 18716,
+   "pn_found": 265,
+   "pn_total": 316,
+   "pn_occ": 0.9016715830875123,
+   "pn_occ_found": 917,
+   "pn_occ_total": 1017
+  },
+  "nvidia_part_ii_the_machine_learning_company_20062022": {
+   "wer": 0.18289410004839632,
+   "sub": 1307,
+   "del": 1128,
+   "ins": 1722,
+   "ref_words": 22729,
+   "pn_found": 306,
+   "pn_total": 356,
+   "pn_occ": 0.8982584784601283,
+   "pn_occ_found": 980,
+   "pn_occ_total": 1091
+  },
+  "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": {
+   "wer": 0.10992371779097972,
+   "sub": 1023,
+   "del": 237,
+   "ins": 1867,
+   "ref_words": 28447,
+   "pn_found": 335,
+   "pn_total": 367,
+   "pn_occ": 0.9404060248853962,
+   "pn_occ_found": 1436,
+   "pn_occ_total": 1527
+  },
+  "peloton": {
+   "wer": 0.17029985721085197,
+   "sub": 1082,
+   "del": 262,
+   "ins": 2234,
+   "ref_words": 21010,
+   "pn_found": 277,
+   "pn_total": 309,
+   "pn_occ": 0.9291338582677166,
+   "pn_occ_found": 944,
+   "pn_occ_total": 1016
+  },
+  "porsche_with_doug_demuro": {
+   "wer": 0.17974727567818224,
+   "sub": 1650,
+   "del": 754,
+   "ins": 3798,
+   "ref_words": 34504,
+   "pn_found": 482,
+   "pn_total": 521,
+   "pn_occ": 0.9389010989010989,
+   "pn_occ_found": 2136,
+   "pn_occ_total": 2275
+  },
+  "qualcomm": {
+   "wer": 0.1679993266560054,
+   "sub": 1484,
+   "del": 298,
+   "ins": 2210,
+   "ref_words": 23762,
+   "pn_found": 387,
+   "pn_total": 424,
+   "pn_occ": 0.9220973782771535,
+   "pn_occ_found": 1231,
+   "pn_occ_total": 1335
+  },
+  "renaissance_technologies": {
+   "wer": 0.10692853246044735,
+   "sub": 926,
+   "del": 475,
+   "ins": 1931,
+   "ref_words": 31161,
+   "pn_found": 363,
+   "pn_total": 395,
+   "pn_occ": 0.9209039548022598,
+   "pn_occ_found": 1304,
+   "pn_occ_total": 1416
+  },
+  "spacex": {
+   "wer": 0.19675187471516759,
+   "sub": 1086,
+   "del": 264,
+   "ins": 3399,
+   "ref_words": 24137,
+   "pn_found": 398,
+   "pn_total": 426,
+   "pn_occ": 0.9450222882615156,
+   "pn_occ_found": 1272,
+   "pn_occ_total": 1346
+  },
+  "the_electronic_arts_ipo_with_trip_hawkins": {
+   "wer": 0.16969263759828448,
+   "sub": 1026,
+   "del": 394,
+   "ins": 2141,
+   "ref_words": 20985,
+   "pn_found": 365,
+   "pn_total": 400,
+   "pn_occ": 0.9541213063763608,
+   "pn_occ_found": 1227,
+   "pn_occ_total": 1286
+  },
+  "the_nba": {
+   "wer": 0.18049386433787548,
+   "sub": 1365,
+   "del": 669,
+   "ins": 2761,
+   "ref_words": 26566,
+   "pn_found": 520,
+   "pn_total": 564,
+   "pn_occ": 0.9487738419618529,
+   "pn_occ_found": 1741,
+   "pn_occ_total": 1835
+  },
+  "visa": {
+   "wer": 0.11866518594761505,
+   "sub": 1307,
+   "del": 301,
+   "ins": 2773,
+   "ref_words": 36919,
+   "pn_found": 355,
+   "pn_total": 386,
+   "pn_occ": 0.9171044950379451,
+   "pn_occ_found": 1571,
+   "pn_occ_total": 1713
+  },
+  "walmart": {
+   "wer": 0.11825377788438475,
+   "sub": 956,
+   "del": 541,
+   "ins": 1954,
+   "ref_words": 29183,
+   "pn_found": 401,
+   "pn_total": 429,
+   "pn_occ": 0.9506915213469633,
+   "pn_occ_found": 1581,
+   "pn_occ_total": 1663
+  },
+  "whatsapp": {
+   "wer": 0.17728292767132747,
+   "sub": 724,
+   "del": 201,
+   "ins": 2156,
+   "ref_words": 17379,
+   "pn_found": 317,
+   "pn_total": 349,
+   "pn_occ": 0.9349376114081996,
+   "pn_occ_found": 1049,
+   "pn_occ_total": 1122
+  }
+ },
+ "total": {
+  "wer": 0.15423755567603922,
+  "pn_found": 10283,
+  "pn_total": 11276,
+  "pn_occ": 0.9342921879617772,
+  "pn_occ_found": 37936,
+  "pn_occ_total": 40604,
+  "kw_found": 130,
+  "kw_total": 156,
+  "kw_found_in_reference": 131,
+  "missed_terms": {
+   "airbnb": [
+    "alltrails",
+    "andrew",
+    "bamboo",
+    "brannan",
+    "breakfasts",
+    "bs",
+    "bélo",
+    "capn",
+    "coie",
+    "critbun",
+    "critbuns",
+    "doordashs",
+    "eakman",
+    "games",
+    "hart",
+    "homemobil",
+    "ideos",
+    "incorporate",
+    "ip",
+    "ipoed",
+    "iv",
+    "jawed",
+    "kan",
+    "laurence",
+    "lin",
+    "lindel",
+    "moggridge",
+    "oneworld",
+    "peloton",
+    "perkins",
+    "rabois",
+    "rahul",
+    "rausch",
+    "samwer",
+    "samwers",
+    "spam",
+    "tosi",
+    "wilkinson"
+   ],
+   "amazon_web_services": [
+    "acoda",
+    "acs",
+    "awses",
+    "baron",
+    "berkshire",
+    "brier",
+    "brinton",
+    "charlie",
+    "chenyi",
+    "collin",
+    "eberhard",
+    "faqs",
+    "fridmans",
+    "galli",
+    "grahams",
+    "hathaway",
+    "inferentia",
+    "kaphan",
+    "kimmey",
+    "lab26",
+    "lamda",
+    "miller",
+    "october",
+    "pr",
+    "rosenthal",
+    "selipsky",
+    "stevie",
+    "tegus",
+    "telnet",
+    "trainium",
+    "wanda",
+    "wilke",
+    "yegge"
+   ],
+   "amazoncom": [
+    "acoda",
+    "appletalk",
+    "asins",
+    "august",
+    "backrub",
+    "block",
+    "blodget",
+    "bloomington",
+    "bookseller",
+    "brinton",
+    "cadabra",
+    "dalzel",
+    "dalzels",
+    "drmed",
+    "echos",
+    "fe",
+    "fleishman",
+    "froogle",
+    "fundrise",
+    "gaap",
+    "galli",
+    "gise",
+    "godel",
+    "hofstadter",
+    "institute",
+    "jeffery",
+    "jenson",
+    "junglee",
+    "kaphan",
+    "kilar",
+    "kilars",
+    "ks",
+    "lab126",
+    "mackenzies",
+    "mauboussin",
+    "mccaw",
+    "megan",
+    "netbenchmark",
+    "nic",
+    "nouveau",
+    "nzss",
+    "omidyar",
+    "optimizely",
+    "pacific",
+    "pagerank",
+    "paul",
+    "pérez",
+    "rams",
+    "salesianum",
+    "sculley",
+    "shels",
+    "shriram",
+    "simon",
+    "sodo",
+    "stewart",
+    "supercenters",
+    "tarpenning",
+    "telnet",
+    "tims",
+    "tuesday",
+    "vitalik",
+    "w",
+    "whiz",
+    "wilke",
+    "zoom"
+   ],
+   "arena_show_part_ii_brooks_running_with_ceo_jim_weber": [
+    "adrenalin",
+    "american",
+    "banco",
+    "brook",
+    "burke",
+    "cacioppo",
+    "chenyi",
+    "christina",
+    "coles",
+    "ebita",
+    "footlocker",
+    "gdpr",
+    "hey",
+    "hipaa",
+    "inter",
+    "inters",
+    "joao",
+    "jock",
+    "latin",
+    "mapmyrun",
+    "menin",
+    "q",
+    "rockey",
+    "runhappy",
+    "salomon",
+    "sims",
+    "smb",
+    "softbank",
+    "spitz",
+    "vigano",
+    "vouch",
+    "watersports"
+   ],
+   "berkshire_hathaway_part_i": [
+    "amexs",
+    "angelis",
+    "buffets",
+    "capchase",
+    "combs",
+    "counsyl",
+    "cowen",
+    "davids",
+    "englands",
+    "faqs",
+    "fifty",
+    "furgeson",
+    "hathaways",
+    "horacio",
+    "internet",
+    "kahnemans",
+    "leila",
+    "mad",
+    "mt",
+    "munich",
+    "r",
+    "re",
+    "ribbit",
+    "saas",
+    "salomon",
+    "svb",
+    "thousand",
+    "tinys",
+    "valley",
+    "vouch",
+    "yc",
+    "zoom"
+   ],
+   "bitcoin": [
+    "andrew",
+    "andrews",
+    "capchase",
+    "capitol",
+    "dfj",
+    "dribble",
+    "ehrsam",
+    "hanyecz",
+    "index",
+    "jeremy",
+    "karpeles",
+    "mackintosh",
+    "matts",
+    "middesk",
+    "munich",
+    "neighbor",
+    "pdfs",
+    "pokémon",
+    "popshop",
+    "ppp",
+    "r",
+    "re",
+    "ribbit",
+    "savarin",
+    "silicon",
+    "smokedtoomuch",
+    "techcrunch",
+    "tor",
+    "valley",
+    "vouch",
+    "wilkinson",
+    "ycombinator",
+    "zack"
+   ],
+   "costco": [
+    "chick",
+    "crusoe",
+    "crusoes",
+    "cs",
+    "database",
+    "essentialism",
+    "facebook",
+    "february",
+    "flipkart",
+    "gerstner",
+    "giffon",
+    "go1",
+    "hyundai",
+    "kottke",
+    "marketplace",
+    "nzs",
+    "oracle",
+    "pms",
+    "press",
+    "raji",
+    "revolutionary",
+    "slocombe",
+    "tegus",
+    "vijaye"
+   ],
+   "disney_plus": [
+    "alladin",
+    "artists",
+    "bamtechnology",
+    "bank",
+    "buffet",
+    "center",
+    "chetan",
+    "chewse",
+    "convoy",
+    "director",
+    "dsineys",
+    "foxs",
+    "hardman",
+    "hertz",
+    "ivejust",
+    "lewis",
+    "macs",
+    "mad",
+    "mbc",
+    "moffetnathanson",
+    "nbcuniversal",
+    "newman",
+    "puttagunta",
+    "q",
+    "robertson",
+    "roone",
+    "silicon",
+    "svb",
+    "svbs",
+    "toonworks"
+   ],
+   "doordash": [
+    "alltrails",
+    "andrew",
+    "appeton",
+    "bamboo",
+    "bamboos",
+    "barcott",
+    "canwests",
+    "coatue",
+    "coie",
+    "cvs",
+    "dasherswhat",
+    "fundamental",
+    "girlies",
+    "guillon",
+    "helmar",
+    "ipoed",
+    "jis",
+    "kentacohuts",
+    "kokonas",
+    "macaron",
+    "macarons",
+    "mancherry",
+    "meme",
+    "patxis",
+    "rabois",
+    "rovercom",
+    "samberg",
+    "sv",
+    "tinys",
+    "tock",
+    "tuck",
+    "ubereats",
+    "w2",
+    "wifi",
+    "wilkinson",
+    "xu"
+   ],
+   "enron": [
+    "andersen",
+    "andersens",
+    "apis",
+    "azurix",
+    "bahamian",
+    "brex",
+    "cacioppo",
+    "calacanis",
+    "chewco",
+    "christina",
+    "cities",
+    "dynegy",
+    "enronland",
+    "espn",
+    "fintech",
+    "fundrise",
+    "gdpr",
+    "ghost",
+    "gusto",
+    "hipaa",
+    "iii",
+    "intertek",
+    "ipoing",
+    "iv",
+    "jcal",
+    "jedi1",
+    "jedi2",
+    "jessica",
+    "k",
+    "kopper",
+    "koppers",
+    "lea",
+    "lehmann",
+    "miller",
+    "olsen",
+    "oraluxe",
+    "pai",
+    "politico",
+    "q",
+    "quickbooks",
+    "sachss",
+    "sherron",
+    "shopify",
+    "spyros",
+    "stripe",
+    "supreme",
+    "ter",
+    "ubs",
+    "waseem"
+   ],
+   "ethereum_with_packy_mccormick": [
+    "aberlards",
+    "alisie",
+    "camila",
+    "capchase",
+    "d",
+    "di",
+    "dmitry",
+    "etherium",
+    "etheruem",
+    "federa",
+    "hdp",
+    "iorio",
+    "ipoed",
+    "januarys",
+    "jeremy",
+    "leeroy",
+    "lindyness",
+    "mac",
+    "mccormik",
+    "meituan",
+    "neal",
+    "netscape",
+    "nierautomata",
+    "os",
+    "packy",
+    "patel",
+    "plato",
+    "pryor",
+    "rth",
+    "slockit",
+    "spankchain",
+    "stephenson",
+    "stephensons",
+    "stryver",
+    "szabo",
+    "thiel",
+    "topshot",
+    "vouch",
+    "wanda",
+    "wilcke",
+    "zach"
+   ],
+   "ftx_with_sam_bankmanfried_mario_gabriele": [
+    "daher",
+    "expeditions",
+    "fi",
+    "fyi",
+    "gisele",
+    "index",
+    "instagram",
+    "iron",
+    "jessica",
+    "kwon",
+    "lisbon",
+    "lithuanian",
+    "mckellar",
+    "nord",
+    "nordvpn",
+    "oakman",
+    "packy",
+    "pe",
+    "pnl",
+    "ripple",
+    "rosenthal",
+    "samani",
+    "solana",
+    "spf",
+    "stripe",
+    "twenty",
+    "vpn",
+    "waseem",
+    "web",
+    "wi",
+    "yup"
+   ],
+   "lvmh": [
+    "agache",
+    "alexandres",
+    "alexandria",
+    "android",
+    "anu",
+    "api",
+    "b2b",
+    "belmond",
+    "berge",
+    "bernardo",
+    "bryan",
+    "burrough",
+    "cameo",
+    "combinator",
+    "daher",
+    "eiting",
+    "francoise",
+    "freres",
+    "fu",
+    "hariharan",
+    "hautes",
+    "jacob",
+    "jake",
+    "khaite",
+    "lazar",
+    "lelong",
+    "loewe",
+    "marche",
+    "neckar",
+    "notion",
+    "peaudouce",
+    "pilots",
+    "pinault",
+    "revenuecat",
+    "rimowa",
+    "roederer",
+    "savinel",
+    "sdk",
+    "shopper",
+    "sole",
+    "soles",
+    "stripe",
+    "vijaye",
+    "vp",
+    "vsco",
+    "waseem",
+    "waseems",
+    "willot",
+    "willots",
+    "y"
+   ],
+   "nintendos_origins": [
+    "amex",
+    "b2b",
+    "d1",
+    "daher",
+    "federighi",
+    "fukui",
+    "gameboy",
+    "gdpr",
+    "hipaa",
+    "iv",
+    "meghan",
+    "pacman",
+    "razorblades",
+    "rosenfeld",
+    "russian",
+    "sakaguchi",
+    "schwarz",
+    "sekiryo",
+    "sheff",
+    "shikanojo",
+    "smb3",
+    "spacewar",
+    "syzygy",
+    "vijaye",
+    "visas",
+    "waseem",
+    "xyz",
+    "yamaguchi"
+   ],
+   "nvidia_part_i_the_gpu_company_19932006": [
+    "banco",
+    "becktolsheim",
+    "bird",
+    "bowls",
+    "cacioppo",
+    "camino",
+    "chenyi",
+    "christina",
+    "crysis",
+    "da",
+    "e",
+    "fd",
+    "ftx",
+    "gate",
+    "gdpr",
+    "geforces",
+    "globalfoundries",
+    "hipaa",
+    "hsun",
+    "ii",
+    "iii",
+    "inter",
+    "jen",
+    "joao",
+    "keynote",
+    "latam",
+    "lins",
+    "malachowsky",
+    "march",
+    "menin",
+    "mongo",
+    "o",
+    "og",
+    "palo",
+    "paulo",
+    "priem",
+    "rippetoe",
+    "rosenthal",
+    "rr",
+    "saas",
+    "saturday",
+    "shu",
+    "solana",
+    "sparcstation",
+    "twilio",
+    "union",
+    "usv",
+    "vinci",
+    "wars",
+    "web",
+    "whereto"
+   ],
+   "nvidia_part_ii_the_machine_learning_company_20062022": [
+    "adreno",
+    "america",
+    "ar",
+    "arena",
+    "berkshire",
+    "brooks",
+    "bryan",
+    "cacioppo",
+    "cerberus",
+    "cerbrus",
+    "certification",
+    "chenyi",
+    "christina",
+    "coca",
+    "cola",
+    "compliance",
+    "epl",
+    "faang",
+    "gdpr",
+    "geforces",
+    "geoff",
+    "gp",
+    "hipaa",
+    "icera",
+    "jenny",
+    "jim",
+    "krizhevsky",
+    "latin",
+    "mobizen",
+    "ncs",
+    "nestle",
+    "north",
+    "paulo",
+    "pitchbook",
+    "pm",
+    "pr",
+    "q",
+    "rsvp",
+    "rsvpd",
+    "shu",
+    "sutskever",
+    "tiktok",
+    "url",
+    "vouch",
+    "vtex",
+    "walmart",
+    "washington",
+    "weber",
+    "wintel",
+    "x"
+   ],
+   "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": [
+    "agpu",
+    "ais",
+    "ancients",
+    "andrej",
+    "ang",
+    "blinkist",
+    "chenyi",
+    "cowos",
+    "crusoes",
+    "demiro",
+    "etzioni",
+    "fu",
+    "gary",
+    "go1",
+    "ii",
+    "iii",
+    "jenssens",
+    "kai",
+    "kasparov",
+    "krizhevsky",
+    "lacun",
+    "lee",
+    "lochmiller",
+    "melanox",
+    "oren",
+    "porsche",
+    "sandhill",
+    "semianalysis",
+    "sutskever",
+    "trainium",
+    "uvcs",
+    "yann"
+   ],
+   "peloton": [
+    "additions",
+    "affirms",
+    "aicpa",
+    "ally",
+    "brazil",
+    "brazils",
+    "cacioppo",
+    "denis",
+    "eck",
+    "fixel",
+    "gabriele",
+    "gdpr",
+    "geico",
+    "hipaa",
+    "interactivecorp",
+    "k",
+    "kyriazi",
+    "latam",
+    "latin",
+    "melas",
+    "noom",
+    "olist",
+    "paulo",
+    "pleasants",
+    "saas",
+    "shu",
+    "sirius",
+    "softbank",
+    "superbowl",
+    "trichordist",
+    "vouch",
+    "xm"
+   ],
+   "porsche_with_doug_demuro": [
+    "alexanders",
+    "andrew",
+    "avlok",
+    "benzs",
+    "beratungen",
+    "berkshire",
+    "butzi",
+    "chernin",
+    "christina",
+    "citroen",
+    "citroens",
+    "crv",
+    "daher",
+    "europeans",
+    "fahzeugbau",
+    "franken",
+    "godel",
+    "hathaway",
+    "hirst",
+    "jaguars",
+    "karl",
+    "karmann",
+    "konstruktionen",
+    "ludvigsen",
+    "metalab",
+    "mit",
+    "ogs",
+    "piech",
+    "por",
+    "resortpass",
+    "rimowa",
+    "seventy",
+    "spyders",
+    "warren",
+    "waseem",
+    "whistlindiesel",
+    "wiedekings",
+    "wilkinson",
+    "x0x"
+   ],
+   "qualcomm": [
+    "airpods",
+    "amon",
+    "anatolys",
+    "apis",
+    "berkshirebecause",
+    "cingular",
+    "doordash",
+    "ericssons",
+    "flarion",
+    "fundrise",
+    "gusto",
+    "hoag",
+    "jammin",
+    "jeff",
+    "jessica",
+    "lindsay",
+    "linkabits",
+    "macom",
+    "mandl",
+    "marc",
+    "max",
+    "mccaw",
+    "miller",
+    "mollenkopf",
+    "mutiny",
+    "nilay",
+    "nynex",
+    "omnitracs",
+    "pro",
+    "senra",
+    "shopify",
+    "stripe",
+    "tsm",
+    "ucsf",
+    "waseem",
+    "zack",
+    "zeigfried"
+   ],
+   "renaissance_technologies": [
+    "api",
+    "ax",
+    "axs",
+    "bjerre",
+    "buffet",
+    "chatgpt",
+    "christina",
+    "colombian",
+    "fred",
+    "gdpr",
+    "granade",
+    "hermès",
+    "hipaa",
+    "jp",
+    "kopelman",
+    "lippe",
+    "lotte",
+    "luddy",
+    "marshas",
+    "microsofts",
+    "mini",
+    "moneymetrics",
+    "nvidias",
+    "payments",
+    "point72",
+    "sand",
+    "shen",
+    "shiing",
+    "straus",
+    "sutskever",
+    "treasury",
+    "wegovy"
+   ],
+   "spacex": [
+    "airforce",
+    "ann",
+    "ashlee",
+    "bank",
+    "branson",
+    "corp",
+    "croix",
+    "cubesat",
+    "dave",
+    "defenses",
+    "hart",
+    "hoverslam",
+    "ii",
+    "isiah",
+    "karman",
+    "kim",
+    "kwajalein",
+    "mauboussin",
+    "millenium",
+    "mueller",
+    "octaweb",
+    "omelek",
+    "quinn",
+    "richard",
+    "roelof",
+    "sonsini",
+    "svb",
+    "wilson"
+   ],
+   "the_electronic_arts_ipo_with_trip_hawkins": [
+    "allison",
+    "ayrton",
+    "borneo",
+    "brook",
+    "brøderbund",
+    "carlston",
+    "caufield",
+    "coie",
+    "coin",
+    "dnd",
+    "endgame",
+    "handy",
+    "lj",
+    "marble",
+    "markkula",
+    "matic",
+    "md",
+    "nitchals",
+    "o",
+    "op",
+    "picassos",
+    "s1",
+    "sculley",
+    "sec",
+    "sevin",
+    "shack",
+    "slack",
+    "strat",
+    "thanks",
+    "tripoh",
+    "twitterrific",
+    "unsure",
+    "wigginton",
+    "woah",
+    "woz"
+   ],
+   "the_nba": [
+    "acquire",
+    "ahl",
+    "alltrails",
+    "andrew",
+    "armys",
+    "bamboo",
+    "bamtech",
+    "berkeleys",
+    "bridgeman",
+    "capitols",
+    "coie",
+    "curt",
+    "dwyane",
+    "erving",
+    "florida",
+    "gameday",
+    "jokić",
+    "landefeld",
+    "lew",
+    "lukas",
+    "mac",
+    "mariners",
+    "maverick",
+    "nba2k",
+    "nicks",
+    "pera",
+    "perkins",
+    "pfizer",
+    "q",
+    "roone",
+    "russels",
+    "saint",
+    "scotia",
+    "stewart",
+    "sweeny",
+    "thorndike",
+    "tiger",
+    "tiny",
+    "toni",
+    "tuner",
+    "ubiquiti",
+    "vcs",
+    "vinnie",
+    "wilkinson"
+   ],
+   "visa": [
+    "ahram",
+    "bankamericard",
+    "bankamericards",
+    "blinkist",
+    "conveniendum",
+    "crusoe",
+    "crusoes",
+    "detulian",
+    "eidelson",
+    "fednow",
+    "go1",
+    "hock",
+    "hocks",
+    "hood",
+    "ibanco",
+    "infiniband",
+    "isp",
+    "jc",
+    "moffett",
+    "oneworld",
+    "patreons",
+    "penneys",
+    "pfizer",
+    "podjarny",
+    "prosperadum",
+    "robin",
+    "rugged",
+    "snyk",
+    "stratechery",
+    "unionpay",
+    "valet"
+   ],
+   "walmart": [
+    "akio",
+    "bentonvilles",
+    "builders",
+    "cate",
+    "coast",
+    "colombia",
+    "fundrise",
+    "harrisons",
+    "index",
+    "junglee",
+    "kosmix",
+    "lore",
+    "mcmillon",
+    "miller",
+    "morita",
+    "nzs",
+    "officemax",
+    "penney",
+    "penneys",
+    "quidsi",
+    "ruskin",
+    "sequoia",
+    "sinegal",
+    "sinegals",
+    "twenties",
+    "venky",
+    "wal",
+    "waldenbooks"
+   ],
+   "whatsapp": [
+    "anavo",
+    "bandon",
+    "bartz",
+    "blackberries",
+    "café",
+    "chinas",
+    "cohler",
+    "dave",
+    "duns",
+    "editing",
+    "floatrides",
+    "flyknits",
+    "g",
+    "goetz",
+    "josé",
+    "kik",
+    "kortina",
+    "libras",
+    "meebo",
+    "qi",
+    "raymond",
+    "roston",
+    "shawn",
+    "solomennikov",
+    "sonsini",
+    "stewart",
+    "svb",
+    "ukranian",
+    "wsgr",
+    "wwdc08",
+    "yup",
+    "zuckerburg"
+   ]
+  }
+ },
+ "keywords": [
+  {
+   "qid": "q01",
+   "file_name": "airbnb",
+   "keywords": [
+    "December",
+    "$68"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q02",
+   "file_name": "airbnb",
+   "keywords": [
+    "Wimdu",
+    "Europe",
+    "Airbnb"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q03",
+   "file_name": "airbnb",
+   "keywords": [
+    "airbnb",
+    "airline industry",
+    "regional operators",
+    "market fragmentation"
+   ],
+   "in_asr": [
+    true,
+    true,
+    false,
+    false
+   ],
+   "in_reference": [
+    true,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "qid": "q04",
+   "file_name": "costco",
+   "keywords": [
+    "130 million"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q05",
+   "file_name": "costco",
+   "keywords": [
+    "Home Depot"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q06",
+   "file_name": "costco",
+   "keywords": [
+    "3 years"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q07",
+   "file_name": "lvmh",
+   "keywords": [
+    "Christian Dior",
+    "WW2"
+   ],
+   "in_asr": [
+    true,
+    false
+   ],
+   "in_reference": [
+    true,
+    false
+   ]
+  },
+  {
+   "qid": "q08",
+   "file_name": "lvmh",
+   "keywords": [
+    "15 million dollars"
+   ],
+   "in_asr": [
+    false
+   ],
+   "in_reference": [
+    false
+   ]
+  },
+  {
+   "qid": "q09",
+   "file_name": "lvmh",
+   "keywords": [
+    "Tiffany"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q10",
+   "file_name": "qualcomm",
+   "keywords": [
+    "expected message",
+    "transmission medium",
+    "noisier"
+   ],
+   "in_asr": [
+    false,
+    false,
+    false
+   ],
+   "in_reference": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "qid": "q11",
+   "file_name": "qualcomm",
+   "keywords": [
+    "Erwin Jacobs",
+    "Paul Jacobs",
+    "patent"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q12",
+   "file_name": "qualcomm",
+   "keywords": [
+    "Nokia",
+    "Finnish"
+   ],
+   "in_asr": [
+    true,
+    false
+   ],
+   "in_reference": [
+    true,
+    false
+   ]
+  },
+  {
+   "qid": "q13",
+   "file_name": "amazon_web_services",
+   "keywords": [
+    "2002",
+    "8 people",
+    "Amazon Web service",
+    "Collin"
+   ],
+   "in_asr": [
+    true,
+    true,
+    false,
+    false
+   ],
+   "in_reference": [
+    true,
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "qid": "q14",
+   "file_name": "amazon_web_services",
+   "keywords": [
+    "myth",
+    "excess capacity",
+    "AWS",
+    "amazon.com"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q15",
+   "file_name": "amazoncom",
+   "keywords": [
+    "cowboy boots",
+    "jacket"
+   ],
+   "in_asr": [
+    true,
+    false
+   ],
+   "in_reference": [
+    true,
+    false
+   ]
+  },
+  {
+   "qid": "q16",
+   "file_name": "amazoncom",
+   "keywords": [
+    "Van Horn",
+    "Texas"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q17",
+   "file_name": "amazoncom",
+   "keywords": [
+    "Juno",
+    "free email"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q18",
+   "file_name": "visa",
+   "keywords": [
+    "October 1968",
+    "Bank of America"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q19",
+   "file_name": "visa",
+   "keywords": [
+    "50%",
+    "net income margin"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q20",
+   "file_name": "visa",
+   "keywords": [
+    "Olympics"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q21",
+   "file_name": "nintendos_origins",
+   "keywords": [
+    "home video game console",
+    "arcade",
+    "personal home computer"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q22",
+   "file_name": "nintendos_origins",
+   "keywords": [
+    "Leave luck to heaven",
+    "hanafuda"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q23",
+   "file_name": "nintendos_origins",
+   "keywords": [
+    "Hiroshi Yamauchi"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q24",
+   "file_name": "renaissance_technologies",
+   "keywords": [
+    "one model",
+    "super small team",
+    "LPGP",
+    "carry"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q25",
+   "file_name": "renaissance_technologies",
+   "keywords": [
+    "Zeno's paradoxes"
+   ],
+   "in_asr": [
+    false
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q26",
+   "file_name": "renaissance_technologies",
+   "keywords": [
+    "128%"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q27",
+   "file_name": "spacex",
+   "keywords": [
+    "Tom Mueller"
+   ],
+   "in_asr": [
+    false
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q28",
+   "file_name": "spacex",
+   "keywords": [
+    "7000"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q29",
+   "file_name": "spacex",
+   "keywords": [
+    "0.02"
+   ],
+   "in_asr": [
+    false
+   ],
+   "in_reference": [
+    false
+   ]
+  },
+  {
+   "qid": "q30",
+   "file_name": "spacex",
+   "keywords": [
+    "Mars Oasis",
+    "plant",
+    "robot"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q31",
+   "file_name": "spacex",
+   "keywords": [
+    "100"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q32",
+   "file_name": "arena_show_part_ii_brooks_running_with_ceo_jim_weber",
+   "keywords": [
+    "Brooks Running",
+    "running segment",
+    "performance and technology"
+   ],
+   "in_asr": [
+    true,
+    false,
+    false
+   ],
+   "in_reference": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "qid": "q33",
+   "file_name": "arena_show_part_ii_brooks_running_with_ceo_jim_weber",
+   "keywords": [
+    "dedicated runners",
+    "specialized products",
+    "brand loyalty"
+   ],
+   "in_asr": [
+    false,
+    false,
+    false
+   ],
+   "in_reference": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "qid": "q34",
+   "file_name": "qualcomm",
+   "keywords": [
+    "Hedy",
+    "George Antheil",
+    "patent",
+    "military"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q35",
+   "file_name": "qualcomm",
+   "keywords": [
+    "88 keys",
+    "player piano",
+    "frequency"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q36",
+   "file_name": "qualcomm",
+   "keywords": [
+    "Trump administration",
+    "national security",
+    "hostile takeover"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q37",
+   "file_name": "porsche_with_doug_demuro",
+   "keywords": [
+    "911"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q38",
+   "file_name": "porsche_with_doug_demuro",
+   "keywords": [
+    "Lower Saxony"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q39",
+   "file_name": "doordash",
+   "keywords": [
+    "GSB",
+    "startup"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q40",
+   "file_name": "doordash",
+   "keywords": [
+    "Chloe"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q41",
+   "file_name": "doordash",
+   "keywords": [
+    "Leafly",
+    "marijuana"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q42",
+   "file_name": "walmart",
+   "keywords": [
+    "IBM"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q43",
+   "file_name": "walmart",
+   "keywords": [
+    "5%"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q44",
+   "file_name": "walmart",
+   "keywords": [
+    "77%"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q45",
+   "file_name": "nvidia_part_i_the_gpu_company_19932006",
+   "keywords": [
+    "bankrupt"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q46",
+   "file_name": "nvidia_part_i_the_gpu_company_19932006",
+   "keywords": [
+    "G-force",
+    "256"
+   ],
+   "in_asr": [
+    false,
+    true
+   ],
+   "in_reference": [
+    false,
+    true
+   ]
+  },
+  {
+   "qid": "q47",
+   "file_name": "nvidia_part_i_the_gpu_company_19932006",
+   "keywords": [
+    "Jensen",
+    "sales people"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q48",
+   "file_name": "peloton",
+   "keywords": [
+    "$1,200.00"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q49",
+   "file_name": "peloton",
+   "keywords": [
+    "39.6%",
+    "40%"
+   ],
+   "in_asr": [
+    false,
+    true
+   ],
+   "in_reference": [
+    false,
+    true
+   ]
+  },
+  {
+   "qid": "q50",
+   "file_name": "the_nba",
+   "keywords": [
+    "50%"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q51",
+   "file_name": "ethereum_with_packy_mccormick",
+   "keywords": [
+    "Macintosh",
+    "Mac OS",
+    "Photoshop",
+    "Slack"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q52",
+   "file_name": "ethereum_with_packy_mccormick",
+   "keywords": [
+    "Vitalik",
+    "1994",
+    "Russia",
+    "hyperinflation"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q53",
+   "file_name": "ethereum_with_packy_mccormick",
+   "keywords": [
+    "Gavin",
+    "Anthony",
+    "co-founder"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q54",
+   "file_name": "nvidia_part_ii_the_machine_learning_company_20062022",
+   "keywords": [
+    "80%",
+    "Nvidia"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q55",
+   "file_name": "nvidia_part_ii_the_machine_learning_company_20062022",
+   "keywords": [
+    "15%",
+    "error rate",
+    "university of Toronto"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q56",
+   "file_name": "nvidia_part_ii_the_machine_learning_company_20062022",
+   "keywords": [
+    "$8 billion",
+    "free cash flow"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q57",
+   "file_name": "nvidia_part_iii_the_dawn_of_the_ai_era_20222023",
+   "keywords": [
+    "RNN",
+    "sequential",
+    "context window"
+   ],
+   "in_asr": [
+    false,
+    true,
+    true
+   ],
+   "in_reference": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q58",
+   "file_name": "nvidia_part_iii_the_dawn_of_the_ai_era_20222023",
+   "keywords": [
+    "Jensen",
+    "2022",
+    "disappointing"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q59",
+   "file_name": "nvidia_part_iii_the_dawn_of_the_ai_era_20222023",
+   "keywords": [
+    "CUDA",
+    "unified interface",
+    "community"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q60",
+   "file_name": "bitcoin",
+   "keywords": [
+    "England"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q61",
+   "file_name": "bitcoin",
+   "keywords": [
+    "Ross Ulbricht",
+    "Arrested"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q62",
+   "file_name": "bitcoin",
+   "keywords": [
+    "yes"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q63",
+   "file_name": "bitcoin",
+   "keywords": [
+    "bitcoin",
+    "traditional financial markets",
+    "legitimacy"
+   ],
+   "in_asr": [
+    true,
+    false,
+    false
+   ],
+   "in_reference": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "qid": "q64",
+   "file_name": "berkshire_hathaway_part_i",
+   "keywords": [
+    "15 minutes"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q65",
+   "file_name": "berkshire_hathaway_part_i",
+   "keywords": [
+    "$175,000"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q66",
+   "file_name": "berkshire_hathaway_part_i",
+   "keywords": [
+    "Saturday",
+    "4 hours"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q67",
+   "file_name": "whatsapp",
+   "keywords": [
+    "Tencent"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q68",
+   "file_name": "whatsapp",
+   "keywords": [
+    "w00w00"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q69",
+   "file_name": "whatsapp",
+   "keywords": [
+    "Changing the app's name",
+    "growth hack"
+   ],
+   "in_asr": [
+    false,
+    true
+   ],
+   "in_reference": [
+    false,
+    true
+   ]
+  },
+  {
+   "qid": "q70",
+   "file_name": "disney_plus",
+   "keywords": [
+    "BAMTech"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q71",
+   "file_name": "disney_plus",
+   "keywords": [
+    "43%",
+    "No Confidence"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q72",
+   "file_name": "disney_plus",
+   "keywords": [
+    "COO",
+    "Capital Cities"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q73",
+   "file_name": "enron",
+   "keywords": [
+    "fucking smart"
+   ],
+   "in_asr": [
+    false
+   ],
+   "in_reference": [
+    false
+   ]
+  },
+  {
+   "qid": "q74",
+   "file_name": "enron",
+   "keywords": [
+    "Market-to-market",
+    "accounting"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    false,
+    true
+   ]
+  },
+  {
+   "qid": "q75",
+   "file_name": "enron",
+   "keywords": [
+    "September 11th"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q76",
+   "file_name": "enron",
+   "keywords": [
+    "Special purpose entities"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q77",
+   "file_name": "enron",
+   "keywords": [
+    "FTX"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  },
+  {
+   "qid": "q78",
+   "file_name": "ftx_with_sam_bankmanfried_mario_gabriele",
+   "keywords": [
+    "biggest crypto exchange",
+    "retail users",
+    "beyond crypto"
+   ],
+   "in_asr": [
+    true,
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q79",
+   "file_name": "the_electronic_arts_ipo_with_trip_hawkins",
+   "keywords": [
+    "Sophomore",
+    "high school"
+   ],
+   "in_asr": [
+    true,
+    true
+   ],
+   "in_reference": [
+    true,
+    true
+   ]
+  },
+  {
+   "qid": "q80",
+   "file_name": "the_electronic_arts_ipo_with_trip_hawkins",
+   "keywords": [
+    "Strat-O-Matic"
+   ],
+   "in_asr": [
+    true
+   ],
+   "in_reference": [
+    true
+   ]
+  }
+ ]
+}

@@ -1,0 +1,164 @@
+{
+  "airbnb": {
+    "audio_s": 9600.0,
+    "asr_s": 137.2,
+    "rtfx": 70.0,
+    "peak_vram_mib": 5335
+  },
+  "amazon_web_services": {
+    "audio_s": 9873.9,
+    "asr_s": 125.6,
+    "rtfx": 78.6,
+    "peak_vram_mib": 5335
+  },
+  "amazoncom": {
+    "audio_s": 15460.5,
+    "asr_s": 199.7,
+    "rtfx": 77.4,
+    "peak_vram_mib": 5335
+  },
+  "arena_show_part_ii_brooks_running_with_ceo_jim_weber": {
+    "audio_s": 4280.9,
+    "asr_s": 55.0,
+    "rtfx": 77.8,
+    "peak_vram_mib": 5335
+  },
+  "berkshire_hathaway_part_i": {
+    "audio_s": 11490.4,
+    "asr_s": 139.9,
+    "rtfx": 82.1,
+    "peak_vram_mib": 5335
+  },
+  "bitcoin": {
+    "audio_s": 11637.3,
+    "asr_s": 153.1,
+    "rtfx": 76.0,
+    "peak_vram_mib": 5335
+  },
+  "costco": {
+    "audio_s": 10859.2,
+    "asr_s": 137.3,
+    "rtfx": 79.1,
+    "peak_vram_mib": 5335
+  },
+  "disney_plus": {
+    "audio_s": 8281.4,
+    "asr_s": 108.2,
+    "rtfx": 76.5,
+    "peak_vram_mib": 5335
+  },
+  "doordash": {
+    "audio_s": 10788.1,
+    "asr_s": 144.7,
+    "rtfx": 74.6,
+    "peak_vram_mib": 5335
+  },
+  "enron": {
+    "audio_s": 12786.2,
+    "asr_s": 165.9,
+    "rtfx": 77.1,
+    "peak_vram_mib": 5335
+  },
+  "ethereum_with_packy_mccormick": {
+    "audio_s": 11043.6,
+    "asr_s": 138.1,
+    "rtfx": 79.9,
+    "peak_vram_mib": 5335
+  },
+  "ftx_with_sam_bankmanfried_mario_gabriele": {
+    "audio_s": 5762.5,
+    "asr_s": 73.6,
+    "rtfx": 78.3,
+    "peak_vram_mib": 5335
+  },
+  "lvmh": {
+    "audio_s": 12753.7,
+    "asr_s": 158.3,
+    "rtfx": 80.6,
+    "peak_vram_mib": 5335
+  },
+  "nintendos_origins": {
+    "audio_s": 12392.5,
+    "asr_s": 153.4,
+    "rtfx": 80.8,
+    "peak_vram_mib": 5335
+  },
+  "nvidia_part_i_the_gpu_company_19932006": {
+    "audio_s": 7216.9,
+    "asr_s": 89.0,
+    "rtfx": 81.1,
+    "peak_vram_mib": 5335
+  },
+  "nvidia_part_ii_the_machine_learning_company_20062022": {
+    "audio_s": 7941.1,
+    "asr_s": 101.5,
+    "rtfx": 78.2,
+    "peak_vram_mib": 5335
+  },
+  "nvidia_part_iii_the_dawn_of_the_ai_era_20222023": {
+    "audio_s": 10485.5,
+    "asr_s": 130.9,
+    "rtfx": 80.1,
+    "peak_vram_mib": 5335
+  },
+  "peloton": {
+    "audio_s": 8366.4,
+    "asr_s": 102.9,
+    "rtfx": 81.3,
+    "peak_vram_mib": 5335
+  },
+  "porsche_with_doug_demuro": {
+    "audio_s": 12170.5,
+    "asr_s": 165.2,
+    "rtfx": 73.7,
+    "peak_vram_mib": 5335
+  },
+  "qualcomm": {
+    "audio_s": 8874.5,
+    "asr_s": 117.1,
+    "rtfx": 75.8,
+    "peak_vram_mib": 5335
+  },
+  "renaissance_technologies": {
+    "audio_s": 11263.5,
+    "asr_s": 145.4,
+    "rtfx": 77.5,
+    "peak_vram_mib": 5335
+  },
+  "spacex": {
+    "audio_s": 9912.3,
+    "asr_s": 125.2,
+    "rtfx": 79.2,
+    "peak_vram_mib": 5335
+  },
+  "the_electronic_arts_ipo_with_trip_hawkins": {
+    "audio_s": 7464.3,
+    "asr_s": 95.1,
+    "rtfx": 78.5,
+    "peak_vram_mib": 5335
+  },
+  "the_nba": {
+    "audio_s": 10006.9,
+    "asr_s": 133.2,
+    "rtfx": 75.1,
+    "peak_vram_mib": 5335
+  },
+  "visa": {
+    "audio_s": 13435.5,
+    "asr_s": 168.7,
+    "rtfx": 79.6,
+    "peak_vram_mib": 5335
+  },
+  "walmart": {
+    "audio_s": 10854.4,
+    "asr_s": 137.7,
+    "rtfx": 78.8,
+    "peak_vram_mib": 5335
+  },
+  "whatsapp": {
+    "audio_s": 6726.3,
+    "asr_s": 87.7,
+    "rtfx": 76.7,
+    "peak_vram_mib": 5335
+  }
+}
