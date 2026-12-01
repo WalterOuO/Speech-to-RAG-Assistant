@@ -59,6 +59,17 @@ cat v4_edit.py >> build_v5.py
 # 在 deck-tools 裡：python build_v4.py v3.pptx v4.pptx && python build_v5.py v4.pptx v5.pptx
 ```
 
+## v6：在使用者手改的 v5 上加一頁
+
+使用者手改過 `docs/phison_interview_v5.pptx`，所以 v6 直接修改它，不從 v4 重建。`v5_edit.py` 在第 41 頁（initial prompt）後面新增補充頁「BM25 稀疏向量：TF 和 IDF 怎麼算」：先寫公式，再說明 TF 和 IDF 怎麼算，最後是 FastEmbed 產生向量的流程。開頭的 `expect` 會檢查第 17、41、42 頁的標題。
+
+```bash
+cat v3_head.py > build_v6.py
+sed -n 50,367p build3.py | sed 's/== "Evaluation"/== TITLE0/' >> build_v6.py
+cat v5_edit.py >> build_v6.py
+# 在 deck-tools 裡：python build_v6.py v5.pptx v6.pptx，輸出複製成 docs/phison_interview_v6.pptx
+```
+
 ## 規則
 
 - 原始簡報第 3–14 頁以外的頁面：文字和圖片不能改，只統一樣式。
