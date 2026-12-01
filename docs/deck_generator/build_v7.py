@@ -476,6 +476,12 @@ def tracker(s, current):
              anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, gap=0, name=f"step{i} label")
 
 
+# ---- 5: test count (309 passed in Docker, 2026-12-01)
+s = sl(5)
+num = next(sh for sh in s.shapes if sh.has_text_frame and sh.text_frame.text.strip() == "294")
+num.text_frame.paragraphs[0].runs[0].text = "309"
+rep(s, "目前 294 個測試", "目前 309 個測試")
+
 # ---- 6: steps 1–2; the maximum input moves to deployment (the dataset is not introduced yet)
 s = sl(6)
 set_title(s, "系統架構設計 1–2：需求與硬體預算")

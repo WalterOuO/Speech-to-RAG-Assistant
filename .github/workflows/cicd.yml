@@ -1,87 +1,69 @@
-name: CI/CD Pipeline
+name: CI
 
 on:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-and-test:
+  test:
     runs-on: ubuntu-latest
-
-    services:
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      # requirements.txt pulls torch and the CUDA wheels (several GB); free space on the runner first
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
+          cache-dependency-path: |
+            requirements.txt
+            eval/requirements.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest pytest-asyncio httpx pytest-cov
+          pip install -r requirements.txt -r eval/requirements.txt pytest pytest-cov
 
-      - name: Static Analysis (Linting)
-        run: |
-          # Basic check for syntax errors using python's compileall
-          python -m compileall .
+      - name: Syntax check
+        run: python -m compileall -q app eval tests frontend.py
 
-      - name: Run Tests
-        run: |
-          python -m pytest tests/ --cov=app
+      # No Redis, Qdrant server, Ollama, GPU or API key is needed: Celery runs eagerly, heavy models are
+      # mocked in tests/conftest.py and the vector store is tested against Qdrant's in-memory mode.
+      - name: Run tests
+        run: python -m pytest tests/ -p no:cacheprovider --cov=app --cov=eval --cov-report=term
 
   docker-build:
-    needs: build-and-test
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # the image is about 14 GB
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build Docker Image
+      - name: Build image (web, worker and frontend share it)
         uses: docker/build-push-action@v5
         with:
           context: .
-          push: false # Set to true and add registry auth if pushing to DockerHub/GHCR
-          tags: speech-rag:latest
-          load: true # Load image back into local docker daemon for verification
-
-  deploy:
-    # This job is a template for CD.
-    # Since the project uses docker-compose for self-hosting,
-    # the actual deployment usually happens via SSH or a CD agent on the target server.
-    needs: docker-build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deployment Notification
-        run: echo "Build and Test successful. Image is ready for deployment via docker-compose."
-      # Example SSH deployment (commented out):
-      # - name: Deploy via SSH
-      #   uses: appleboy/ssh-action@master
-      #   with:
-      #     host: ${{ secrets.HOST }}
-      #     username: ${{ secrets.USERNAME }}
-      #     key: ${{ secrets.SSH_KEY }}
-      #     script: |
-      #       cd /path/to/speech-rag
-      #       git pull origin main
-      #       docker compose up -d --build
+          push: false
+          tags: speech-rag:ci
