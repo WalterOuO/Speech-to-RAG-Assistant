@@ -504,15 +504,19 @@ t9 = table(s, 0.8, 1.68, 8.4, [
     ["LLM", "qwen3:8b\n（Q4_K_M）", "硬體：8B 量化後 5.23 GB，放得進 8 GB，能和 turbo 同時跑（不 OOM，溢出時提問變慢）；14B 約 9 GB，單獨就超過 8 GB", "顯存 5.77 GiB", "GPU", "最重，提問要快"],
     ["ASR", "whisper-large-v3-turbo", "表現：3b 實測的三個候選裡轉錄最準；硬體：三個候選裡顯存最省",
      ("顯存 2.6–3.2 GB（推算）；RAM 每小時 1.06 GB，隨時長成長", RED), "GPU", "轉錄量大，放 CPU 太慢"],
-    ["Reranker", "bge-reranker-base", "表現：cross-encoder 把問題和 chunk 一起讀，比只比向量的 embedding 準；"
-     "硬體：base 尺寸，CPU 每題 1.32 秒，在 2 秒門檻內", "RAM 約 1.6 GB", "CPU", "不和 qwen 搶 GPU"],
-    ["Embedding", "bge-small-en-v1.5", "表現：資料是英文 podcast，選英文專用模型；"
-     "硬體：3,340 萬參數、約 130 MB，CPU 每題 14 毫秒", "提問 RAM 0.6 GB；入庫顯存 0.3 GB", "CPU／GPU",
+    ["Reranker", "bge-reranker-base", "硬體：web 只剩約 1.3 GB 可加，v2-m3 這類大 reranker 要多約 1.2 GB，還會排擠 embedding，CPU 延遲也較高；"
+     "base 小一半，在 RAM 限制內延遲最低（CPU 每題 1.32 秒）", "RAM 約 1.6 GB", "CPU", "不和 qwen 搶 GPU"],
+    ["Embedding", "bge-small-en-v1.5", "表現：Harrier-270M 有機會更好，但 qwen 的 context 讓 chunk 最多約 500 token，長上下文優勢用不上；"
+     "硬體：bge-small 最小（約 130 MB）、CPU 每題 14 毫秒，也把 RAM 留給 reranker", "提問 RAM 0.6 GB；入庫顯存 0.3 GB", "CPU／GPU",
      "入庫在 worker 用 GPU；提問在 web 用 CPU"],
     ["BM25", "Qdrant/bm25\n（FastEmbed）", "表現：人名、公司名這類罕見詞要字面比對，dense 向量做不好；硬體：不是神經網路，只有斷詞和 hash",
      "RAM 增加 < 1 MiB", "CPU", "很輕，CPU 就夠"],
 ], col_w=[0.8, 1.35, 2.85, 1.35, 0.6, 1.45], size=8.5, head_size=9, row_h=0.55, bold_cols=(0,), left_cols=(0, 1, 2, 3, 5))
 t9.rows[0].height = Inches(0.34)
+rep(s, "embedding 用 bge-small 英文版，因為資料是英文 podcast。",
+    "embedding 用 bge-small 英文版。我評估過 Harrier-OSS-v1-270M 這類較新的模型，它有機會更好，但 qwen 的 context 只有 8K，前 5 名加前後段共 15 個 chunk，每個 chunk 最多約 500 token，長上下文的優勢發揮不了；不如選最小、最快的 bge-small，也把 web 的 RAM 留給 reranker。這部分是推估，細節在補充頁「換模型」。")
+rep(s, "reranker 是 cross-encoder，把問題和 chunk 一起讀，比單純比向量準；",
+    "reranker 選 bge-reranker-base：web 只剩約 1.3 GB 可以加，v2-m3 這類大 reranker 要多約 1.2 GB，還會排擠 embedding，在 CPU 上的延遲也比較高；base 小一半，在 RAM 限制內延遲最低。它是 cross-encoder，把問題和 chunk 一起讀，比單純比向量準；")
 rep(s, "每個元件要回答兩個問題：高峰用多少，用量是固定的還是會跟著輸入成長。",
     "每個元件交代三件事：選哪個模型、為什麼選它，從模型表現和硬體限制兩方面講；實測高峰用多少；放 GPU 還是 CPU。只有 turbo 的 RAM 會跟著輸入成長，所以標成紅色。")
 rep(s, "要和 turbo 輪流用 8 GB 顯卡，8B 是放得下的最大尺寸，14B 量化後約 9 GB 就放不下了；",
@@ -720,6 +724,69 @@ table(ns, 0.8, 1.62, 8.4, [["點子", "為什麼沒做"],
       col_w=[2.4, 6.0], size=11, head_size=11, row_h=0.5, bold_cols=(0,), left_cols=(0, 1))
 notes(ns, "\n".join(rejected + ["完整版 Contextual Retrieval 每個 chunk 都要叫一次 qwen，27 集大約要 4 小時，等於每上傳一集多等約 9 分鐘，還要佔用 GPU。HyDE 和 query 改寫每次提問都要多叫一次 qwen，回答時間大約變成兩倍。Metadata Pre-filtering：CR 沒滿分的 15 題裡，被別集擠掉的只有 3 題，而且題目不一定寫公司名，得先猜是哪一集，猜錯整題就救不回來。MMR 去重可能把同一集裡真正相關的段落去掉，傷到 Context Recall。"]))
 
+# ---- design steps reordered: sync/async (v7 slide 10) becomes step 3, right after 1–2, so web and worker are
+# introduced before the model-placement slide; model choice becomes step 4 (4a, 4b), measured placement step 5
+STEPS = ["需求", "硬體預算", "同步／非同步", "選模型", "實測配置"]
+
+
+def tracker(s, current):
+    """Five chips above the title; current steps yellow, finished steps soft yellow, later steps grey."""
+    for sh in [sh for sh in s.shapes if abs(sh.top / EMU - 0.16) < 0.02 and sh.height / EMU < 0.3]:
+        drop(sh)
+    w, gap = 1.62, 0.075
+    for i, label in enumerate(STEPS, start=1):
+        x = 0.8 + (i - 1) * (w + gap)
+        if i in current:
+            fill, color, bold = YELLOW, DARK, True
+        elif i < min(current):
+            fill, color, bold = YELLOW_SOFT, DARK, False
+        else:
+            fill, color, bold = ROW_ALT, MUTED, False
+        box(s, x, 0.16, w, 0.25, fill=fill, line=None, radius=0.5, name=f"step{i}")
+        text(s, x, 0.16, w, 0.25, [(f"{i}  {label}", {"bold": bold, "color": color})], size=8.5,
+             anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, gap=0, name=f"step{i} label")
+
+
+def badge_num(s, old, new):
+    hits = [sh for sh in s.shapes if sh.has_text_frame and sh.text_frame.text.strip() == old and sh.width / EMU < 0.4]
+    assert len(hits) == 1, (old, len(hits))
+    hits[0].text_frame.paragraphs[0].runs[0].text = new
+
+
+for n, cur in ((6, {1, 2}), (10, {3}), (7, {4}), (8, {4}), (9, {5})):
+    tracker(sl(n), cur)
+
+s = sl(6)
+rep(s, "→ 第 3 步在預算內選模型", "→ 第 4 步在預算內選模型")
+
+s = sl(10)
+set_title(s, "系統架構設計 3：切開同步和非同步路徑")
+badge_num(s, "5", "3")
+rep(s, "第 4 步：8 GB 顯卡一次只承受一個 turbo", "第 2 步：只有一張 8 GB 顯卡，一次只承受一個轉錄")
+rep(s, "第五步才輪到大家熟悉的架構元件，而它們都是從前面的約束推出來的。",
+    "第三步先把系統切成兩條路徑，這是從第一步的需求直接推出來的：提問不能等，上傳可以慢。大家熟悉的架構元件都是從這裡推出來的，web 和 worker 這兩個容器，後面放模型時也會用到。")
+rep(s, "worker 的 concurrency 設 1，因為 8 GB 顯卡一次只承受一個 turbo，多個上傳就排隊。",
+    "worker 的 concurrency 設 1，因為只有一張 8 GB 顯卡，一次只承受一個轉錄，多個上傳就排隊。")
+
+s = sl(7)
+set_title(s, "系統架構設計 4a：ASR 排行榜初選")
+rep(s, "第三步是在預算裡選模型，先選最關鍵的 ASR。", "第四步是在預算裡選模型，先選最關鍵的 ASR。")
+
+s = sl(8)
+set_title(s, "系統架構設計 4b：ASR 實測")
+
+s = sl(9)
+rep(s, "系統架構設計 4：先實測，再決定放哪裡", "系統架構設計 5：先實測，再決定放哪裡")
+badge_num(s, "4", "5")
+rep(s, "表現：3b 實測的三個候選裡轉錄最準", "表現：4b 實測的三個候選裡轉錄最準")
+rep(s, "第四步，把選出的模型逐一實測，再決定它放 GPU 還是 CPU。", "第五步，把選出的模型逐一實測，再決定它放 GPU 還是 CPU，也就是放進第三步的 web 還是 worker。")
+
+sld = prs.slides._sldIdLst
+order = list(sld)
+el10 = order[9]
+sld.remove(el10)
+order[5].addnext(el10)
+
 # ---- order: the new slide right after 55
 sld = prs.slides._sldIdLst
 ids = list(sld)
@@ -907,7 +974,7 @@ for el in reversed(ids[-5:]):
 
 final = list(prs.slides)
 assert len(final) == N0 + 8
-want = {9: "系統架構設計 4", 10: "系統架構設計 5", 18: "優化階段", 22: "ASR_opt 的拒答：baseline 與三個變體", 27: "retrieval_opt：先找出",
+want = {6: "系統架構設計 1–2", 7: "系統架構設計 3：切開同步", 8: "系統架構設計 4a", 9: "系統架構設計 4b", 10: "系統架構設計 5：先實測", 18: "優化階段", 22: "ASR_opt 的拒答：baseline 與三個變體", 27: "retrieval_opt：先找出",
         43: "系統實測：上傳期間提問的延遲", 44: "改進方向 1", 45: "改進方向 2", 57: "驗證：摘要要配上 reranker",
         58: "retrieval_opt 更多點子", 59: "換模型的前提", 60: "換模型：RAM 只夠換一個", 61: "換模型：chunk 長度",
         62: "換模型：牽制關係", 63: "換模型：目前硬體只能二選一"}
