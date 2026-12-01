@@ -48,7 +48,8 @@ expect = {9: "評估資料集", 18: "評估指標 2：RAGAS", 21: "data_opt：�
           24: "為什麼 qwen 拒答", 25: "關鍵發現", 26: "效果穩不穩", 27: "data_opt 的結論", 28: "retrieval_opt：先找出",
           29: "策略：對症", 30: "四個變體", 31: "retrieval_opt：各版本的分數", 32: "各功能的貢獻", 33: "和 baseline 比",
           34: "驗證：摘要要配上 reranker", 35: "retrieval_opt 的拒答", 36: "決定：retrieval_opt = V4", 41: "系統實測",
-          52: "data_opt：各版本在三組", 54: "專案總覽"}
+          52: "data_opt：各版本在三組", 54: "專案總覽", 4: "專案總覽", 8: "評估流程", 17: "評估指標 1：ASR",
+          19: "怎麼判斷是真的進步"}
 for n, t in expect.items():
     assert title_of(sl(n)).startswith(t), (n, title_of(sl(n)))
 
@@ -389,9 +390,152 @@ s.notes_slide.notes_text_frame.text = """這是第二個個人專案：用 vLLM 
 第二天是 Chunked Prefill，把長 prompt 每 2048 個 token 切一段做 prefill，和 decode 交錯執行。16K 的 prompt 每個 token 的間隔少 3%，總延遲少約 7 秒；但 8K 反而略慢，所以效果不大。
 第三天是 Automatic Prefix Caching。多個請求共用同一段前綴時，例如 system prompt 或 RAG 的 context，直接重用前綴的 KV cache。平均的首字延遲從 7.4 秒降到 0.83 秒，少了 89%，快取命中率 76%。這是三個技術裡效果最大的。"""
 
+# ======== review round 3
+# ---- 4: results list ASR_opt first, then retrieval_opt
+s = sl(4)
+drop_shapes(s, lambda sh: sh.has_text_frame and sh.text_frame.text.startswith("retrieval_opt = V4"))
+text(s, 6.65, 2.6, 2.45, 2.3, [
+    ("ASR_opt", {"bold": True, "size": 12, "color": DARK}),
+    ("逐字稿優化測不到好處 → 保留 baseline", {"size": 11}),
+    ("retrieval_opt = V4", {"bold": True, "size": 12, "color": DARK}),
+    ([("Context Precision ", {}), ("64.6% → 79.0%", {"bold": True})], {}),
+    ("+14.5 個百分點，唯一顯著的進步", {"size": 10, "color": MUTED}),
+    ([("拒答 ", {}), ("7 → 3 題", {"bold": True})], {}),
+], size=11, gap=4)
+s.notes_slide.notes_text_frame.text = """專案分三個面向。左邊是系統：前後端、背景轉錄、檢索和本機的 LLM。
+中間是評估：用 Acquired podcast 的 27 集和 70 題問答，ASR 看錯字率和專有名詞，RAG 用 RAGAS 的四個指標，每個比較都用成對 bootstrap 判斷是不是真的進步。
+右邊是成果，依優化的順序：先做 ASR 逐字稿的優化，測不到好處，所以保留 baseline；再做檢索的優化，選出 V4，Context Precision 從 64.6% 提升到 79.0%，是唯一統計上顯著的進步，拒答也從 7 題降到 3 題。"""
+
+# ---- 8: the flow shows the strategies only, not which version won
+s = sl(8)
+for sh in s.shapes:
+    if sh.has_text_frame:
+        for p in list(sh.text_frame.paragraphs):
+            if p.text.strip().startswith("→ 結果"):
+                p._p.getparent().remove(p._p)
+s.notes_slide.notes_text_frame.text = """評估分層進行，每一層只改一個環節，起點是上一層選出來的版本，這樣才知道進步是哪個改動帶來的。
+baseline 是產品原本的管線；ASR_opt 改逐字稿，試了轉錄提示、LLM 校正和刪廣告；retrieval_opt 改切段和檢索，試了句子切段、集名、摘要、reranker 和前後段視窗。每一層選出哪個版本，後面會依評估結果說明。"""
+
+# ---- 9: a heading for the exclusion table too
+text(sl(9), 0.8, 3.3, 4.6, 0.3, [("QA：排除 10 題的原因", {"bold": True, "size": 12, "color": DARK})])
+
+# ---- 17: mark what a person reviewed before freezing
+t = next(sh for sh in sl(17).shapes if sh.has_table).table
+for row in list(t.rows)[1:]:
+    name = row.cells[0].text_frame.text.strip()
+    if name == "WER":
+        set_cell(row.cells[1], "字詞錯誤率。先正規化：小寫、去標點、去口頭語；扣掉廣告、片頭片尾區段（人工審閱後凍結）")
+    if name == "答案關鍵詞召回":
+        set_cell(row.cells[1], "80 題標準答案的 156 個關鍵詞（LLM 起草、人工審閱後凍結），ASR 稿裡有沒有出現")
+sl(17).notes_slide.notes_text_frame.text += "\n有兩樣東西是人工審閱後才凍結的：WER 要扣掉的廣告、片頭片尾區段，是程式先找出對不上的長區段，我逐段確認是廣告或片頭片尾；答案關鍵詞是 LLM 先從標準答案起草，我審過再凍結。"
+
+# ---- 19: a worked example of the paired bootstrap; clearer episode-level wording
+s = sl(19)
+drop_shapes(s, lambda sh: sh.has_text_frame and sh.text_frame.text.startswith("每一題算「新版"))
+text(s, 0.8, 1.35, 4.25, 1.6, [
+    ("每一題算「新版 − 舊版」的差，同一題兩版比，題目難易互相抵銷", {"bullet": True}),
+    ("從 70 個差值有放回地抽 70 個、算平均，重複 1 萬次；取中間 95% 當信賴區間", {"bullet": True}),
+    ("整段 > 0 才算顯著進步，整段 < 0 才算顯著變差", {"bullet": True}),
+    ("和 baseline 比時改成整集一起抽：同一集的題目共用同一份逐字稿和索引，會一起變動", {"bullet": True}),
+], size=11, gap=3)
+text(s, 0.8, 3.0, 4.25, 0.3, [("實際計算：每題 V2 − V1 的 CR", {"bold": True, "size": 11, "color": DARK})])
+table(s, 0.8, 3.3, 4.25, [
+    ["差值", "題數", "題目"],
+    ["+100", "7", "q01、q28、q43、q46、q48、q60、q71"],
+    ["+50", "1", "q11"],
+    ["0", "60", "—"],
+    ["−50 / −100", "1 / 1", "q13 / q02"],
+], col_w=[0.95, 0.6, 2.7], row_h=0.25, size=9, head_size=9, left_cols=(2,), bold_cols=(0,))
+text(s, 0.8, 4.6, 4.3, 0.5, [
+    ("平均 = (7×100 + 50 − 50 − 100) ÷ 70 = +8.6", {"bold": True}),
+    ("重抽 1 萬次排序：第 2.5% 是 +0.7、第 97.5% 是 +16.4", {}),
+], size=10, gap=1)
+s.notes_slide.notes_text_frame.text = """平均高一點不代表真的進步，所以每個比較都用成對 bootstrap。每一題算新版減舊版，從這 70 個差值有放回地重抽 70 個、算平均，重複 1 萬次，取中間 95% 當信賴區間；整段大於 0 才算顯著進步。
+左下是實際計算。V2 對 V1 的 Context Recall，70 題裡 7 題進步 100 個百分點、1 題進步 50，60 題不變，2 題退步。平均是 600 除以 70，等於 +8.6。把重抽 1 萬次的平均排序，第 2.5% 是 +0.7、第 97.5% 是 +16.4，整段在 0 的右邊，所以顯著。
+和 baseline 比的時候，改成整集一起抽。同一集的題目用的是同一份逐字稿和同一批 chunk，切點一動，這幾題會一起變好或一起變差，不是互相獨立的。逐題抽會把它們當成獨立，區間太窄；整集一起抽，區間比較寬，但比較誠實。
+70 題的限制是只抓得到大約正負 9 個百分點以上的差距。"""
+
+# ---- 21: how initial_prompt reaches Whisper
+s = sl(21)
+for sh in s.shapes:
+    if sh.has_text_frame and sh.text_frame.text.startswith("轉錄時用 initial_prompt"):
+        set_cell(sh, "把「集名 + 詞表前 60 個名字」當 initial_prompt：Whisper 把它當成前一段的文字，接在每個 30 秒片段的解碼前面，讓解碼偏向這些拼法（上限 223 token）")
+        for r in sh.text_frame.paragraphs[0].runs:
+            r.font.size = Pt(10)
+s.notes_slide.notes_text_frame.text = """ASR_opt 做了四個實驗。prompt：把集名和詞表前 60 個名字組成一段文字，當成 Whisper 的 initial_prompt。Whisper 的解碼器本來就會參考前一段的文字，initial_prompt 就是放在那個位置；faster-whisper 的批次模式會把它接在每個 30 秒片段前面，所以解碼時會偏向提示裡的拼法。提示最多 223 個 token。
+llm：轉錄後讓 qwen 參考詞表校正拼字，字數變太多就退回原文。
+prompt_llm 是前兩個的組合。adcut 是刪廣告：贊助口播用規則切，其他宣傳交給 qwen 判斷。詞表只來自評估以外的 173 集，避免偷看答案。"""
+
+# ---- rule 1 slide: keep only the "no worse" clause
+s = sl(22)
+for sh in s.shapes:
+    if sh.has_text_frame and sh.text_frame.text.startswith("規則（看結果前凍結）"):
+        p = sh.text_frame.paragraphs[0]
+        p.runs[0].text = "規則（看結果前凍結）："
+        p.runs[1].text = "沒有變差：WER 上升 < 0.2 個百分點、專有名詞少對 ≤ 1 個、答案關鍵詞少對 0 個"
+
+# ---- paired comparison: adcut back as a reference row
+for row_pc in [pc]:
+    t = next(sh for sh in row_pc.shapes if sh.has_table)
+    tx, ty = t.left / EMU, t.top / EMU
+    t._element.getparent().remove(t._element)
+table(pc, tx, ty, 8.4, [
+    ["版本", "Context Recall", "Context Precision", "Faithfulness", "Answer Correctness", "顯著？"],
+    ["prompt", "−1.1\n[−8.9, +6.8]", "−1.8\n[−9.1, +5.5]", "−0.3\n[−9.1, +8.4]", "+2.1\n[−5.1, +9.2]", "無"],
+    ["llm", "−0.7\n[−2.1, +0.0]", "−0.5\n[−6.4, +5.4]", "+3.4\n[−3.1, +10.4]", "−2.7\n[−7.2, +1.1]", "無"],
+    ["prompt_llm", "−5.0\n[−14.3, +3.6]", "−5.4\n[−13.4, +2.8]", "+4.8\n[−4.4, +14.6]", "−1.6\n[−10.3, +7.0]", "無"],
+    ["adcut（沒過規則 1）", "−3.3\n[−10.7, +3.8]", "+0.9\n[−6.8, +8.5]", "−0.1\n[−10.3, +10.3]", "−2.6\n[−8.5, +3.1]", "無"],
+], col_w=[1.6, 1.45, 1.45, 1.35, 1.6, 0.95], row_h=0.5, size=11, head_size=10, left_cols=(0,), bold_cols=(0,))
+drop_shapes(pc, lambda sh: sh.has_text_frame and sh.text_frame.text.startswith("三個變體、四個指標"))
+text(pc, 0.8, 4.2, 8.4, 0.9, [
+    ("四個變體、四個指標的信賴區間都包含 0：和 baseline 分不出差別", {"bullet": True}),
+    ("區間寬約 12–20 個百分點，只代表分不出差別，不代表比較好；llm 的 CR 上限剛好是 0，在邊界上但不算顯著變差", {"bullet": True}),
+    ("adcut 沒通過規則 1，列出來只當參考；Faithfulness 不計兩邊任一邊拆不出陳述的題（66–67 題）", {"bullet": True}),
+], size=10, gap=3)
+pc.notes_slide.notes_text_frame.text = """這頁是四個變體和 baseline 逐題成對比較的結果。每格上面是平均差，下面是 95% 信賴區間。
+四個變體在四個指標上的信賴區間全部包含 0，也就是和 baseline 分不出差別。區間寬約 12 到 20 個百分點，代表 70 題的解析度有限，只能說分不出差別，不能說比較好。
+llm 的 Context Recall 區間上限剛好是 0，在邊界上，但不算顯著變差。adcut 沒有通過 ASR 指標，這裡列出來只當參考：它唯一平均上升的是 Context Precision，因為前 5 名裡的廣告 chunk 變少了，但幅度很小，也不顯著。"""
+
+# ---- ASR_opt conclusion: adcut back
+s = sl(27)
+drop_shapes(s, lambda sh: sh.top / EMU > 1.2 and not sh.is_placeholder)
+table(s, 0.8, 1.32, 8.4, [
+    ["變體", "ASR 指標（規則 1）", "和 baseline 成對比較", "交叉驗證：CR 三組的差", "交叉驗證：AC 三組的差"],
+    ["prompt", "通過；多對 0.32% 的專有名詞", "4 個指標都不顯著", "+9.4 / −8.7 / −4.3", "+1.7 / −1.7 / +6.2"],
+    ["llm", "通過；多對 0.25% 的專有名詞", "4 個指標都不顯著", "−2.1 / 0.0 / 0.0", "+0.2 / −1.1 / −7.3"],
+    ["prompt_llm", "通過；多對 0.47% 的專有名詞", "4 個指標都不顯著", "−2.1 / −4.3 / −8.7", "−1.4 / −5.9 / +2.6"],
+    ["adcut", ("未通過；專有名詞少對 150 個", RED), "4 個指標都不顯著", "+6.2 / −5.8 / −10.9", "−1.2 / −6.6 / 0.0"],
+], col_w=[1.2, 2.2, 1.7, 1.65, 1.65], row_h=0.36, size=10, head_size=10, left_cols=(0, 1, 2), bold_cols=(0,))
+box(s, 0.8, 3.35, 8.4, 1.7, fill=ROW_ALT)
+text(s, 0.95, 3.4, 8.1, 0.3, [("選 baseline 的理由", {"bold": True, "size": 12, "color": DARK})])
+text(s, 0.95, 3.72, 8.1, 1.3, [
+    ([("ASR 指標：", {"bold": True}), ("改善都在專有名詞出現次數的 0.5% 以內，答案關鍵詞幾乎沒變；adcut 連規則 1 都沒過", {})], {"bullet": True}),
+    ([("成對比較：", {"bold": True}), ("四個變體在 CR、CP、Faithfulness、AC 都和 baseline 分不出差別", {})], {"bullet": True}),
+    ([("交叉驗證：", {"bold": True}), ("三組的差正負不一，和切點洗牌的雜訊一致；只有 prompt_llm 的 CR 三組都是負的", {})], {"bullet": True}),
+    ([("成本：", {"bold": True}), ("baseline 最簡單，產品不需要集名，也不必多跑一次 qwen", {})], {"bullet": True}),
+], size=11, gap=3)
+s.notes_slide.notes_text_frame.text = """ASR_opt 的結論是保留 baseline，用三種證據判斷。
+第一是 ASR 指標：三個通過的變體改善都在專有名詞出現次數的 0.5% 以內，答案關鍵詞幾乎沒變，碰不到答案；adcut 連規則 1 都沒過，因為參考稿裡也有廣告，刪掉就被算成少對。
+第二是成對比較：四個變體在四個指標上都和 baseline 分不出差別。
+第三是交叉驗證：三組的差正負不一，例如 prompt 的 CR 是 +9.4、−8.7、−4.3，adcut 是 +6.2、−5.8、−10.9，和切點洗牌的雜訊一致；唯一三組同方向的是 prompt_llm 的 CR，而且是變差。
+既然沒有變體有可測得的好處，就選最簡單的 baseline：產品不需要集名，也不必多跑一次 qwen。"""
+
+# ---- 29: parent-child chunking among the rejected ideas
+s = sl(29)
+drop_shapes(s, lambda sh: sh.has_text_frame and sh.text_frame.text.startswith("刷掉的點子"))
+text(s, 0.8, 3.92, 8.4, 1.2, [
+    ("刷掉的點子", {"bold": True, "size": 11, "color": DARK}),
+    ("完整版 Contextual Retrieval：每個 chunk 叫一次 qwen，每集多約 9 分鐘", {"bullet": True}),
+    ("Parent-Child Chunking：小 chunk 檢索、回傳所屬的大段，要多維護一層父段；父段邊界固定，又回到切點問題。⑤ 前後段視窗零成本做到同樣的事", {"bullet": True}),
+    ("HyDE／query 改寫：提問時間約兩倍", {"bullet": True}),
+    ("Metadata Pre-filtering：38 題得先猜是哪一集，猜錯就救不回", {"bullet": True}),
+    ("MMR 去重：可能刪掉同集的相關段落", {"bullet": True}),
+], size=9.5, gap=0)
+s.notes_slide.notes_text_frame.text += "\n刷掉的點子裡還有 Parent-Child Chunking：用小 chunk 檢索，再把它所屬的大段交給 LLM。它要多維護一層父段，而且父段的邊界是固定的，又會回到切點的問題。⑤ 前後段視窗是用命中的 chunk 往前後各帶一段，等於一個以命中位置為中心的動態父段，不用多建索引，所以選它。"
+
 # ---- order
 N = len(S)
-order = (S[0:18] + [sl(26)] + S[18:22] + [ref, sc, pc, sl(25), sl(27), sl(28), sl(29), sl(30), sl(35), sl(31), sl(32), sl(33), sl(36)]
+order = (S[0:19] + [sl(26)] + S[19:22] + [ref, sc, pc, sl(25), sl(27), sl(28), sl(29), sl(30), sl(35), sl(31), sl(32), sl(33), sl(36)]
          + S[36:41] + [ct] + S[41:52] + [sl(34)] + S[52:N])
 drop = [sl(23), sl(24)]
 assert len(set(map(id, order))) == len(order) and len(order) == N - 2 + 4, (len(order), N)
