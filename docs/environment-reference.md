@@ -203,6 +203,11 @@ has the `nvidia` runtime, so `docker run --gpus all ...` exposes the GPU (verifi
   device memory is about 7.8 of 8.1 GB; asking right after an upload still worked (2026-11-28, 19 s), but
   transcribing and answering at the same moment can run out of memory. The product does not enforce
   taking turns. If Ollama fails or crawls, `docker compose -p rag-demo restart worker` frees turbo.
+- **The dense embedding runs on the GPU in the worker.** `get_embeddings()` builds
+  `HuggingFaceEmbeddings` without a device, and sentence-transformers picks `cuda:0` whenever torch sees a
+  GPU. So indexing (worker) embeds on the GPU, about 0.3 GB torch peak plus a CUDA context, while asking
+  (web, no GPU) embeds on the CPU, about 0.6 GB RAM. Measured 2026-12-01; details in the findings section
+  「embedding 和 BM25 實測」. Pass `model_kwargs={"device": "cpu"}` if the worker must stay off the GPU.
 - For one-off GPU jobs (evaluation ASR), first `ollama stop qwen3:8b` and
   `docker compose -p rag-demo stop worker`; before generating answers with Ollama, make sure no ASR runs.
 - **GPU memory numbers are device-wide.** `torch.cuda.mem_get_info()` and `nvidia-smi` include the

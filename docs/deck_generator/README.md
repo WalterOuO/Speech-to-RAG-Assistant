@@ -70,6 +70,24 @@ cat v5_edit.py >> build_v6.py
 # 在 deck-tools 裡：python build_v6.py v5.pptx v6.pptx，輸出複製成 docs/phison_interview_v6.pptx
 ```
 
+## v7：使用者手改的 v6，設計頁串成五步、上限移到部署
+
+使用者在 v6 把 ASR 選型和 RAG 元件選型移到系統架構設計中間。`v6_edit.py`：
+- 第 6–11 頁改成「系統架構設計 1–5」，標題上方加五步進度條（需求、硬體預算、選模型、實測配置、同步／非同步）；ASR 選型兩頁是 3a、3b。
+- 刪掉 v6 第 9 頁（RAG 元件選型）：評分 LLM 的理由移到「評估指標 2：RAGAS」的 judge 框，其他模型的理由移到「系統架構設計 4」的講者備註。
+- 第 6 頁拿掉「輸入最大多少」；第 11 頁的「每集摘要」換成 Qdrant（摘要要等 V4 選定才有）。
+- 實測配置頁的 embedding 和 BM25 分成兩列，填 2026-12-01 的實測值。
+- v6 第 12 頁改名「部署：輸入與記憶體上限」，移到「結論」之後、QA Time 之前。
+
+開頭的 `expect` 檢查 v6 第 5–13、17、36、37 頁的標題，最後再檢查輸出的頁序。
+
+```bash
+cat v3_head.py > build_v7.py
+sed -n 50,367p build3.py | sed 's/== "Evaluation"/== TITLE0/' >> build_v7.py
+cat v6_edit.py >> build_v7.py
+# 在 deck-tools 裡：python build_v7.py v6.pptx v7.pptx，輸出複製成 docs/phison_interview_v7.pptx
+```
+
 ## 規則
 
 - 原始簡報第 3–14 頁以外的頁面：文字和圖片不能改，只統一樣式。
