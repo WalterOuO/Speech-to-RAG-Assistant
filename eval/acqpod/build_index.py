@@ -51,25 +51,32 @@ def main() -> None:
     ap.add_argument("--collection", required=True)
     ap.add_argument("--recreate", action="store_true")
     ap.add_argument("--variant", help="a step 4 retrieval variant (eval/acqpod/retrieval/variants.py)")
+    ap.add_argument("--summaries", type=Path,
+                    help="use these cached summaries as they are (no LLM, nothing written), e.g. V4's for "
+                         "another transcript, so only the chunk text differs")
     args = ap.parse_args()
 
     from app.config import settings
     from app.db.vector_store import get_client, get_llm
     from app.tasks.speech_tasks import index_transcript
-    from eval.acqpod.retrieval.variants import SUMMARIES_PATH, apply_variant, load_or_make_summaries
+    from eval.acqpod.retrieval.variants import (SUMMARIES_PATH, apply_variant, load_fixed_summaries,
+                                                load_or_make_summaries)
 
     applied = apply_variant(args.variant, settings)  # no --variant = baseline, not the product defaults
     transcripts = load_transcripts(args.transcripts)
     prepare_collection(get_client(), args.collection, args.recreate)
     summaries = None
-    if settings.EPISODE_HEADER and settings.EPISODE_SUMMARY:  # fixed sampling, cached for V3 and V4
+    if settings.EPISODE_HEADER and settings.EPISODE_SUMMARY and args.summaries:
+        summaries = load_fixed_summaries(args.summaries, list(transcripts))
+    elif settings.EPISODE_HEADER and settings.EPISODE_SUMMARY:  # fixed sampling, cached for V3 and V4
         llm = get_llm(temperature=0.0, seed=42)
         summaries = load_or_make_summaries(transcripts, SUMMARIES_PATH, lambda p: str(llm.invoke(p)))
     chunks = index_episodes(transcripts, args.collection, index_transcript, summaries)
     summary = {"collection": args.collection, "transcripts": str(args.transcripts), "episodes": chunks,
                "total": sum(chunks.values()), "CHUNK_SIZE": settings.CHUNK_SIZE,
                "CHUNK_OVERLAP": settings.CHUNK_OVERLAP, "EMBEDDING_MODEL": settings.EMBEDDING_MODEL,
-               "variant": args.variant, "settings": applied}
+               "variant": args.variant, "settings": applied,
+               "summaries": str(args.summaries) if args.summaries else None}
     RESULTS.mkdir(parents=True, exist_ok=True)
     out = RESULTS / f"index_{args.collection}.json"
     out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

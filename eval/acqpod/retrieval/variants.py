@@ -59,3 +59,13 @@ def load_or_make_summaries(transcripts: dict[str, str], path: Path, llm: Callabl
             path.write_text(json.dumps(cache, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         out[ep] = cache[ep]["summary"]
     return out
+
+
+def load_fixed_summaries(path: Path, episodes) -> dict[str, str]:
+    """The cached summaries in `path` as they are, whatever transcript they came from; nothing is
+    written. For indexing another transcript with the same summaries, so only the chunk text differs."""
+    cache = json.loads(Path(path).read_text(encoding="utf-8"))
+    missing = [ep for ep in episodes if ep not in cache]
+    if missing:
+        raise KeyError(f"{path} has no summary for: {', '.join(missing)}")
+    return {ep: cache[ep]["summary"] for ep in episodes}
