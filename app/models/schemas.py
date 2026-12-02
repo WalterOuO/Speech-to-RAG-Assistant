@@ -14,8 +14,10 @@ class QueryRequest(BaseModel):
     
 class Source(BaseModel):
     filename: str
-    chunk: int
-    
+    chunk: int                       # the hit's chunk id
+    window: list[int] | None = None  # [first, last] chunk ids of the window sent to the LLM
+    text: str = ""                   # the passage exactly as it went into the prompt
+
 class QueryResponse(BaseModel):
     question: str
     answer: str

@@ -5,7 +5,7 @@ import requests
 # Since streamlit is usually run as a script, we test the logic functions
 # We inject streamlit as a mock to avoid importing the full streamlit lib in CI
 with patch.dict("sys.modules", {"streamlit": MagicMock()}):
-    from frontend import resolve_filename, wait_for_backend, fetch_status, is_finished
+    from frontend import resolve_filename, wait_for_backend, fetch_status, is_finished, source_label
 
 def test_resolve_filename():
     # Exact match
@@ -58,3 +58,9 @@ def test_fetch_status_none_when_missing_or_down():
         assert fetch_status("a.mp3") is None
     with patch("requests.get", side_effect=requests.ConnectionError):
         assert fetch_status("a.mp3") is None
+
+
+def test_source_label():
+    assert source_label({"filename": "c.mp3", "chunk": 3, "window": [2, 4]}) == "c.mp3（Chunk 2–4，命中 Chunk 3）"
+    assert source_label({"filename": "c.mp3", "chunk": 0, "window": [0, 0]}) == "c.mp3（Chunk 0）"
+    assert source_label({"filename": "c.mp3", "chunk": 5}) == "c.mp3（Chunk 5）"

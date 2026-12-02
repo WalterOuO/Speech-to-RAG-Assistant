@@ -74,6 +74,14 @@ def fetch_status(filename):
     return res.json().get("status")
 
 
+def source_label(src):
+    """來源標題：檔名加上送進 LLM 的 chunk 範圍"""
+    lo, hi = src.get("window") or (src["chunk"], src["chunk"])
+    if lo == hi:
+        return f"{src['filename']}（Chunk {lo}）"
+    return f"{src['filename']}（Chunk {lo}–{hi}，命中 Chunk {src['chunk']}）"
+
+
 def is_finished(status):
     """completed 或 failed: ... 都代表處理結束，不必再輪詢"""
     return status is not None and (status == "completed" or status.startswith("failed"))
@@ -221,9 +229,10 @@ def main():
 
                 if st.session_state.last_sources:
                     st.markdown("---")
-                    with st.expander("🔍 查看資料來源"):
-                        for src in st.session_state.last_sources:
-                            st.markdown(f"- 檔案: `{src['filename']}` (Chunk {src['chunk']})")
+                    st.markdown(f"**🔍 送進 LLM 的段落（{len(st.session_state.last_sources)} 段）**")
+                    for i, src in enumerate(st.session_state.last_sources, 1):
+                        with st.expander(f"{i}. {source_label(src)}"):
+                            st.text(src.get("text", ""))
 
 if __name__ == "__main__":
     main()
