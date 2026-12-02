@@ -124,6 +124,20 @@ cat v8_edit.py >> build_v9.py
 # 在 deck-tools 裡：python build_v9.py v7.pptx v9.pptx，輸出複製成 docs/phison_interview_v9.pptx
 ```
 
+## v10：使用者手改的 v9（2026-12-02 19:07），加 ASR 重測頁
+
+`v9_edit.py` 直接修改使用者上傳的 v9：
+- 第 54 頁「系統實測：上傳與提問的時間」的講者備註加上 ASR 速度：55 秒轉完 96 分鐘，約每分鐘音檔 0.57 秒（約 105 倍速），並說明只有 ASR 大致和長度成正比，短音檔不能用它換算總時間。
+- 第 38 頁「評分總表」後新增補充頁「ASR 重測：prompt 放在 V4 上」（第 39 頁）：事前凍結的規則、四個指標和以集數重抽的區間、判定不成功。和 findings 的同名一節一致。
+- 頁碼引用跟著後移：第 36 頁的提問優先設計改成第 57–58 頁，「改進方向 1」引用的實測頁改成第 56 頁（v9 裡已經差一頁）。
+
+```bash
+cat v3_head.py > build_v10.py
+sed -n 50,367p build3.py | sed 's/== "Evaluation"/== TITLE0/' >> build_v10.py
+cat v9_edit.py >> build_v10.py
+# 在 deck-tools 裡：python build_v10.py v9.pptx v10.pptx，輸出複製成 docs/phison_interview_v10.pptx
+```
+
 ## 規則
 
 - 原始簡報第 3–14 頁以外的頁面：文字和圖片不能改，只統一樣式。
