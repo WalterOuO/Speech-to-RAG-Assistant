@@ -10,6 +10,13 @@
    "prompt_tokens": 7953730,
    "requests": 5115,
    "tokens": 8743079
+  },
+  "2026-12-02": {
+   "cached_tokens": 525312,
+   "completion_tokens": 106662,
+   "prompt_tokens": 1045828,
+   "requests": 652,
+   "tokens": 1152490
   }
  }
 }

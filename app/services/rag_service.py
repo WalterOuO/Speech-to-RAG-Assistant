@@ -79,7 +79,9 @@ def ask_question(question):
                 }
 
     sources = [{"filename": d.metadata.get("source_audio") or d.metadata.get("source"),
-                "chunk": d.metadata.get("chunk_id")} for d in relevant_docs]
+                "chunk": d.metadata.get("chunk_id"),
+                **({"window": d.metadata["window"]} if "window" in d.metadata else {}),
+                "text": d.page_content} for d in relevant_docs]
 
     try:
         answer = generate(question, relevant_docs)

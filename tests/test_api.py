@@ -23,6 +23,13 @@ def test_api_rag_ask(client):
         assert res.status_code == 200
         assert res.json()["answer"] == "test answer"
 
+def test_api_rag_ask_keeps_source_text_and_window(client):
+    src = {"filename": "costco.mp3", "chunk": 3, "window": [2, 4], "text": "Loss leaders ..."}
+    with patch("app.api.rag.ask_question") as mock_ask:
+        mock_ask.return_value = {"question": "q?", "answer": "a", "sources": [src]}
+        res = client.post("/rag/ask", json={"question": "q?"})
+    assert res.json()["sources"] == [src]
+
 def test_api_speech_upload(client):
     with patch("app.api.speech.upload_audio") as mock_upload:
         mock_upload.return_value = {"filename": "test.wav", "status": "processing"}

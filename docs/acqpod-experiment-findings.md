@@ -139,7 +139,7 @@ ASR 的選型見上一節。以下是 RAG 其他元件（簡報 v7 起，評分 
 
 | 元件 | 選擇 | 為什麼選它 | 代價 |
 |---|---|---|---|
-| LLM | `qwen3:8b`（Ollama，Q4_K_M） | 地端，資料不出本機。量化後 5.23 GB，和 turbo（5.3 GB）輪流用 8 GB 顯卡剛好放得下；14B 量化後約 9 GB，放不下。可以關閉 thinking 模式，回答一樣但快很多 | 8B 偏保守，用詞稍有不同就拒答 |
+| LLM | `qwen3:8b`（Ollama，Q4_K_M） | 地端，資料不出本機。量化後 5.23 GB，可以和 turbo 同時在 8 GB 顯卡上跑：實測同時轉錄和提問不會 OOM，但有 1.6–2.0 GB 溢出到系統 RAM，提問慢 5–7 倍（見「上傳期間提問的延遲」）；14B 量化後約 9 GB，單獨就超過 8 GB。可以關閉 thinking 模式，回答一樣但快很多 | 8B 偏保守，用詞稍有不同就拒答 |
 | Embedding | `bge-small-en-v1.5`（384 維） | 資料是英文 podcast，所以用英文專用模型。3,340 萬參數、約 130 MB，CPU 就跑得動。實測（2026-12-01）：提問時在 web 的 CPU 上，RAM 約 0.6 GB；入庫時 worker 看得到 GPU，程式沒指定裝置，所以實際在 GPU 上算，顯存約 0.3 GB | 小模型的語意理解有限，靠 BM25 和 reranker 補 |
 | 向量庫 | Qdrant（server 模式） | 原生支援 dense 加 BM25 sparse 的混合檢索，在伺服器端做 RRF 融合；web 和 worker 兩個程序可以同時存取 | 多一個服務，記憶體上限 1G |
 | Reranker | `BAAI/bge-reranker-base`（CPU） | cross-encoder 把問題和 chunk 一起讀，比只比向量準。在 CPU 上每題 1.32 秒（門檻 2 秒），不和 qwen 搶 GPU；CR 顯著提升 8.6 個百分點 | web 記憶體上限從 1.5G 改成 3G |
@@ -910,7 +910,14 @@ Answer Correctness 已套用拒答修正，見下方「評分規則的修正」�
 
 baseline 的檢索有兩個問題，以下數字都來自 baseline 的 70 題：
 1. **切段很粗糙。** ASR 逐字稿每集都是一整行、沒有換行，chunk 幾乎都在句子中間被切斷：前 5 名的 350 個 chunk，只有 22 個剛好結束在句尾。chunk 之間只重疊 20 個字元。
-2. **找對集，但找錯段。** 70 題中有 32 題的 5 個 chunk 全部來自正確的那一集；CR 沒拿滿分的 15 題裡，有 8 題的前 5 名有 4–5 個 chunk 來自正確的那一集，偏偏沒有含答案的那一段。真正被別集擠掉的大約只有 5 題。
+2. **找對集，但找錯段。** 70 題中有 32 題的 5 個 chunk 全部來自正確的那一集。CR 沒拿滿分的 15 題，依前 5 名中來自正確那一集的 chunk 數分布如下（2026-12-02 用 `eval/results/02-baseline` 的 `answers.jsonl` 和 `ragas.jsonl` 重算；先前寫的「8 題」「約 5 題」重現不出來，以此表為準）：
+
+   | 前 5 名中來自正確那一集的 chunk 數 | 5 | 4 | 3 | 2 | 1 | 合計 |
+   |---|---|---|---|---|---|---|
+   | CR 沒滿分 | 6 | 4 | 2 | 3 | 0 | 15 |
+   | CR 滿分 | 26 | 8 | 12 | 7 | 2 | 55 |
+
+   10 題有 4–5 個 chunk 來自正確那一集，偏偏沒有含答案的那一段；前 5 名多半來自別集（只有 2 個以下來自正確那一集）、真正被別集擠掉的只有 3 題。前 5 名不全來自正確那一集的 38 題裡，有 29 題 CR 仍是滿分。
 
 | # | 策略 | 對應的問題 | 產品成本 |
 |---|---|---|---|
@@ -923,7 +930,7 @@ baseline 的檢索有兩個問題，以下數字都來自 baseline 的 70 題：
 **刷掉的點子**
 1. **完整版 Contextual Retrieval**：每個 chunk 都要叫一次 qwen。27 集大約要 4 小時，等於每上傳一集多等約 9 分鐘，還要佔用 GPU。
 2. **HyDE、query 改寫**：每次提問多叫一次 qwen，回答時間大約變成兩倍。
-3. **Metadata Pre-filtering**：被別集擠掉的只有約 5 題；而且只有 32 題的題目直接寫了公司名，其他 38 題得先猜是哪一集，猜錯整題就救不回來。
+3. **Metadata Pre-filtering**：被別集擠掉的只有 3 題；而且只有 32 題的題目直接寫了公司名，其他 38 題得先猜是哪一集，猜錯整題就救不回來。
 4. **MMR 去重**：可能把同一集裡真正相關的段落去掉，傷到 CR。
 5. **Parent-Child Chunking**：用小 chunk 檢索，再把它所屬的大段交給 LLM。要多維護一層父段索引，而且父段的邊界是固定的，又回到切點的問題。⑤ 前後段視窗以命中的 chunk 為中心往前後各帶一段，等於動態的父段，不用多建索引，所以選它。
 
@@ -1333,6 +1340,122 @@ Qdrant：
 - GPU 上 RSS 多約 1.2 GB，是 torch 初始化 CUDA 載入的函式庫；torch 顯存 290 MiB 不含 CUDA context。worker 的 RAM 斜率（0.2 + 每小時 1.06 GB）是走完整條入庫流程量的，已經包含這部分。
 - BM25：載入 0.1 秒，241 個 chunk 的 RSS 變化不到 1 MiB，量不出來。
 - 可改進：若要讓入庫不碰 GPU（例如轉錄後卸載 turbo 的提案），給 `HuggingFaceEmbeddings` 指定 `model_kwargs={"device": "cpu"}`，代價是 241 個 chunk 從 0.4 秒變 4.4 秒。還沒改。
+
+## ASR 重測：`prompt` 逐字稿放在 V4 上
+
+### 事前凍結的規則（2026-12-02，看結果之前寫下，使用者同意）
+
+**為什麼重測**：ASR_opt 的變化大多是 chunk 切點洗牌造成的雜訊（1000 字元切一刀，前面改一個字，後面切點全部移動）。V4 改成句子邊界切段、加上 reranker 和前後段視窗，可能比較不受洗牌影響，所以用 V4 再測一次。只測 `prompt`：不需要 LLM 校正、上傳成本最低，專有名詞也有改善。
+
+**事先要知道的上限**：`prompt` 改對的專有名詞只占全部出現次數的 0.32%，答案關鍵詞的數量完全沒變。就算洗牌雜訊完全消失，效果很可能仍小於 70 題能偵測的差距（約 ±9 個百分點），所以「不顯著」是預期中最可能的結果。
+
+| 項目 | 凍結的內容 |
+|---|---|
+| 假設 | `prompt` 逐字稿放在 V4 架構上，Context Recall 會提高 |
+| 比較 | V4+prompt 對 V4（既有結果 `eval/results/04-retrieval/rag/v4`），**只比這一次** |
+| 主要指標 | 只有 **Context Recall**：差值的 95% 信賴區間整段大於 0 才算成功 |
+| 信賴區間 | 以集數重抽的成對 bootstrap（`episode_bootstrap`，1 萬次）；以題目重抽的區間一併報告，但不拿來判斷 |
+| 護欄 | Answer Correctness、Faithfulness 不能顯著變差（區間整段小於 0 就算失敗）；護欄只能擋下結果，不能宣稱成功 |
+| 只報告 | Context Precision |
+| 逐字稿 | `eval/results/03-asr/transcripts/prompt`（ASR_opt 已產生，不重新轉錄） |
+| 摘要 | 沿用 V4 的 `eval/results/04-retrieval/summaries.json`（由 baseline 逐字稿寫成），不重寫，只讓 chunk 內文不同（`build_index --summaries`） |
+| 其他設定 | 和 V4 相同：`--variant v4`、回答 temperature 0、seed 42、同一個付費評分器、同樣排除 10 題 |
+| 結果處理 | 不論好壞都記在這一節；不換指標、不換變體重試 |
+
+### 結果（2026-12-02）
+
+**判定：不成功，ASR 維持 baseline。** 主要指標 Context Recall 沒有顯著進步（平均反而 −2.1 個百分點）；護欄 AC、Faithfulness 都沒有顯著變差。
+
+| 指標 | V4 | V4+prompt | 差（個百分點） | 以集數重抽 95% CI | 以題目重抽 95% CI | 三組 | 變好／變差題數 |
+|---|---|---|---|---|---|---|---|
+| **Context Recall（主要）** | 86.0% | 83.8% | −2.1 | [−10.7, +6.0] | [−9.3, +5.0] | +2.1 / 0.0 / −8.7 | 3 / 4 |
+| Context Precision（只報告） | 79.0% | 79.6% | +0.6 | [−6.4, +8.7] | [−5.9, +6.5] | +5.0 / +1.3 / −4.8 | 18 / 14 |
+| Answer Correctness（護欄） | 62.9% | 59.7% | −3.3 | [−8.2, +1.2] | [−7.9, +0.9] | +2.5 / −2.9 / −9.7 | 18 / 20 |
+| Faithfulness（護欄，n=67） | 85.8% | 85.6% | −0.2 | [−5.9, +5.7] | [−7.2, +6.8] | −5.5 / +5.2 / 0.0 | 4 / 7 |
+
+- 拒答（70 題內）：V4 3 題（q10、q49、q75）→ V4+prompt 6 題（q10、q28、q49、q60、q71、q75）。
+- CR 只有 7 題有變化，每題都是整題翻轉：變好 q10、q75（0 → 100%）、q11（0 → 50%），變差 q28、q31、q46、q53（100% → 0%）。洗牌雜訊比 1000 字元切段時少很多（ASR_opt 時 34 題有變化），但剩下的變化方向互相抵銷。
+- AC 平均 −3.3 個百分點、三組有兩組變差，但區間包含 0，沒有觸發護欄。
+- 和事前預期一致：`prompt` 改對的地方太少，碰不到答案，換成 V4 架構也測不出好處。這 7 題是否和專有名詞有關沒有逐題讀過，依規則也不再追加分析去找成功的理由。
+- 執行：索引 `acqpod_r4_v4_prompt`（12,809 個 chunk；V4 12,752 個），回答和評分在 `eval/results/05-asr-on-v4/rag/v4_prompt/`；付費評分 652 次請求、1,152,490 tokens（Groq 快取命中輸入 525,312）。
+
+## 換模型的牽制關係（2026-12-02 討論，未實測）
+
+討論的是在目前硬體下，能不能把 reranker 換成 `bge-reranker-v2-m3`、embedding 換成 `Harrier-OSS-v1-270M` 或其他模型（embedding 和 reranker 都放 CPU），以及讓 chunk 變長。除了標「實測」的數字，都是用參數量推估：fp32 權重約等於參數量 × 4 bytes，實際 RAM 會再多一些。
+
+### 一、四條限制
+
+| 限制 | 數值 | 卡住的選擇 |
+|---|---|---|
+| A. web 的 RAM（提問時用 embedding 和 reranker） | 現在峰值約 1.6 GB（實測），上限 3G；compose 上限合計 14.5G，WSL2 約 15.8 GB，只剩約 1.3 GB 能加給 web | embedding 和 reranker 兩個加起來的增量 ≤ 約 1.3 GB |
+| B. worker 的 RAM（入庫時用 embedding，改成 CPU 之後） | 4.29 小時那集峰值 5.1 GB（實測），上限 7G，剩約 1.9 GB | 只卡 embedding |
+| C. qwen 的 context（`num_ctx=8192`） | 15 個 chunk（前 5 名各帶前後 1 段）+ 提示詞和問題 + 回答 | 每個 chunk 約 450–500 token |
+| D. reranker 的讀取長度 | `bge-reranker-base` 最多讀 512 token，更長的被截掉 | chunk ≤ 512 token；換 v2-m3 能讀更長，但 CPU 延遲大致和長度成正比 |
+
+### 二、RAM：embedding 和 reranker 共用約 1.3 GB
+
+各模型比現在多用的 RAM（fp32 推估）：
+
+| reranker | 增量 | embedding | 增量 |
+|---|---|---|---|
+| `bge-reranker-base`（現在） | 0 | `bge-small-en-v1.5`（現在） | 0 |
+| `bge-reranker-v2-m3` | 約 +1.2 GB（2.8 億 → 5.7 億參數） | `Harrier-OSS-v1-270M` | 約 +1.0 GB |
+| | | `nomic-embed-text-v1.5` | 約 +0.4 GB |
+| | | `Qwen3-Embedding-0.6B` | 約 +2.3 GB |
+
+| 組合 | web 增量 | 放得進 1.3 GB？ |
+|---|---|---|
+| v2-m3 + bge-small | 約 +1.2 | 勉強 |
+| v2-m3 + nomic | 約 +1.6 | 不行 |
+| v2-m3 + Harrier | 約 +2.2 | 不行 |
+| base + Harrier | 約 +1.0 | 可以 |
+| base + Qwen3-0.6B | 約 +2.3 | 不行；worker 也放不下（限制 B） |
+
+- reranker 換 v2-m3，embedding 只能留 bge-small：v2-m3 一個就吃掉約 1.2 GB，連 nomic 都放不下。
+- embedding 換 Harrier，reranker 只能留 base：剩約 0.3 GB，不夠換 v2-m3。
+- 兩個都換只有三條路：模型改 bf16 或 int8 量化（RAM 約減半，但在 CPU 上通常更慢，分數也要重評）；從別的容器挪 RAM（worker 的 7G 是給 4.29 小時的音檔、frontend 的 3G 是給 600 MB 的上傳，挪了就要降低上限）；或用 `.wslconfig` 加大 WSL2（吃掉 Windows 和 Ollama 的 RAM）。
+
+### 三、chunk 長度：大 embedding 的長文本能力被 qwen 卡住
+
+- 現在每個 chunk 是 400 字元內文加 321 字元的集名和摘要，約 180 token；15 個約 2,700 token。
+- 上限：(8192 − 提示詞和問題約 300 − 回答約 400) ÷ 15 ≈ 500 token。集名和摘要的約 80 token 也算在內，內文大約只能到 420 token。chunk 最多只能放大約 2.5 倍，`bge-small` 的 512 token 本來就讀得了，Harrier、Qwen3 的 32K 和 BGE-M3 的 8K 在這裡用不到。
+
+| 想讓 chunk 更長的做法 | 撞到什麼 |
+|---|---|
+| 提高 `num_ctx`（例如 16K） | KV cache 顯存翻倍（qwen3:8b 推估 8K 約 1.2 GB → 16K 約 2.4 GB），和「提問優先、不溢出」的目標衝突；8-bit KV cache 可抵銷一半 |
+| 拿掉前後段視窗（⑤），或前 5 名減成前 3 名 | 拆掉 V4 已證實有效的部分，要重新評估 |
+| 只加長 chunk、其他不改 | 被限制 C 擋在約 500 token；reranker base 讀到 512 就截掉（限制 D），換 v2-m3 才讀得完，又回到第二節的 RAM 問題，延遲也會增加 |
+
+### 四、牽制關係
+
+```
+想用大 embedding 的長文本能力
+  → chunk 要加長
+      ✗ qwen num_ctx 8192 ÷ 15 個 chunk ≈ 500 token
+          → 提高 num_ctx → KV cache 顯存增加 → 和「提問優先、不溢出」衝突
+          → 減少視窗或前 5 名 → 拆掉 V4 證實有效的部分
+      ✗ reranker base 只讀 512 token
+          → 換 v2-m3 → web RAM +1.2 GB → embedding 只能留 bge-small
+                     → CPU 延遲增加
+
+想換大 embedding（Harrier）
+  → web RAM +1.0 GB → reranker 只能留 base
+  → worker 改用 CPU 算 → 1.9 GB 的空間裡放得下
+
+想換大 reranker（v2-m3）
+  → web RAM +1.2 GB → embedding 只能留 bge-small
+```
+
+### 五、結論：目前硬體下只能二選一
+
+| 方案 | 換什麼 | chunk | 要驗證的 |
+|---|---|---|---|
+| 甲 | reranker 換 v2-m3，embedding 留 bge-small | 維持約 180 token，或加長到 ≤ 500 | v2-m3 在 CPU 上的延遲；web 4G 夠不夠 |
+| 乙 | embedding 換 Harrier，reranker 留 base | 維持約 180 token，或加長到 ≤ 500（受 base 的 512 限制） | Harrier 在 web 和 worker 的 RAM；入庫時間；要重建索引 |
+
+- 長文本不是可行的方向，除非放棄某一條已驗證的設計（V4 的視窗、提問優先的顯存目標），或升級硬體。
+- 甲、乙分開做，一次只改一層，各自先凍結「必須顯著進步才換」的規則。甲不用重建索引，成本比較低，適合先做。
+- 兩個都換要靠降低精度或量化，會多出延遲和分數的變數，要另外評估。
 
 ## 4. generation_opt（生成優化）
 

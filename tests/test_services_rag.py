@@ -77,6 +77,16 @@ def test_ask_question_success():
     assert res["sources"][0]["filename"] == "geo.wav"
 
 
+def test_ask_question_sources_carry_the_text_sent_to_the_llm():
+    text = "Episode: costco\nLoss leaders being when you mark down items below your cost."
+    docs = [Document(page_content=text,
+                     metadata={"source_audio": "costco.mp3", "chunk_id": 3, "window": [2, 4]})]
+    with patch("app.services.rag_service.retrieve", return_value=docs), \
+         patch("app.services.rag_service.get_llm", return_value=RecordingLLM("Selling below cost.")):
+        res = rag_service.ask_question("What is a loss leader?")
+    assert res["sources"] == [{"filename": "costco.mp3", "chunk": 3, "window": [2, 4], "text": text}]
+
+
 def test_ask_question_llm_error():
     docs = [Document(page_content="Some text")]
     with patch("app.services.rag_service.retrieve", return_value=docs), \

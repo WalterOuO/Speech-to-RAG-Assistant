@@ -63,6 +63,51 @@ def resolve_filename(raw_input):
     # 優先順位: wav -> mp3 -> m4a
     return [raw + ".wav", raw + ".mp3", raw + ".m4a"]
 
+def fetch_status(filename):
+    """查一次上傳狀態；查不到（404）或後端連不上時回傳 None"""
+    try:
+        res = requests.get(f"{BACKEND_URL}/speech/status/{filename}", timeout=2)
+    except requests.RequestException:
+        return None
+    if res.status_code != 200:
+        return None
+    return res.json().get("status")
+
+
+def source_label(src):
+    """來源標題：檔名加上送進 LLM 的 chunk 範圍"""
+    lo, hi = src.get("window") or (src["chunk"], src["chunk"])
+    if lo == hi:
+        return f"{src['filename']}（Chunk {lo}）"
+    return f"{src['filename']}（Chunk {lo}–{hi}，命中 Chunk {src['chunk']}）"
+
+
+def is_finished(status):
+    """completed 或 failed: ... 都代表處理結束，不必再輪詢"""
+    return status is not None and (status == "completed" or status.startswith("failed"))
+
+
+@st.fragment(run_every=2)
+def upload_progress():
+    """上傳後每 2 秒自動查一次狀態，直到完成或失敗"""
+    track = st.session_state.get("tracking")
+    if not track:
+        return
+    if not track.get("done"):
+        status = fetch_status(track["filename"])
+        track["elapsed"] = time.time() - track["start"]
+        if status is not None:
+            track["status"] = status
+        track["done"] = is_finished(status)
+    msg = f"`{track['filename']}`：**{track.get('status', 'processing')}**（{track['elapsed']:.0f} 秒）"
+    if track["done"] and track["status"] == "completed":
+        st.success(msg)
+    elif track["done"]:
+        st.error(msg)
+    else:
+        st.info("處理中，每 2 秒自動更新　" + msg)
+
+
 def main():
     # 初始化 Session State
     if "initialized" not in st.session_state:
@@ -104,15 +149,24 @@ def main():
                         # 傳檔案物件，不用 getvalue() 再複製一份到記憶體
                         uploaded_file.seek(0)
                         files = {"file": (uploaded_file.name, uploaded_file, uploaded_file.type)}
+                        start = time.time()
                         res = requests.post(f"{BACKEND_URL}/speech/upload", files=files)
                         if res.status_code == 201:
-                            st.success(f"上傳成功！檔名: {res.json()['filename']}")
+                            data = res.json()
+                            st.success(f"上傳成功！檔名: {data['filename']}")
+                            if data.get("status") == "processing":
+                                st.session_state.tracking = {"filename": data["filename"], "start": start}
+                            else:
+                                st.session_state.tracking = None
+                                st.info(data.get("status", ""))
                         else:
                             st.error(f"上傳失敗: {res.text}")
                     except Exception as e:
                         st.error(f"連線錯誤: {e}")
                 else:
                     st.warning("請先選擇檔案")
+
+            upload_progress()
 
         st.markdown("<br>", unsafe_allow_html=True)
 
@@ -175,9 +229,10 @@ def main():
 
                 if st.session_state.last_sources:
                     st.markdown("---")
-                    with st.expander("🔍 查看資料來源"):
-                        for src in st.session_state.last_sources:
-                            st.markdown(f"- 檔案: `{src['filename']}` (Chunk {src['chunk']})")
+                    st.markdown(f"**🔍 送進 LLM 的段落（{len(st.session_state.last_sources)} 段）**")
+                    for i, src in enumerate(st.session_state.last_sources, 1):
+                        with st.expander(f"{i}. {source_label(src)}"):
+                            st.text(src.get("text", ""))
 
 if __name__ == "__main__":
     main()

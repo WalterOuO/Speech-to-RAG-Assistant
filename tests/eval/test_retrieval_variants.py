@@ -3,7 +3,7 @@ import json
 import pytest
 
 from app.config import Settings
-from eval.acqpod.retrieval.variants import VARIANTS, apply_variant, load_or_make_summaries
+from eval.acqpod.retrieval.variants import VARIANTS, apply_variant, load_fixed_summaries, load_or_make_summaries
 
 
 # the product defaults before step 4 (baseline and data_opt were indexed and queried with these)
@@ -71,3 +71,18 @@ def test_changed_transcript_gets_a_new_summary(tmp_path):
     path = tmp_path / "s.json"
     load_or_make_summaries({"a": "old text."}, path, lambda p: "Old.")
     assert load_or_make_summaries({"a": "new text."}, path, lambda p: "New.") == {"a": "New."}
+
+
+def test_fixed_summaries_ignore_the_transcript_and_never_write(tmp_path):
+    path = tmp_path / "s.json"
+    load_or_make_summaries({"a": "baseline text.", "b": "y."}, path, lambda p: "Base.")
+    before = path.read_text(encoding="utf-8")
+    assert load_fixed_summaries(path, ["a", "b"]) == {"a": "Base.", "b": "Base."}
+    assert path.read_text(encoding="utf-8") == before
+
+
+def test_fixed_summaries_refuse_a_missing_episode(tmp_path):
+    path = tmp_path / "s.json"
+    load_or_make_summaries({"a": "x."}, path, lambda p: "S.")
+    with pytest.raises(KeyError, match="b"):
+        load_fixed_summaries(path, ["a", "b"])
