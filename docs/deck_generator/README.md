@@ -113,6 +113,17 @@ cat v7_edit.py >> build_v8.py
 # 在 deck-tools 裡：python build_v8.py v7.pptx v8.pptx，輸出複製成 docs/phison_interview_v8.pptx
 ```
 
+## v9：使用者手改的 v8（存成 v7），結論頁改三欄
+
+使用者把手改過的 v8 存成 `docs/phison_interview_v7.pptx`（2026-12-02 07:35，157 頁）。`v8_edit.py` 只改第 36 頁「結論」：兩欄改成三欄「成果、心得、展望」，心得加上統計顯著的判準和記憶體配置順序，展望列五個方向；講者備註跟著重寫，保留使用者寫的標準差算式（修正平方和那行）。
+
+```bash
+cat v3_head.py > build_v9.py
+sed -n 50,367p build3.py | sed 's/== "Evaluation"/== TITLE0/' >> build_v9.py
+cat v8_edit.py >> build_v9.py
+# 在 deck-tools 裡：python build_v9.py v7.pptx v9.pptx，輸出複製成 docs/phison_interview_v9.pptx
+```
+
 ## 規則
 
 - 原始簡報第 3–14 頁以外的頁面：文字和圖片不能改，只統一樣式。
